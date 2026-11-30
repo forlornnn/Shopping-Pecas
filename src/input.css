@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Adicionando Cores */
+@theme {
+    /* Cores Mercado Livre */
+    --color-meli: #FFE600;
+    --color-meli-hover: #F5DC00;
+    --color-meli-text: #2D3277;
+    /* Cores Shopee */
+    --color-shopee: #EE4D2D;
+    --color-shopee-hover: #D73211;
+}
