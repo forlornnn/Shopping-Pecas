@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- O título da aba será atualizado dinamicamente pelo app.js conforme a peça -->
+    <title id="page-title">Detalhes do Produto | Shopping Peças</title>
+
+    <!-- Usando "../" porque este arquivo está dentro da pasta /pages/ -->
+    <link rel="icon" type="image/png" href="../images/logo-pracolocarnohead-removebg-preview.png">
+    <!-- Linkando Tailwind CSS -->
+    <link rel="stylesheet" href="../css/styles.css">
+    <!-- Linkando JS -->
+    <script src="../js/app.js" defer></script>
+</head>
+
+<body class="bg-slate-50 text-zinc-900 antialiased">
+
+    <!-- top-bar - igual a index -->
+    <div class="bg-zinc-950 text-zinc-300 text-xs py-2 px-4 border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>🚚 Envio rápido para todo o Brasil | Especialistas em Linha Leve, Utilitários e Pesada</p>
+            <div class="flex items-center gap-4">
+                <a href="../index.html#ofertas-kits" class="hover:text-white transition">Kits para Oficinas</a>
+                <span>•</span>
+                <a href="https://wa.me/5511941209722" target="_blank"
+                    class="text-red-500 font-semibold hover:underline">Atendimento WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- header - igual a index -->
+    <header class="bg-white sticky top-0 z-50 shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-3">
+
+            <!-- home -->
+            <a href="../index.html" class="flex items-center gap-2 shrink-0">
+                <div class="px-2 py-1">
+                    <img src="../images/logo-shopping-pecas_LtxK.webp" alt="Shopping Peças">
+                </div>
+            </a>
+
+            <!-- barra de busca -->
+            <div class="w-full max-w-2xl relative">
+                <input type="text"
+                    placeholder="Busque por peça, código original ou veículo (ex: Grampo Palio, Amortecedor Gol G5)..."
+                    class="w-full bg-slate-100 border border-slate-300 text-sm rounded-lg pl-4 pr-28 py-3 focus:outline-none focus:border-red-600 focus:bg-white transition" />
+                <button
+                    class="absolute right-1.5 top-1.5 bottom-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-5 rounded-md transition cursor-pointer">
+                    Buscar
+                </button>
+            </div>
+
+            <!-- nav-bar acessos rapidos -->
+            <div class="flex items-center gap-5 text-sm font-medium">
+                <a href="../index.html#departamentos"
+                    class="hidden xl:inline text-zinc-700 hover:text-red-600 transition">Departamentos</a>
+                <a href="../index.html#marcas"
+                    class="hidden xl:inline text-zinc-700 hover:text-red-600 transition">Marcas</a>
+
+                <!-- Icone de conta -->
+                <a href="#" title="Minha Conta" class="text-zinc-700 hover:text-red-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-user-round preview-icon">
+                        <circle cx="12" cy="8" r="5" />
+                        <path d="M20 21a8 8 0 0 0-16 0" />
+                    </svg>
+                </a>
+
+                <!-- botão do carrinho -->
+                <button id="btn-carrinho" type="button" title="Meu Carrinho"
+                    class="relative text-zinc-800 hover:text-red-600 transition cursor-pointer p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-shopping-cart preview-icon">
+                        <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" />
+                        <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" />
+                        <circle cx="18" cy="20" r="2" />
+                        <circle cx="8" cy="20" r="2" />
+                    </svg>
+                    <span id="carrinho-contador"
+                        class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">
+                        0
+                    </span>
+                </button>
+
+                <!-- <a href="https://wa.me/5511941209722" target="_blank"
+          class="hidden sm:inline-block bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 rounded-lg transition">
+          Cotação B2B
+        </a> -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Trilha de Navegação (Breadcrumb) - Importante para UX e SEO -->
+    <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-4 py-4 text-xs text-zinc-500">
+        <ol class="flex flex-wrap items-center gap-2">
+            <li><a href="../index.html" class="hover:text-red-600 transition">Início</a></li>
+            <li>/</li>
+            <!-- [PENDÊNCIA FUTURA]: Quando criar categorias.html, apontar este link para a categoria correspondente -->
+            <li><a id="breadcrumb-categoria" href="../index.html#departamentos"
+                    class="hover:text-red-600 transition">Categoria</a></li>
+            <li>/</li>
+            <li id="breadcrumb-produto" class="text-zinc-900 font-semibold truncate max-w-xs sm:max-w-md">Carregando
+                produto...</li>
+        </ol>
+    </nav>
+
+    <!-- BLOCO PRINCIPAL ACIMA DA DOBRA: Galeria (Esquerda) + Buy Box (Direita) -->
+    <main class="max-w-7xl mx-auto px-4 pb-12">
+        <div
+            class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+
+            <!-- COLUNA ESQUERDA (7 colunas no desktop): Galeria Visual + Selos de Garantia -->
+            <div class="lg:col-span-7 flex flex-col justify-between">
+                <div>
+                    <!-- Caixa da Foto Principal -->
+                    <div
+                        class="relative bg-white border border-slate-200 rounded-xl h-80 sm:h-96 flex items-center justify-center p-6 overflow-hidden">
+                        <span id="produto-badge"
+                            class="absolute top-4 left-4 z-10 bg-zinc-900 text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-md shadow-sm">
+                            KIT
+                        </span>
+                        <img id="produto-imagem-principal" src="" alt="Imagem do Produto"
+                            class="w-full h-full object-contain transition duration-300" />
+                    </div>
+
+                    <!-- Miniaturas da Galeria (Preenchidas via JS; aceita fotos extras de medidas/ângulos) -->
+                    <div id="produto-miniaturas" class="flex items-center gap-3 mt-4 overflow-x-auto pb-1">
+                        <!-- Injetado pelo app.js -->
+                    </div>
+                </div>
+
+                <!-- Faixa Rápida de Confiança abaixo da foto -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100 text-xs">
+                    <div class="flex items-center gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200/70">
+                        <span class="text-base">🧾</span>
+                        <div>
+                            <p class="font-bold text-zinc-900">Nota Fiscal (NF-e)</p>
+                            <p class="text-zinc-500">Emissão p/ CPF e CNPJ</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200/70">
+                        <span class="text-base">🛡️</span>
+                        <div>
+                            <p class="font-bold text-zinc-900">Garantia 90 Dias</p>
+                            <p class="text-zinc-500">Contra defeito de fábrica</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200/70">
+                        <span class="text-base">📦</span>
+                        <div>
+                            <p class="font-bold text-zinc-900">Pronta Entrega</p>
+                            <p class="text-zinc-500">Estoque real integrado</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA (5 colunas no desktop): Buy Box (Conversão e Decisão) -->
+            <div class="lg:col-span-5 flex flex-col justify-between space-y-5">
+
+                <div class="space-y-4">
+                    <!-- Fabricante Real + Código APK + Status de Estoque -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="bg-red-50 text-red-700 font-extrabold px-2.5 py-1 rounded uppercase tracking-wide"
+                                id="produto-marca">
+                                MARCA
+                            </span>
+                            <span class="text-zinc-400">|</span>
+                            <span class="text-zinc-500 font-medium">Cód. APK: <strong id="produto-sku"
+                                    class="text-zinc-800">---</strong></span>
+                        </div>
+                        <span
+                            class="text-emerald-700 bg-emerald-50 border border-emerald-200 font-bold px-2.5 py-0.5 rounded-full">
+                            ● Em estoque
+                        </span>
+                    </div>
+
+                    <!-- Título Comercial Limpo -->
+                    <h1 id="produto-titulo" class="text-xl sm:text-2xl font-extrabold text-zinc-900 leading-snug">
+                        Carregando produto...
+                    </h1>
+
+                    <!-- Alerta de Clareza do Kit (Evita confusão de quantidade) -->
+                    <div
+                        class="bg-amber-50/80 border border-amber-200 rounded-lg px-3.5 py-2.5 text-xs text-amber-950 flex items-center gap-2">
+                        <span class="font-bold">📦 O que você recebe:</span>
+                        <span id="produto-resumo-embalagem">---</span>
+                    </div>
+
+                    <!-- Bloco de Preço e Condições de Pagamento -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                        <div class="flex items-center gap-2">
+                            <span id="produto-preco-antigo" class="text-sm text-zinc-400 line-through">R$ 0,00</span>
+                            <span id="produto-desconto-tag"
+                                class="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">
+                                OFERTA
+                            </span>
+                        </div>
+
+                        <div class="flex items-baseline gap-2">
+                            <span id="produto-preco-atual" class="text-3xl sm:text-4xl font-black text-zinc-900">R$
+                                0,00</span>
+                            <span class="text-xs font-bold text-emerald-700">no Pix (envio prioritário)</span>
+                        </div>
+
+                        <p id="produto-parcelamento" class="text-xs text-zinc-600">
+                            ou em até 3x sem juros no cartão de crédito
+                        </p>
+                    </div>
+
+                    <!-- Seletor de Quantidade + Botão Principal de Compra -->
+                    <div class="pt-1 space-y-3">
+                        <div class="flex items-stretch gap-3">
+                            <!-- Controle de Quantidade -->
+                            <div
+                                class="flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden shrink-0">
+                                <button type="button" onclick="alterarQuantidade(-1)"
+                                    class="px-3.5 py-3 text-zinc-700 hover:bg-slate-100 font-bold transition cursor-pointer">−</button>
+                                <input id="input-quantidade" type="number" value="1" min="1" readonly
+                                    class="w-11 text-center text-sm font-bold text-zinc-900 focus:outline-none" />
+                                <button type="button" onclick="alterarQuantidade(1)"
+                                    class="px-3.5 py-3 text-zinc-700 hover:bg-slate-100 font-bold transition cursor-pointer">+</button>
+                            </div>
+
+                            <!-- [PENDÊNCIA CHECKOUT WAKE]: No protótipo adiciona ao carrinho e dá feedback visual -->
+                            <button id="btn-adicionar-carrinho" type="button" onclick="adicionarAoCarrinho()"
+                                class="flex-1 bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm transition cursor-pointer">
+                                Adicionar ao Carrinho
+                            </button>
+                        </div>
+
+                        <!-- Canais Alternativos Seguros (Marketplaces Oficiais + Dúvida Técnica WhatsApp) -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <!-- [PENDÊNCIA LINKS REAIS]: No objeto JS de cada produto, basta colar o link real do anúncio Meli/Shopee -->
+                            <a id="link-meli-produto" href="https://www.mercadolivre.com.br/loja/shopping-pecas"
+                                target="_blank"
+                                class="bg-meli hover:bg-meli-hover text-meli-text font-extrabold text-xs py-2.5 px-3 rounded-lg text-center transition">
+                                Comprar no Mercado Livre
+                            </a>
+                            <a id="link-whatsapp-produto" href="https://wa.me/5511941209722" target="_blank"
+                                class="bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs py-2.5 px-3 rounded-lg text-center transition">
+                                Dúvida / Cotação WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulador de Frete e Prazo (CEP) -->
+                <div class="pt-4 border-t border-slate-200">
+                    <label for="input-cep" class="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-2">
+                        🚚 Calcular frete e prazo de entrega
+                    </label>
+                    <div class="flex gap-2">
+                        <input id="input-cep" type="text" maxlength="9" placeholder="Digite seu CEP (ex: 09750-000)"
+                            class="flex-1 bg-slate-100 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+                        <button type="button" onclick="simularFrete()"
+                            class="bg-zinc-800 hover:bg-zinc-950 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition cursor-pointer">
+                            Calcular
+                        </button>
+                    </div>
+                    <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank"
+                        class="inline-block text-[11px] text-zinc-500 hover:text-red-600 underline mt-1.5">
+                        Não sei meu CEP
+                    </a>
+
+                    <!-- Resultado da Simulação de Frete (Oculto até clicar em Calcular) -->
+                    <!-- [PENDÊNCIA API FRETE]: Na migração para Wake, o cálculo real virá automático dos Correios/Frenet -->
+                    <div id="resultado-frete"
+                        class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs space-y-2">
+                        <!-- Injetado pelo app.js -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BLOCO ABAIXO DA DOBRA (Largura Total): Aplicação + Descrição + Ficha Técnica -->
+        <div class="mt-8 space-y-8">
+
+            <!-- 1. Tabela de Aplicação Veicular (O bloco que mais reduz devolução em autopeças) -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Compatibilidade
+                            Confirmada</span>
+                        <h2 class="text-xl font-extrabold text-zinc-900 mt-0.5">Aplicação por Veículo</h2>
+                    </div>
+                    <p class="text-xs text-zinc-500">Confira modelo, geração e ano antes de finalizar o pedido</p>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-zinc-900 text-white text-xs uppercase tracking-wider">
+                                <th class="py-3 px-4 font-bold">Montadora</th>
+                                <th class="py-3 px-4 font-bold">Modelo / Versão</th>
+                                <th class="py-3 px-4 font-bold">Anos Compatíveis</th>
+                                <th class="py-3 px-4 font-bold">Posição / Observação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-aplicacao-corpo" class="divide-y divide-slate-200">
+                            <!-- Linhas preenchidas pelo app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 2. Descrição Comercial + Ficha Técnica lado a lado no Desktop -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                <!-- Descrição Escaneável + Conteúdo da Embalagem (7 colunas) -->
+                <section
+                    class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-5">
+                    <div>
+                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Sobre a Peça</span>
+                        <h2 class="text-xl font-extrabold text-zinc-900 mt-0.5">Descrição e Benefícios</h2>
+                    </div>
+
+                    <p id="produto-descricao" class="text-sm text-zinc-700 leading-relaxed">
+                        ---
+                    </p>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 mb-2.5">
+                            📋 Conteúdo da Embalagem e Recomendações
+                        </h3>
+                        <ul id="produto-itens-inclusos" class="space-y-2 text-sm text-zinc-700 list-disc list-inside">
+                            <!-- Tópicos preenchidos pelo app.js -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Ficha Técnica Padronizada (5 colunas) -->
+                <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+                    <div class="mb-5">
+                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Especificações</span>
+                        <h2 class="text-xl font-extrabold text-zinc-900 mt-0.5">Ficha Técnica</h2>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <table class="w-full text-sm">
+                            <tbody id="tabela-ficha-tecnica" class="divide-y divide-slate-200">
+                                <!-- Preenchido pelo app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- 3. Vitrine de Produtos Relacionados (Aproveite o Frete) -->
+            <section class="pt-4">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Compre Junto e Economize
+                            no Frete</span>
+                        <h2 class="text-2xl font-extrabold text-zinc-900 mt-0.5">Outros Kits Campeões de Giro</h2>
+                    </div>
+                    <a href="../index.html#ofertas-kits" class="text-xs font-bold text-red-600 hover:underline">
+                        Ver todos os kits →
+                    </a>
+                </div>
+
+                <div id="grid-relacionados" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Os outros 3 produtos são renderizados automaticamente aqui pelo app.js -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Rodapé Oficial (Idêntico à Home com caminhos "../") -->
+    <footer class="bg-zinc-950 text-zinc-400 pt-12 pb-8 border-t border-zinc-800 text-sm">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-zinc-800">
+            <div>
+                <div class="bg-white text-white font-black text-lg p-2 rounded inline-block mb-3">
+                    <a href="../index.html">
+                        <img src="../images/logo-shopping-pecas_LtxK.webp" alt="Shopping Peças" class="cursor-pointer">
+                    </a>
+                </div>
+                <p class="text-xs leading-relaxed">
+                    Distribuição especializada em autopeças de reposição, ferragens, suspensão e acabamento para linha
+                    leve,
+                    utilitários e linha pesada.
+                </p>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-3">Institucional</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="#" class="hover:text-white transition">Quem Somos</a></li>
+                    <li><a href="#" class="hover:text-white transition">Política de Trocas e Devoluções</a></li>
+                    <li><a href="#" class="hover:text-white transition">Formas de Envio e Prazo</a></li>
+                    <li><a href="#" class="hover:text-white transition">Compra Segura</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-3">Atendimento</h4>
+                <ul class="space-y-2 text-xs">
+                    <li>WhatsApp: (11) 94120-9722</li>
+                    <li>E-mail: contato@shoppingpecas.com.br</li>
+                    <li>Seg. a Sex. das 08h às 18h</li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-3">Canais Oficiais</h4>
+                <p class="text-xs mb-3">Compre também através das nossas lojas oficiais nos marketplaces:</p>
+                <div class="flex gap-2">
+                    <a href="https://www.mercadolivre.com.br/loja/shopping-pecas" target="_blank">
+                        <span
+                            class="bg-zinc-800 hover:bg-meli hover:text-meli-text transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">
+                            Mercado Livre
+                        </span>
+                    </a>
+                    <a href="#" target="_blank">
+                        <span
+                            class="bg-zinc-800 hover:bg-shopee transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">
+                            Shopee
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
+            <p>© 2026 Shopping Peças APK Comercial LTDA — CNPJ: 65.573.385/0001-21. Todos os direitos reservados.</p>
+            <p>Catálogo integrado Universal Automotive</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
