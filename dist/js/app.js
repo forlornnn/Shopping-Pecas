@@ -1,5 +1,5 @@
 // ============================================================================
-// 1. CARROSSEL DO BANNER (Roda apenas se existir carrossel na página atual)
+// 1. CARROSSEL DO BANNER (HOME)
 // ============================================================================
 const slides = document.querySelectorAll('.carousel-slide');
 let currentSlide = 0;
@@ -28,17 +28,15 @@ function prevSlide() {
   showSlide(currentSlide);
 }
 
-// Só inicia o timer se estivermos na Home (evita erro na página de produtos)
+// só inicia o timer se estivermos na Home 
 if (slides.length > 0) {
   setInterval(nextSlide, 5000);
 }
 
 
 // ============================================================================
-// 2. MINI BANCO DE DADOS DO PROTÓTIPO (Catálogo Curva A)
+// 2. MINI BANCO DE DADOS DO PROTÓTIPO (Catálogo Curva A(produtos com maior demanda))
 // [PENDÊNCIA WAKE / API]: No ambiente final, estes dados virão da API Universal/Wake.
-// OBS: Mantive o final ".jpg.jpg" idêntico ao seu index.html. Se renomear os
-// arquivos na pasta /images/cards/, basta ajustar o nome aqui também.
 // ============================================================================
 const catalogoProdutos = [
   {
@@ -184,7 +182,7 @@ const catalogoProdutos = [
 
 
 // ============================================================================
-// 3. MONTAGEM DINÂMICA DA PÁGINA DE PRODUTO (Roda apenas em produtos.html)
+// 3. MONTAGEM DA PÁGINA DE PRODUTO (produtos.html) JS que vai completar as informações do HTML com base no SKU
 // ============================================================================
 const elementoTituloProduto = document.getElementById('produto-titulo');
 
@@ -349,5 +347,5 @@ function simularFrete() {
   `;
 }
 
-// Dispara a montagem da página assim que o DOM terminar de carregar
+// monta a pagina dps do DOM estar carregado
 carregarPaginaProduto();
