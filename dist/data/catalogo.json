@@ -1,0 +1,184 @@
+[
+  {
+    "sku": "APK-10420",
+    "ativo": true,
+    "estoque": 45,
+    "categoriaSlug": "grampos",
+    "categoria": "Grampos e Ferragens",
+    "tipoVenda": "kit",
+    "prioridade": 1,
+    "montadoras": ["Volkswagen"],
+    "badge": "KIT 20 PEÇAS",
+    "marca": "Universal Automotive",
+    "titulo": "Kit 20 Grampos Fixação Forro de Porta Linha VW Gol / Voyage / Saveiro G5 G6",
+    "resumoEmbalagem": "Pacote fechado com 20 grampos de fixação padrão original VW",
+    "precoAntigo": "R$ 44,90",
+    "precoAtual": "R$ 34,90",
+    "precoNumerico": 34.90,
+    "desconto": "22% OFF",
+    "descontoNumerico": 22,
+    "parcelamento": "ou em até 2x de R$ 17,45 sem juros no cartão",
+    "imagens": ["../images/cards/kit-grampos-gol-voyage-saveiro.jpg.jpg"],
+    "descricao": "Conjunto de grampos de fixação em nylon de engenharia de alta resistência, desenvolvido nas medidas originais para travamento firme do forro de porta sem folgas ou ruídos internos na cabine.",
+    "itensInclusos": [
+      "20x Grampos plásticos de fixação do forro de porta (encaixe duplo)",
+      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ",
+      "Recomendação: substitua todos os grampos ressecados ao desmontar o forro"
+    ],
+    "aplicacao": [
+      { "montadora": "Volkswagen", "modelo": "Gol G5 / G6 / G7", "anos": "2008 a 2022", "posicao": "Forro de Porta Dianteiro e Traseiro" },
+      { "montadora": "Volkswagen", "modelo": "Voyage G5 / G6 / G7", "anos": "2008 a 2022", "posicao": "Forro de Porta Dianteiro e Traseiro" },
+      { "montadora": "Volkswagen", "modelo": "Saveiro G5 / G6 / G7", "anos": "2009 a 2023", "posicao": "Forro de Porta Direito e Esquerdo" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Universal Automotive",
+      "Código SKU / APK": "APK-10420",
+      "Material": "Nylon Poliamida de Alta Resistência",
+      "Cor": "Branco Natural (Padrão Montadora)",
+      "Quantidade na Embalagem": "20 Unidades",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "APK-78511",
+    "ativo": true,
+    "estoque": 18,
+    "categoriaSlug": "suspensao",
+    "categoria": "Suspensão e Direção",
+    "tipoVenda": "kit",
+    "prioridade": 2,
+    "montadoras": ["Fiat"],
+    "badge": "PAR (2 UNID)",
+    "marca": "Amortex",
+    "titulo": "Par Batente e Coifa Amortecedor Dianteiro Fiat Palio / Uno / Siena",
+    "resumoEmbalagem": "Kit para os 2 lados dianteiros (2 Batentes em Poliuretano + 2 Coifas)",
+    "precoAntigo": "R$ 59,90",
+    "precoAtual": "R$ 46,90",
+    "precoNumerico": 46.90,
+    "desconto": "21% OFF",
+    "descontoNumerico": 21,
+    "parcelamento": "ou em até 2x de R$ 23,45 sem juros no cartão",
+    "imagens": ["../images/cards/par-batente-coifa-palio.jpg.jpg"],
+    "descricao": "Kit de proteção completo para a haste do amortecedor dianteiro. Absorve impactos de fim de curso e protege o retentor contra poeira e umidade.",
+    "itensInclusos": [
+      "02x Batentes da haste do amortecedor dianteiro em poliuretano",
+      "02x Coifas guarda-pó sanfonadas em borracha flexível",
+      "Recomendação: instalação realizada por profissional especializado"
+    ],
+    "aplicacao": [
+      { "montadora": "Fiat", "modelo": "Palio Fire / Economy / Celebration", "anos": "2001 a 2017", "posicao": "Eixo Dianteiro (Direito e Esquerdo)" },
+      { "montadora": "Fiat", "modelo": "Uno Mille / Fire", "anos": "2001 a 2013", "posicao": "Eixo Dianteiro (Direito e Esquerdo)" },
+      { "montadora": "Fiat", "modelo": "Siena / Palio Weekend", "anos": "2001 a 2016", "posicao": "Eixo Dianteiro (Direito e Esquerdo)" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Amortex",
+      "Código SKU / APK": "APK-78511",
+      "Posição": "Suspensão Dianteira (Ambos os Lados)",
+      "Material do Batente": "Poliuretano Microcelular",
+      "Quantidade na Embalagem": "04 Peças (Atende 2 Rodas)",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "APK-80336",
+    "ativo": true,
+    "estoque": 32,
+    "categoriaSlug": "palhetas",
+    "categoria": "Palhetas e Limpadores",
+    "tipoVenda": "kit",
+    "prioridade": 3,
+    "montadoras": ["Chevrolet"],
+    "badge": "PAR DIANTEIRO",
+    "marca": "Micro / Universal",
+    "titulo": "Par Palheta Limpador Para-brisa Silicone Chevrolet Onix / Prisma 2013 a 2019",
+    "resumoEmbalagem": "01 Palheta Lado Motorista + 01 Palheta Lado Passageiro",
+    "precoAntigo": "R$ 49,90",
+    "precoAtual": "R$ 39,90",
+    "precoNumerico": 39.90,
+    "desconto": "20% OFF",
+    "descontoNumerico": 20,
+    "parcelamento": "ou em até 2x de R$ 19,95 sem juros no cartão",
+    "imagens": ["../images/cards/par-palheta-onix.jpg.jpg"],
+    "descricao": "Par de palhetas dianteiras modelo Flat Blade aerodinâmico com lâmina tratada em silicone grafite para varredura silenciosa e encaixe rápido.",
+    "itensInclusos": [
+      "01x Palheta dianteira lado motorista (24 polegadas)",
+      "01x Palheta dianteira lado passageiro (14 polegadas)"
+    ],
+    "aplicacao": [
+      { "montadora": "Chevrolet (GM)", "modelo": "Onix Hatch / Joy (1ª Geração)", "anos": "2013 a 2019", "posicao": "Para-brisa Dianteiro (Par)" },
+      { "montadora": "Chevrolet (GM)", "modelo": "Prisma Sedan / Joy", "anos": "2013 a 2019", "posicao": "Para-brisa Dianteiro (Par)" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Micro / Universal",
+      "Código SKU / APK": "APK-80336",
+      "Modelo": "Soft / Flat Blade Aerodinâmica",
+      "Medidas": "24\" (Motorista) e 14\" (Passageiro)",
+      "Quantidade na Embalagem": "01 Par (2 Unidades)",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "APK-55210",
+    "ativo": true,
+    "estoque": 27,
+    "categoriaSlug": "tampas",
+    "categoria": "Tampas Automotivas",
+    "tipoVenda": "unitario",
+    "prioridade": 4,
+    "montadoras": ["Hyundai", "Toyota"],
+    "badge": "UNIDADE",
+    "marca": "Unick",
+    "titulo": "Tampa Reservatório Expansão / Radiador Hyundai HB20 / Corolla / Hilux",
+    "resumoEmbalagem": "01 Tampa metálica pressurizada com válvula calibrada",
+    "precoAntigo": "R$ 38,90",
+    "precoAtual": "R$ 29,90",
+    "precoNumerico": 29.90,
+    "desconto": "23% OFF",
+    "descontoNumerico": 23,
+    "parcelamento": "ou à vista no cartão de crédito",
+    "imagens": ["../images/cards/tampa-radiador-hb20.jpg.jpg"],
+    "descricao": "Tampa metálica de arrefecimento Unick com mola de alívio calibrada (1.1 Bar) e vedação dupla em borracha nitrílica resistente a altas temperaturas.",
+    "itensInclusos": [
+      "01x Tampa metálica pressurizada do radiador (1.1 Bar)",
+      "Recomendação: jamais abra a tampa com o motor quente"
+    ],
+    "aplicacao": [
+      { "montadora": "Hyundai", "modelo": "HB20 / HB20S 1.0 e 1.6", "anos": "2012 a 2022", "posicao": "Bocal do Radiador (1.1 Bar)" },
+      { "montadora": "Toyota", "modelo": "Corolla 1.8 / 2.0", "anos": "2009 a 2019", "posicao": "Bocal do Radiador (1.1 Bar)" },
+      { "montadora": "Toyota", "modelo": "Hilux / SW4", "anos": "2006 a 2015", "posicao": "Bocal do Radiador (1.1 Bar)" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Unick",
+      "Código SKU / APK": "APK-55210",
+      "Pressão Nominal": "1.1 Bar",
+      "Tipo de Encaixe": "Baioneta Padrão Asiático",
+      "Quantidade na Embalagem": "01 Unidade",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "APK-ERRO-TESTE",
+    "ativo": true,
+    "estoque": 10,
+    "categoriaSlug": "suspensao",
+    "categoria": "Suspensão e Direção",
+    "tipoVenda": "unitario",
+    "prioridade": 99,
+    "montadoras": ["Ford"],
+    "badge": "ERRO SIMULADO",
+    "marca": "Universal Automotive",
+    "titulo": "Trizeta Dianteira Ford Ka (Teste de Bloqueio Preço Anômalo)",
+    "resumoEmbalagem": "Item de teste para validar a trava de preço mínimo",
+    "precoAntigo": "R$ 2,07",
+    "precoAtual": "R$ 2,07",
+    "precoNumerico": 2.07,
+    "desconto": "0% OFF",
+    "descontoNumerico": 0,
+    "parcelamento": "à vista",
+    "imagens": [],
+    "descricao": "Item propositalmente com preço de R$ 2,07 para testar o filtro de segurança.",
+    "itensInclusos": [],
+    "aplicacao": [],
+    "fichaTecnica": {}
+  }
+]

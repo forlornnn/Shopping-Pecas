@@ -1,5 +1,163 @@
 // ============================================================================
-// 1. CARROSSEL DO BANNER (HOME)
+// 1. CONFIGURAÇÃO DE ENDPOINTS, CAMINHOS E PLACEHOLDER DE IMAGEM
+// ============================================================================
+const estaEmSubpasta = window.location.pathname.includes('/pages/');
+const PASTA_DADOS = estaEmSubpasta ? '../data' : './data';
+
+const ENDPOINT_CATALOGO = `${PASTA_DADOS}/catalogo.json`;
+// Opcional para escala de 21 mil SKUs: índice leve (~30 KB) só com Montadora -> Modelo -> Anos
+const ENDPOINT_INDICE_VEICULOS = `${PASTA_DADOS}/indice-veiculos.json`;
+
+const IMAGEM_PLACEHOLDER_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" fill="none">
+      <rect width="300" height="200" rx="12" fill="#F8FAFC"/>
+      <path d="M150 65l45 25v45l-45 25-45-25V90l45-25z" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round"/>
+      <text x="150" y="178" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="12" font-weight="bold">Imagem em atualização</text>
+    </svg>
+  `);
+
+function resolverCaminho(caminho) {
+  if (!caminho) return IMAGEM_PLACEHOLDER_SVG;
+  const prefixo = estaEmSubpasta ? '../' : './';
+  const caminhoLimpo = caminho.replace(/^(\.\.\/|\.\/)/, '');
+  return `${prefixo}${caminhoLimpo}`;
+}
+
+
+// ============================================================================
+// 2. NORMALIZADOR AUTOMOTIVO APK (Linha Leve, Utilitários e Linha Pesada)
+// Unifica siglas do ERP (VW, GM, MB) e interpreta anos de 2 dígitos (91A16, AP16)
+// ============================================================================
+const DICIONARIO_MONTADORAS_APK = {
+  // Linha Leve e Utilitários
+  'volkswagen': { chave: 'volkswagen', nome: 'Volkswagen', grupo: 'leve' },
+  'vw': { chave: 'volkswagen', nome: 'Volkswagen', grupo: 'leve' },
+  'fiat': { chave: 'fiat', nome: 'Fiat', grupo: 'leve' },
+  'chevrolet': { chave: 'chevrolet', nome: 'Chevrolet (GM)', grupo: 'leve' },
+  'chevrolet (gm)': { chave: 'chevrolet', nome: 'Chevrolet (GM)', grupo: 'leve' },
+  'gm': { chave: 'chevrolet', nome: 'Chevrolet (GM)', grupo: 'leve' },
+  'general motors': { chave: 'chevrolet', nome: 'Chevrolet (GM)', grupo: 'leve' },
+  'ford': { chave: 'ford', nome: 'Ford', grupo: 'leve' },
+  'renault': { chave: 'renault', nome: 'Renault', grupo: 'leve' },
+  'hyundai': { chave: 'hyundai', nome: 'Hyundai', grupo: 'leve' },
+  'toyota': { chave: 'toyota', nome: 'Toyota', grupo: 'leve' },
+  'honda': { chave: 'honda', nome: 'Honda', grupo: 'leve' },
+  'jeep': { chave: 'jeep', nome: 'Jeep', grupo: 'leve' },
+  'nissan': { chave: 'nissan', nome: 'Nissan', grupo: 'leve' },
+  'peugeot': { chave: 'peugeot', nome: 'Peugeot', grupo: 'leve' },
+  'citroen': { chave: 'citroen', nome: 'Citroën', grupo: 'leve' },
+  'citroën': { chave: 'citroen', nome: 'Citroën', grupo: 'leve' },
+  'mitsubishi': { chave: 'mitsubishi', nome: 'Mitsubishi', grupo: 'leve' },
+  'kia': { chave: 'kia', nome: 'Kia', grupo: 'leve' },
+  'chery': { chave: 'caoa-chery', nome: 'CAOA Chery', grupo: 'leve' },
+  'caoa chery': { chave: 'caoa-chery', nome: 'CAOA Chery', grupo: 'leve' },
+  'byd': { chave: 'byd', nome: 'BYD', grupo: 'leve' },
+  'audi': { chave: 'audi', nome: 'Audi', grupo: 'leve' },
+  'bmw': { chave: 'bmw', nome: 'BMW', grupo: 'leve' },
+  'land rover': { chave: 'land-rover', nome: 'Land Rover', grupo: 'leve' },
+  'jac': { chave: 'jac', nome: 'JAC Motors', grupo: 'leve' },
+  'troller': { chave: 'troller', nome: 'Troller', grupo: 'leve' },
+  'suzuki': { chave: 'suzuki', nome: 'Suzuki', grupo: 'leve' },
+  'subaru': { chave: 'subaru', nome: 'Subaru', grupo: 'leve' },
+  'ssangyong': { chave: 'ssangyong', nome: 'SsangYong', grupo: 'leve' },
+
+  // Linha Pesada, Vans, Caminhões e Ônibus
+  'mercedes-benz': { chave: 'mercedes-benz', nome: 'Mercedes-Benz', grupo: 'pesada' },
+  'mercedes benz': { chave: 'mercedes-benz', nome: 'Mercedes-Benz', grupo: 'pesada' },
+  'mb': { chave: 'mercedes-benz', nome: 'Mercedes-Benz', grupo: 'pesada' },
+  'm.benz': { chave: 'mercedes-benz', nome: 'Mercedes-Benz', grupo: 'pesada' },
+  'scania': { chave: 'scania', nome: 'Scania', grupo: 'pesada' },
+  'volvo': { chave: 'volvo', nome: 'Volvo', grupo: 'pesada' },
+  'iveco': { chave: 'iveco', nome: 'Iveco', grupo: 'pesada' },
+  'man': { chave: 'man', nome: 'MAN', grupo: 'pesada' },
+  'daf': { chave: 'daf', nome: 'DAF', grupo: 'pesada' },
+  'agrale': { chave: 'agrale', nome: 'Agrale', grupo: 'pesada' },
+  'marcopolo': { chave: 'marcopolo', nome: 'Marcopolo', grupo: 'pesada' },
+  'volare': { chave: 'volare', nome: 'Volare', grupo: 'pesada' },
+  'randon': { chave: 'randon', nome: 'Randon', grupo: 'pesada' },
+  'facchini': { chave: 'facchini', nome: 'Facchini', grupo: 'pesada' }
+};
+
+function obterDadosMontadora(nomeBruto) {
+  const limpo = (nomeBruto || '').trim();
+  if (!limpo || limpo.toLowerCase() === 'universal') return null;
+
+  const busca = limpo.toLowerCase();
+  if (DICIONARIO_MONTADORAS_APK[busca]) {
+    return DICIONARIO_MONTADORAS_APK[busca];
+  }
+
+  // Qualquer outra montadora da LISTA APK entra automaticamente formatada
+  const nomeFormatado = limpo.charAt(0).toUpperCase() + limpo.slice(1);
+  return { chave: busca, nome: nomeFormatado, grupo: 'outras' };
+}
+
+function normalizarMontadora(nomeBruto) {
+  return obterDadosMontadora(nomeBruto)?.chave || '';
+}
+
+function converterAnoCurtoPara4Digitos(valor){
+  const n = parseInt(valor, 10);
+  if (Number.isNaN(n)) return null;
+  if (n >= 100) return n;
+  return n <= 30 ? 2000 + n : 1900 + n; // Ex: 16 -> 2016 | 91 -> 1991
+}
+
+// Suporta "2008 a 2022", "1997-2012", "91A16", "96 A 05", "AP05", "AP16", "2014"
+function extrairAnosDoIntervalo(textoAnos) {
+  if (!textoAnos) return [];
+  const texto = String(textoAnos).trim();
+  if (/todos|universal/i.test(texto)) return [];
+
+  const anoAtual = new Date().getFullYear();
+  let inicio = null;
+  let fim = null;
+
+  // 1. Formato intervalo explícito ou compacto da APK ("2008 a 2022", "96 A 05", "91A16")
+  const matchIntervalo =
+    texto.match(/\b(\d{2,4})\s*(?:a|até|ate|-|\/)\s*(\d{2,4})\b/i) ||
+    texto.match(/\b(\d{2})A(\d{2})\b/i);
+
+  // 2. Formato "em diante" da APK ("AP05", "AP16", "Após 2016", "2016 em diante")
+  const matchEmDiante =
+    texto.match(/(?:ap[oó]?s?)\s*(\d{2,4})\b/i) ||
+    texto.match(/\b(\d{2,4})\s*(?:em\s*diante|>)/i);
+
+  if (matchIntervalo) {
+    inicio = converterAnoCurtoPara4Digitos(matchIntervalo[1]);
+    fim = converterAnoCurtoPara4Digitos(matchIntervalo[2]);
+  } else if (matchEmDiante) {
+    inicio = converterAnoCurtoPara4Digitos(matchEmDiante[1]);
+    fim = anoAtual;
+  } else {
+    const anos4Digitos = texto.match(/\b(19\d{2}|20\d{2})\b/g);
+    if (!anos4Digitos) return [];
+    return [...new Set(anos4Digitos.map(a => parseInt(a, 10)))].sort((a, b) => b - a);
+  }
+
+  if (!inicio || !fim) return [];
+  if (inicio > fim) [inicio, fim] = [fim, inicio];
+
+  const listaAnos = [];
+  for (let ano = fim; ano >= inicio; ano--) {
+    listaAnos.push(ano);
+  }
+  return listaAnos;
+}
+
+// Corrige o helper acima sem espaço no nome da função
+function converterAnoCurtoPara4Digitos(valor) {
+  const n = parseInt(valor, 10);
+  if (Number.isNaN(n)) return null;
+  if (n >= 100) return n;
+  return n <= 30 ? 2000 + n : 1900 + n;
+}
+
+
+// ============================================================================
+// 3. CARROSSEL DO BANNER (HOME) + BUSCA GLOBAL
 // ============================================================================
 const slides = document.querySelectorAll('.carousel-slide');
 let currentSlide = 0;
@@ -32,9 +190,37 @@ if (slides.length > 0) {
   setInterval(nextSlide, 5000);
 }
 
+function executarBuscaGlobal() {
+  const inputBusca = document.getElementById('busca-catalogo');
+  if (!inputBusca) return;
+
+  if (document.getElementById('grid-catalogo')) {
+    aplicarFiltrosCatalogo();
+    return;
+  }
+
+  const termo = inputBusca.value.trim();
+  const rotaCategoria = estaEmSubpasta ? './categoria.html' : './pages/categoria.html';
+  window.location.href = termo
+    ? `${rotaCategoria}?q=${encodeURIComponent(termo)}`
+    : rotaCategoria;
+}
+
+function configurarEnterBusca() {
+  const inputBusca = document.getElementById('busca-catalogo');
+  if (!inputBusca) return;
+
+  inputBusca.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      executarBuscaGlobal();
+    }
+  });
+}
+
 
 // ============================================================================
-// 2. DICIONÁRIO DE CATEGORIAS + BANCO DE PRODUTOS DO PROTÓTIPO
+// 4. ÁRVORE DE VEÍCULOS O(1) + CARREGAMENTO DE HOMOLOGAÇÃO
 // ============================================================================
 const dicionarioCategorias = {
   todos: {
@@ -67,179 +253,206 @@ const dicionarioCategorias = {
   }
 };
 
-const catalogoProdutos = [
-  {
-    sku: "APK-10420",
-    categoriaSlug: "grampos",
-    categoria: "Grampos e Ferragens",
-    tipoVenda: "kit",
-    prioridade: 1,
-    montadoras: ["Volkswagen"],
-    badge: "KIT 20 PEÇAS",
-    marca: "Universal Automotive",
-    titulo: "Kit 20 Grampos Fixação Forro de Porta Linha VW Gol / Voyage / Saveiro G5 G6",
-    resumoEmbalagem: "Pacote fechado com 20 grampos de fixação padrão original VW",
-    precoAntigo: "R$ 44,90",
-    precoAtual: "R$ 34,90",
-    precoNumerico: 34.90,
-    desconto: "22% OFF",
-    descontoNumerico: 22,
-    parcelamento: "ou em até 2x de R$ 17,45 sem juros no cartão",
-    imagens: [
-      "../images/cards/kit-grampos-gol-voyage-saveiro.jpg.jpg"
-    ],
-    descricao: "Conjunto de grampos de fixação em nylon de engenharia de alta resistência, desenvolvido nas medidas originais para travamento firme do forro de porta sem folgas ou ruídos internos na cabine. Ideal para reposição completa em manutenções preventivas ou oficinas.",
-    itensInclusos: [
-      "20x Grampos plásticos de fixação do forro de porta (encaixe duplo)",
-      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ",
-      "Recomendação: substitua todos os grampos ressecados ao desmontar o forro para evitar vibrações"
-    ],
-    aplicacao: [
-      { montadora: "Volkswagen", modelo: "Gol G5 / G6 / G7", anos: "2008 a 2022", posicao: "Forro de Porta Dianteiro e Traseiro" },
-      { montadora: "Volkswagen", modelo: "Voyage G5 / G6 / G7", anos: "2008 a 2022", posicao: "Forro de Porta Dianteiro e Traseiro" },
-      { montadora: "Volkswagen", modelo: "Saveiro G5 / G6 / G7", anos: "2009 a 2023", posicao: "Forro de Porta Direito e Esquerdo" }
-    ],
-    fichaTecnica: {
-      "Fabricante": "Universal Automotive",
-      "Código SKU / APK": "APK-10420",
-      "Material": "Nylon Poliamida de Alta Resistência",
-      "Cor": "Branco Natural (Padrão Montadora)",
-      "Quantidade na Embalagem": "20 Unidades",
-      "Condição": "Produto Novo com Nota Fiscal",
-      "Garantia": "90 dias (3 meses)"
+let catalogoProdutos = [];
+let arvoreVeiculos = {}; // { chaveMontadora: { nome, grupo, modelos: { nomeModelo: [anos...] } } }
+
+function construirArvoreDeProdutos(produtos) {
+  const arvore = {};
+
+  produtos.forEach(produto => {
+    (produto.aplicacao || []).forEach(ap => {
+      const infoMont = obterDadosMontadora(ap.montadora);
+      const modeloLimpo = (ap.modelo || '').trim();
+      if (!infoMont || !modeloLimpo) return;
+
+      if (!arvore[infoMont.chave]) {
+        arvore[infoMont.chave] = {
+          nome: infoMont.nome,
+          grupo: infoMont.grupo,
+          modelos: {}
+        };
+      }
+
+      if (!arvore[infoMont.chave].modelos[modeloLimpo]) {
+        arvore[infoMont.chave].modelos[modeloLimpo] = new Set();
+      }
+
+      extrairAnosDoIntervalo(ap.anos).forEach(ano => {
+        arvore[infoMont.chave].modelos[modeloLimpo].add(ano);
+      });
+    });
+  });
+
+  // Converte Sets em Arrays ordenados do ano mais novo para o mais antigo
+  Object.values(arvore).forEach(dadosMont => {
+    Object.keys(dadosMont.modelos).forEach(mod => {
+      dadosMont.modelos[mod] = [...dadosMont.modelos[mod]].sort((a, b) => b - a);
+    });
+  });
+
+  return arvore;
+}
+
+async function inicializarAplicacao() {
+  configurarEnterBusca();
+
+  const naHomeComCascata = Boolean(document.getElementById('filtro-montadora'));
+  const precisaDeProdutosCompletos =
+    Boolean(document.getElementById('produto-titulo')) ||
+    Boolean(document.getElementById('grid-catalogo'));
+
+  if (!naHomeComCascata && !precisaDeProdutosCompletos) return;
+
+  try {
+    // Na Home: tenta primeiro carregar indice-veiculos.json (ultraleve p/ 21 mil SKUs).
+    // Se ainda não existir, usa automaticamente o catalogo.json normal.
+    if (naHomeComCascata && !precisaDeProdutosCompletos) {
+      const respIndice = await fetch(ENDPOINT_INDICE_VEICULOS).catch(() => null);
+      if (respIndice && respIndice.ok) {
+        arvoreVeiculos = await respIndice.json();
+        iniciarFiltroCascataHome();
+        return;
+      }
     }
-  },
-  {
-    sku: "APK-78511",
-    categoriaSlug: "suspensao",
-    categoria: "Suspensão e Direção",
-    tipoVenda: "kit",
-    prioridade: 2,
-    montadoras: ["Fiat"],
-    badge: "PAR (2 UNID)",
-    marca: "Amortex",
-    titulo: "Par Batente e Coifa Amortecedor Dianteiro Fiat Palio / Uno / Siena",
-    resumoEmbalagem: "Kit para os 2 lados dianteiros (2 Batentes em Poliuretano + 2 Coifas)",
-    precoAntigo: "R$ 59,90",
-    precoAtual: "R$ 46,90",
-    precoNumerico: 46.90,
-    desconto: "21% OFF",
-    descontoNumerico: 21,
-    parcelamento: "ou em até 2x de R$ 23,45 sem juros no cartão",
-    imagens: [
-      "../images/cards/par-batente-coifa-palio.jpg.jpg"
-    ],
-    descricao: "Kit de proteção completo para a haste do amortecedor dianteiro. Os batentes em poliuretano absorvem impactos de fim de curso da suspensão, enquanto as coifas sanfonadas impedem a entrada de terra, areia e água no retentor, aumentando a vida útil dos amortecedores.",
-    itensInclusos: [
-      "02x Batentes da haste do amortecedor dianteiro em poliuretano",
-      "02x Coifas guarda-pó sanfonadas em borracha flexível",
-      "Recomendação: instalação realizada por profissional especializado em suspensão"
-    ],
-    aplicacao: [
-      { montadora: "Fiat", modelo: "Palio Fire / Economy / Celebration", anos: "2001 a 2017", posicao: "Eixo Dianteiro (Direito e Esquerdo)" },
-      { montadora: "Fiat", modelo: "Uno Mille / Fire", anos: "2001 a 2013", posicao: "Eixo Dianteiro (Direito e Esquerdo)" },
-      { montadora: "Fiat", modelo: "Siena / Palio Weekend", anos: "2001 a 2016", posicao: "Eixo Dianteiro (Direito e Esquerdo)" }
-    ],
-    fichaTecnica: {
-      "Fabricante": "Amortex",
-      "Código SKU / APK": "APK-78511",
-      "Posição": "Suspensão Dianteira (Ambos os Lados)",
-      "Material do Batente": "Poliuretano Microcelular",
-      "Material da Coifa": "Composto Termoplástico / Borracha",
-      "Quantidade na Embalagem": "04 Peças (Atende 2 Rodas)",
-      "Garantia": "90 dias (3 meses)"
+
+    const resposta = await fetch(ENDPOINT_CATALOGO);
+    if (!resposta.ok) {
+      throw new Error(`Erro HTTP ${resposta.status} ao buscar catálogo.`);
     }
-  },
-  {
-    sku: "APK-80336",
-    categoriaSlug: "palhetas",
-    categoria: "Palhetas e Limpadores",
-    tipoVenda: "kit",
-    prioridade: 3,
-    montadoras: ["Chevrolet"],
-    badge: "PAR DIANTEIRO",
-    marca: "Micro / Universal",
-    titulo: "Par Palheta Limpador Para-brisa Silicone Chevrolet Onix / Prisma 2013 a 2019",
-    resumoEmbalagem: "01 Palheta Lado Motorista + 01 Palheta Lado Passageiro",
-    precoAntigo: "R$ 49,90",
-    precoAtual: "R$ 39,90",
-    precoNumerico: 39.90,
-    desconto: "20% OFF",
-    descontoNumerico: 20,
-    parcelamento: "ou em até 2x de R$ 19,95 sem juros no cartão",
-    imagens: [
-      "../images/cards/par-palheta-onix.jpg.jpg"
-    ],
-    descricao: "Par de palhetas dianteiras modelo Flat Blade aerodinâmico com lâmina tratada em silicone grafite. Proporciona varredura silenciosa sem trepidação, pressão uniforme em toda a curvatura do para-brisa e encaixe rápido plug-and-play no braço original.",
-    itensInclusos: [
-      "01x Palheta dianteira lado motorista (24 polegadas)",
-      "01x Palheta dianteira lado passageiro (14 polegadas)",
-      "Encaixe específico pronto para instalação sem adaptadores soltos"
-    ],
-    aplicacao: [
-      { montadora: "Chevrolet (GM)", modelo: "Onix Hatch / Joy (1ª Geração)", anos: "2013 a 2019", posicao: "Para-brisa Dianteiro (Par)" },
-      { montadora: "Chevrolet (GM)", modelo: "Prisma Sedan / Joy", anos: "2013 a 2019", posicao: "Para-brisa Dianteiro (Par)" }
-    ],
-    fichaTecnica: {
-      "Fabricante": "Micro / Universal",
-      "Código SKU / APK": "APK-80336",
-      "Modelo": "Soft / Flat Blade Aerodinâmica",
-      "Medidas": "24\" (Motorista) e 14\" (Passageiro)",
-      "Composição": "Borracha Siliconada e Polímero",
-      "Quantidade na Embalagem": "01 Par (2 Unidades)",
-      "Garantia": "90 dias (3 meses)"
-    }
-  },
-  {
-    sku: "APK-55210",
-    categoriaSlug: "tampas",
-    categoria: "Tampas Automotivas",
-    tipoVenda: "unitario",
-    prioridade: 4,
-    montadoras: ["Hyundai", "Toyota"],
-    badge: "UNIDADE",
-    marca: "Unick",
-    titulo: "Tampa Reservatório Expansão / Radiador Hyundai HB20 / Corolla / Hilux",
-    resumoEmbalagem: "01 Tampa metálica pressurizada com válvula calibrada",
-    precoAntigo: "R$ 38,90",
-    precoAtual: "R$ 29,90",
-    precoNumerico: 29.90,
-    desconto: "23% OFF",
-    descontoNumerico: 23,
-    parcelamento: "ou à vista no cartão de crédito",
-    imagens: [
-      "../images/cards/tampa-radiador-hb20.jpg.jpg"
-    ],
-    descricao: "Tampa metálica de arrefecimento Unick com mola de alívio calibrada e vedação dupla em borracha nitrílica resistente a altas temperaturas e aditivos. Essencial para manter a pressão exata do sistema de arrefecimento e evitar fervura ou vazamentos.",
-    itensInclusos: [
-      "01x Tampa metálica pressurizada do radiador (1.1 Bar)",
-      "Recomendação: jamais abra a tampa com o motor quente"
-    ],
-    aplicacao: [
-      { montadora: "Hyundai", modelo: "HB20 / HB20S 1.0 e 1.6", anos: "2012 a 2022", posicao: "Bocal do Radiador (1.1 Bar)" },
-      { montadora: "Toyota", modelo: "Corolla 1.8 / 2.0", anos: "2009 a 2019", posicao: "Bocal do Radiador (1.1 Bar)" },
-      { montadora: "Toyota", modelo: "Hilux / SW4", anos: "2006 a 2015", posicao: "Bocal do Radiador (1.1 Bar)" }
-    ],
-    fichaTecnica: {
-      "Fabricante": "Unick",
-      "Código SKU / APK": "APK-55210",
-      "Pressão Nominal": "1.1 Bar",
-      "Material": "Aço Estampado Anticorrosivo e Elastômero",
-      "Tipo de Encaixe": "Baioneta Padrão Asiático",
-      "Quantidade na Embalagem": "01 Unidade",
-      "Garantia": "90 dias (3 meses)"
-    }
+
+    const dadosBrutos = await resposta.json();
+
+    catalogoProdutos = dadosBrutos.filter(item => {
+      const valido = item.ativo && item.estoque > 0 && item.precoNumerico >= 15.00;
+      if (!valido) {
+        console.warn(`[HOMOLOGAÇÃO] Item barrado na vitrine: ${item.sku} (Preço: R$ ${item.precoNumerico})`);
+      }
+      return valido;
+    });
+
+    arvoreVeiculos = construirArvoreDeProdutos(catalogoProdutos);
+
+    iniciarFiltroCascataHome();
+    carregarPaginaProduto();
+    iniciarPaginaCatalogo();
+
+  } catch (erro) {
+    console.error('[ERRO DE API]:', erro);
+    const contador = document.getElementById('contador-resultados');
+    if (contador) contador.textContent = 'Erro ao carregar catálogo.';
   }
-];
+}
 
 
 // ============================================================================
-// 3. MONTAGEM DA PÁGINA DE PRODUTO (produtos.html)
+// 5. FILTRO CASCATA NA HOME (Com separação Linha Leve vs. Linha Pesada)
+// ============================================================================
+function iniciarFiltroCascataHome() {
+  const selectMontadora = document.getElementById('filtro-montadora');
+  if (!selectMontadora) return;
+
+  const grupos = {
+    leve: [],
+    pesada: [],
+    outras: []
+  };
+
+  Object.entries(arvoreVeiculos).forEach(([chave, dados]) => {
+    const destino = grupos[dados.grupo] || grupos.outras;
+    destino.push({ chave, nome: dados.nome });
+  });
+
+  Object.values(grupos).forEach(lista => lista.sort((a, b) => a.nome.localeCompare(b.nome)));
+
+  const montarOptgroup = (rotulo, lista) => {
+    if (lista.length === 0) return '';
+    return `<optgroup label="${rotulo}">` +
+      lista.map(m => `<option value="${m.nome}" data-chave="${m.chave}">${m.nome}</option>`).join('') +
+      `</optgroup>`;
+  };
+
+  selectMontadora.innerHTML =
+    `<option value="" disabled selected>1. Selecione a Montadora</option>` +
+    montarOptgroup('🚗 Linha Leve e Utilitários', grupos.leve) +
+    montarOptgroup('🚛 Linha Pesada, Vans e Ônibus', grupos.pesada) +
+    montarOptgroup('Outras Montadoras', grupos.outras);
+}
+
+function aoSelecionarMontadoraHome() {
+  const selectMontadora = document.getElementById('filtro-montadora');
+  const selectModelo = document.getElementById('filtro-modelo');
+  const selectAno = document.getElementById('filtro-ano');
+  const aviso = document.getElementById('aviso-filtro-veiculo');
+
+  if (aviso) aviso.classList.add('hidden');
+  selectMontadora.classList.remove('border-red-600');
+
+  const chaveMontadora = normalizarMontadora(selectMontadora.value);
+  const dadosMontadora = arvoreVeiculos[chaveMontadora];
+  const modelosOrdenados = dadosMontadora
+    ? Object.keys(dadosMontadora.modelos).sort((a, b) => a.localeCompare(b))
+    : [];
+
+  selectModelo.innerHTML =
+    `<option value="" selected>2. Todos os modelos (${selectMontadora.value})</option>` +
+    modelosOrdenados.map(mod => `<option value="${mod}">${mod}</option>`).join('');
+  selectModelo.disabled = false;
+
+  selectAno.innerHTML = `<option value="" selected>3. Ano (escolha o modelo)</option>`;
+  selectAno.disabled = true;
+}
+
+function aoSelecionarModeloHome() {
+  const selectMontadora = document.getElementById('filtro-montadora');
+  const selectModelo = document.getElementById('filtro-modelo');
+  const selectAno = document.getElementById('filtro-ano');
+
+  const chaveMontadora = normalizarMontadora(selectMontadora.value);
+  const modeloEscolhido = selectModelo.value;
+
+  if (!modeloEscolhido || !arvoreVeiculos[chaveMontadora]) {
+    selectAno.innerHTML = `<option value="" selected>3. Ano (escolha o modelo)</option>`;
+    selectAno.disabled = true;
+    return;
+  }
+
+  const anosOrdenados = arvoreVeiculos[chaveMontadora].modelos[modeloEscolhido] || [];
+  selectAno.innerHTML =
+    `<option value="" selected>3. Todos os anos compatíveis</option>` +
+    anosOrdenados.map(ano => `<option value="${ano}">${ano}</option>`).join('');
+  selectAno.disabled = anosOrdenados.length === 0;
+}
+
+function executarFiltroVeiculoHome() {
+  const selectMontadora = document.getElementById('filtro-montadora');
+  const selectModelo = document.getElementById('filtro-modelo');
+  const selectAno = document.getElementById('filtro-ano');
+  const aviso = document.getElementById('aviso-filtro-veiculo');
+
+  if (!selectMontadora.value) {
+    if (aviso) aviso.classList.remove('hidden');
+    selectMontadora.classList.add('border-red-600');
+    selectMontadora.focus();
+    return;
+  }
+
+  const params = new URLSearchParams();
+  params.set('montadora', selectMontadora.value);
+  if (selectModelo.value) params.set('modelo', selectModelo.value);
+  if (selectAno.value) params.set('ano', selectAno.value);
+
+  const rotaCategoria = estaEmSubpasta ? './categoria.html' : './pages/categoria.html';
+  window.location.href = `${rotaCategoria}?${params.toString()}`;
+}
+
+
+// ============================================================================
+// 6. PÁGINA DE PRODUTO (produtos.html)
 // ============================================================================
 const elementoTituloProduto = document.getElementById('produto-titulo');
 
 function carregarPaginaProduto() {
-  if (!elementoTituloProduto) return;
+  if (!elementoTituloProduto || catalogoProdutos.length === 0) return;
 
   const parametrosUrl = new URLSearchParams(window.location.search);
   const skuBuscado = parametrosUrl.get('sku');
@@ -263,21 +476,24 @@ function carregarPaginaProduto() {
   document.getElementById('produto-parcelamento').textContent = produto.parcelamento;
 
   const imgPrincipal = document.getElementById('produto-imagem-principal');
-  imgPrincipal.src = produto.imagens[0];
+  imgPrincipal.src = resolverCaminho(produto.imagens[0]);
   imgPrincipal.alt = produto.titulo;
 
   const containerMiniaturas = document.getElementById('produto-miniaturas');
-  containerMiniaturas.innerHTML = produto.imagens.map((imgUrl, idx) => `
-    <button type="button" onclick="trocarImagemGaleria('${imgUrl}')"
-      class="w-18 h-18 rounded-lg border-2 ${idx === 0 ? 'border-red-600' : 'border-slate-200 hover:border-zinc-400'} bg-white p-1.5 shrink-0 cursor-pointer transition">
-      <img src="${imgUrl}" alt="Miniatura ${idx + 1}" class="w-full h-full object-contain" />
-    </button>
-  `).join('');
+  containerMiniaturas.innerHTML = (produto.imagens || []).map((imgUrl, idx) => {
+    const urlResolvida = resolverCaminho(imgUrl);
+    return `
+      <button type="button" onclick="trocarImagemGaleria('${urlResolvida}')"
+        class="w-18 h-18 rounded-lg border-2 ${idx === 0 ? 'border-red-600' : 'border-slate-200 hover:border-zinc-400'} bg-white p-1.5 shrink-0 cursor-pointer transition">
+        <img src="${urlResolvida}" alt="Miniatura ${idx + 1}" class="w-full h-full object-contain" />
+      </button>
+    `;
+  }).join('');
 
   const msgWhats = encodeURIComponent(`Olá! Tenho interesse / dúvida técnica sobre o produto: ${produto.titulo} (Cód: ${produto.sku}).`);
   document.getElementById('link-whatsapp-produto').href = `https://wa.me/5511941209722?text=${msgWhats}`;
 
-  document.getElementById('tabela-aplicacao-corpo').innerHTML = produto.aplicacao.map(linha => `
+  document.getElementById('tabela-aplicacao-corpo').innerHTML = (produto.aplicacao || []).map(linha => `
     <tr class="even:bg-slate-50 hover:bg-red-50/40 transition">
       <td class="py-3 px-4 font-bold text-zinc-900">${linha.montadora}</td>
       <td class="py-3 px-4 text-zinc-800">${linha.modelo}</td>
@@ -287,24 +503,24 @@ function carregarPaginaProduto() {
   `).join('');
 
   document.getElementById('produto-descricao').textContent = produto.descricao;
-  document.getElementById('produto-itens-inclusos').innerHTML = produto.itensInclusos
+  document.getElementById('produto-itens-inclusos').innerHTML = (produto.itensInclusos || [])
     .map(item => `<li>${item}</li>`)
     .join('');
 
-  document.getElementById('tabela-ficha-tecnica').innerHTML = Object.entries(produto.fichaTecnica).map(([chave, valor]) => `
+  document.getElementById('tabela-ficha-tecnica').innerHTML = Object.entries(produto.fichaTecnica || {}).map(([chave, valor]) => `
     <tr class="even:bg-slate-50">
       <th class="py-3 px-4 text-left text-xs font-bold uppercase tracking-wide text-zinc-500 w-2/5">${chave}</th>
       <td class="py-3 px-4 text-zinc-900 font-medium">${valor}</td>
     </tr>
   `).join('');
 
-  const relacionados = catalogoProdutos.filter(item => item.sku !== produto.sku);
+  const relacionados = catalogoProdutos.filter(item => item.sku !== produto.sku).slice(0, 3);
   document.getElementById('grid-relacionados').innerHTML = relacionados.map(item => `
     <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
       <div>
         <div class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center">
           <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">${item.badge}</span>
-          <img src="${item.imagens[0]}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
+          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
         </div>
         <span class="text-xs text-zinc-500 font-medium">${item.marca}</span>
         <h3 class="font-bold text-sm text-zinc-900 mt-1 line-clamp-2">${item.titulo}</h3>
@@ -384,17 +600,26 @@ function simularFrete() {
 
 
 // ============================================================================
-// 4. PÁGINA DE CATÁLOGO / CATEGORIAS (categoria.html)
+// 7. PÁGINA DE CATÁLOGO / CATEGORIAS (Suporte completo a ?marca=, ?cat=, ?q=)
 // ============================================================================
 const gridCatalogo = document.getElementById('grid-catalogo');
 let categoriaAtiva = 'todos';
+let marcaUrlAtiva = '';
+let veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
 
 function iniciarPaginaCatalogo() {
   if (!gridCatalogo) return;
 
+  renderizarFiltrosLateraisDinamicos();
+
   const params = new URLSearchParams(window.location.search);
   const catUrl = params.get('cat');
   const tipoUrl = params.get('tipo');
+  const termoUrl = params.get('q');
+  const marcaUrl = params.get('marca');
+  const montadoraUrl = params.get('montadora');
+  const modeloUrl = params.get('modelo');
+  const anoUrl = params.get('ano');
 
   if (catUrl && dicionarioCategorias[catUrl]) {
     categoriaAtiva = catUrl;
@@ -405,12 +630,122 @@ function iniciarPaginaCatalogo() {
     if (checkTipo) checkTipo.checked = true;
   }
 
+  if (marcaUrl) {
+    let encontrouCheckbox = false;
+    document.querySelectorAll('.filtro-marca').forEach(chk => {
+      if (chk.value.toLowerCase().includes(marcaUrl.toLowerCase())) {
+        chk.checked = true;
+        encontrouCheckbox = true;
+      }
+    });
+    // Se a marca clicada ainda não tiver SKU no JSON atual, mantém o filtro ativo
+    if (!encontrouCheckbox) {
+      marcaUrlAtiva = marcaUrl;
+    }
+  }
+
+  if (montadoraUrl) {
+    veiculoFiltroAtivo = {
+      montadora: montadoraUrl,
+      modelo: modeloUrl || '',
+      ano: anoUrl || ''
+    };
+
+    document.querySelectorAll('.filtro-montadora').forEach(chk => {
+      if (chk.value === normalizarMontadora(montadoraUrl)) {
+        chk.checked = true;
+      }
+    });
+  }
+
   const inputBusca = document.getElementById('busca-catalogo');
   if (inputBusca) {
+    if (termoUrl) inputBusca.value = termoUrl;
     inputBusca.addEventListener('input', aplicarFiltrosCatalogo);
   }
 
   renderizarMenuCategorias();
+  aplicarFiltrosCatalogo();
+}
+
+function renderizarFiltrosLateraisDinamicos() {
+  const containerMontadoras = document.getElementById('lista-filtro-montadoras');
+  const containerMarcas = document.getElementById('lista-filtro-marcas');
+
+  if (containerMontadoras) {
+    const contagemMontadoras = new Map();
+
+    catalogoProdutos.forEach(item => {
+      const chavesDoProduto = new Set();
+      (item.montadoras || []).forEach(m => {
+        const info = obterDadosMontadora(m);
+        if (info) chavesDoProduto.add(JSON.stringify(info));
+      });
+      (item.aplicacao || []).forEach(ap => {
+        const info = obterDadosMontadora(ap.montadora);
+        if (info) chavesDoProduto.add(JSON.stringify(info));
+      });
+
+      chavesDoProduto.forEach(jsonInfo => {
+        const info = JSON.parse(jsonInfo);
+        const atual = contagemMontadoras.get(info.chave) || { nome: info.nome, qtd: 0 };
+        atual.qtd += 1;
+        contagemMontadoras.set(info.chave, atual);
+      });
+    });
+
+    const listaOrdenada = [...contagemMontadoras.entries()]
+      .sort((a, b) => a[1].nome.localeCompare(b[1].nome));
+
+    containerMontadoras.innerHTML = listaOrdenada.map(([chave, dados]) => `
+      <label class="flex items-center justify-between gap-2 cursor-pointer hover:text-zinc-950">
+        <span class="flex items-center gap-2.5">
+          <input type="checkbox" value="${chave}" onchange="aoAlterarCheckboxMontadora()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
+          <span>${dados.nome}</span>
+        </span>
+        <span class="text-xs text-zinc-400 font-semibold">(${dados.qtd})</span>
+      </label>
+    `).join('');
+  }
+
+  if (containerMarcas) {
+    const contagemMarcas = new Map();
+    catalogoProdutos.forEach(item => {
+      if (!item.marca) return;
+      contagemMarcas.set(item.marca, (contagemMarcas.get(item.marca) || 0) + 1);
+    });
+
+    const marcasOrdenadas = [...contagemMarcas.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    containerMarcas.innerHTML = marcasOrdenadas.map(([marca, qtd]) => `
+      <label class="flex items-center justify-between gap-2 cursor-pointer hover:text-zinc-950">
+        <span class="flex items-center gap-2.5">
+          <input type="checkbox" value="${marca}" onchange="marcaUrlAtiva = ''; aplicarFiltrosCatalogo()" class="filtro-marca accent-red-600 w-4 h-4 rounded">
+          <span>${marca}</span>
+        </span>
+        <span class="text-xs text-zinc-400 font-semibold">(${qtd})</span>
+      </label>
+    `).join('');
+  }
+}
+
+function filtrarListaMontadorasLateral() {
+  const termo = (document.getElementById('busca-filtro-montadora')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#lista-filtro-montadoras label').forEach(label => {
+    const visivel = !termo || label.textContent.toLowerCase().includes(termo);
+    label.classList.toggle('hidden', !visivel);
+  });
+}
+
+function aoAlterarCheckboxMontadora() {
+  if (veiculoFiltroAtivo.montadora) {
+    const chaveAtiva = normalizarMontadora(veiculoFiltroAtivo.montadora);
+    const aindaMarcada = [...document.querySelectorAll('.filtro-montadora:checked')]
+      .some(el => el.value === chaveAtiva);
+    if (!aindaMarcada) {
+      veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }
   aplicarFiltrosCatalogo();
 }
 
@@ -439,23 +774,52 @@ function selecionarCategoria(slug) {
   aplicarFiltrosCatalogo();
 }
 
+function atualizarBarraVeiculoAtivo() {
+  const barra = document.getElementById('barra-veiculo-ativo');
+  const texto = document.getElementById('texto-veiculo-ativo');
+  if (!barra || !texto) return;
+
+  if (!veiculoFiltroAtivo.montadora) {
+    barra.classList.add('hidden');
+    return;
+  }
+
+  const partes = [veiculoFiltroAtivo.montadora];
+  if (veiculoFiltroAtivo.modelo) partes.push(veiculoFiltroAtivo.modelo);
+  if (veiculoFiltroAtivo.ano) partes.push(`Ano ${veiculoFiltroAtivo.ano}`);
+
+  texto.textContent = partes.join(' • ');
+  barra.classList.remove('hidden');
+}
+
+function removerFiltroVeiculo() {
+  veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
+  document.querySelectorAll('.filtro-montadora').forEach(el => el.checked = false);
+  window.history.replaceState({}, '', window.location.pathname);
+  aplicarFiltrosCatalogo();
+}
+
 function aplicarFiltrosCatalogo() {
   if (!gridCatalogo) return;
 
+  atualizarBarraVeiculoAtivo();
+
   const infoCat = dicionarioCategorias[categoriaAtiva] || dicionarioCategorias.todos;
-  document.getElementById('catalogo-page-title').textContent = `${infoCat.nome} | Shopping Peças`;
-  document.getElementById('catalogo-titulo').textContent = infoCat.nome;
+  const tituloExibicao = marcaUrlAtiva ? `Fabricante: ${marcaUrlAtiva}` : infoCat.nome;
+
+  document.getElementById('catalogo-page-title').textContent = `${tituloExibicao} | Shopping Peças`;
+  document.getElementById('catalogo-titulo').textContent = tituloExibicao;
   document.getElementById('catalogo-subtitulo').textContent = infoCat.subtitulo;
 
   const sep = document.getElementById('breadcrumb-sep-cat');
   const crumbAtual = document.getElementById('breadcrumb-atual');
-  if (categoriaAtiva === 'todos') {
+  if (categoriaAtiva === 'todos' && !marcaUrlAtiva) {
     sep.classList.add('hidden');
     crumbAtual.classList.add('hidden');
   } else {
     sep.classList.remove('hidden');
     crumbAtual.classList.remove('hidden');
-    crumbAtual.textContent = infoCat.nome;
+    crumbAtual.textContent = tituloExibicao;
   }
 
   const termoBusca = (document.getElementById('busca-catalogo')?.value || '').trim().toLowerCase();
@@ -466,16 +830,36 @@ function aplicarFiltrosCatalogo() {
 
   let filtrados = catalogoProdutos.filter(item => {
     const passaCategoria = categoriaAtiva === 'todos' || item.categoriaSlug === categoriaAtiva;
+
     const passaBusca = !termoBusca ||
       item.titulo.toLowerCase().includes(termoBusca) ||
       item.sku.toLowerCase().includes(termoBusca) ||
-      item.marca.toLowerCase().includes(termoBusca);
+      item.marca.toLowerCase().includes(termoBusca) ||
+      (item.aplicacao || []).some(ap =>
+        ap.modelo.toLowerCase().includes(termoBusca) ||
+        ap.montadora.toLowerCase().includes(termoBusca)
+      );
+
     const passaMontadora = montadorasMarcadas.length === 0 ||
-      item.montadoras.some(m => montadorasMarcadas.includes(m));
-    const passaMarca = marcasMarcadas.length === 0 || marcasMarcadas.includes(item.marca);
+      (item.montadoras || []).some(m => montadorasMarcadas.includes(normalizarMontadora(m))) ||
+      (item.aplicacao || []).some(ap => montadorasMarcadas.includes(normalizarMontadora(ap.montadora)));
+
+    const passaMarca = marcaUrlAtiva
+      ? (item.marca || '').toLowerCase().includes(marcaUrlAtiva.toLowerCase())
+      : (marcasMarcadas.length === 0 || marcasMarcadas.includes(item.marca));
+
     const passaTipo = tiposMarcados.length === 0 || tiposMarcados.includes(item.tipoVenda);
 
-    return passaCategoria && passaBusca && passaMontadora && passaMarca && passaTipo;
+    const passaVeiculoCascata = !veiculoFiltroAtivo.montadora || (item.aplicacao || []).some(ap => {
+      const mesmaMontadora = normalizarMontadora(ap.montadora) === normalizarMontadora(veiculoFiltroAtivo.montadora);
+      const mesmoModelo = !veiculoFiltroAtivo.modelo || ap.modelo === veiculoFiltroAtivo.modelo;
+      const aceitaTodosAnos = /todos|universal/i.test(ap.anos || '');
+      const mesmoAno = !veiculoFiltroAtivo.ano || aceitaTodosAnos ||
+        extrairAnosDoIntervalo(ap.anos).includes(parseInt(veiculoFiltroAtivo.ano, 10));
+      return mesmaMontadora && mesmoModelo && mesmoAno;
+    });
+
+    return passaCategoria && passaBusca && passaMontadora && passaMarca && passaTipo && passaVeiculoCascata;
   });
 
   filtrados.sort((a, b) => {
@@ -502,7 +886,7 @@ function aplicarFiltrosCatalogo() {
         <div class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center">
           <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">${item.badge}</span>
           <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">${item.desconto}</span>
-          <img src="${item.imagens[0]}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
+          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
         </div>
         <span class="text-xs text-zinc-500 font-medium">${item.marca}</span>
         <h3 class="font-bold text-sm text-zinc-900 mt-1 line-clamp-2">${item.titulo}</h3>
@@ -521,18 +905,167 @@ function aplicarFiltrosCatalogo() {
 
 function limparFiltrosCatalogo() {
   categoriaAtiva = 'todos';
+  marcaUrlAtiva = '';
+  veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
   const inputBusca = document.getElementById('busca-catalogo');
   if (inputBusca) inputBusca.value = '';
+  const buscaMont = document.getElementById('busca-filtro-montadora');
+  if (buscaMont) buscaMont.value = '';
+  filtrarListaMontadorasLateral();
+
   document.querySelectorAll('.filtro-montadora, .filtro-marca, .filtro-tipo').forEach(el => el.checked = false);
   document.getElementById('ordenar-por').value = 'relevancia';
+  window.history.replaceState({}, '', window.location.pathname);
   renderizarMenuCategorias();
   aplicarFiltrosCatalogo();
 }
 
 function alternarFiltrosMobile() {
-  document.getElementById('painel-filtros').classList.toggle('hidden');
+  const painel = document.getElementById('painel-filtros');
+  if (!painel) return;
+  painel.classList.toggle('hidden');
+  if (!painel.classList.contains('hidden')) {
+    painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
-// Inicialização única conforme a página aberta
-carregarPaginaProduto();
-iniciarPaginaCatalogo();
+
+// ============================================================================
+// 8. MENU HAMBÚRGUER MOBILE / TABLET (Gaveta Off-Canvas Global nas 3 páginas)
+// ============================================================================
+function criarMenuMobileGlobal() {
+  if (document.getElementById('menu-mobile-drawer')) return;
+
+  const rotaHome = estaEmSubpasta ? '../index.html' : './index.html';
+  const rotaCat = estaEmSubpasta ? './categoria.html' : './pages/categoria.html';
+
+  const linksDepartamentos = Object.entries(dicionarioCategorias)
+    .filter(([slug]) => slug !== 'todos')
+    .map(([slug, dados]) => `
+      <li>
+        <a href="${rotaCat}?cat=${slug}" onclick="fecharMenuMobile()"
+          class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-700 hover:bg-red-50 hover:text-red-600 transition">
+          <span>${dados.nome}</span>
+          <span class="text-zinc-400 text-xs">›</span>
+        </a>
+      </li>
+    `).join('');
+
+  const marcasPrincipais = ['Universal', 'Amortex', 'Unick', 'Uniflex', 'Micro', 'Carto'];
+  const chipsMarcas = marcasPrincipais.map(marca => `
+    <a href="${rotaCat}?marca=${marca}" onclick="fecharMenuMobile()"
+      class="bg-slate-100 hover:bg-red-50 hover:text-red-600 border border-slate-200 rounded-md py-2 px-2.5 text-xs font-bold text-zinc-700 text-center transition">
+      ${marca.toUpperCase()}
+    </a>
+  `).join('');
+
+  const container = document.createElement('div');
+  container.innerHTML = `
+    <!-- Fundo escurecido -->
+    <div id="menu-mobile-overlay" onclick="fecharMenuMobile()"
+      class="fixed inset-0 z-60 bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- Gaveta Lateral -->
+    <aside id="menu-mobile-drawer" aria-label="Menu Mobile"
+      class="fixed top-0 left-0 bottom-0 z-70 w-80 max-w-[85vw] bg-white shadow-2xl -translate-x-full transition-transform duration-300 ease-out flex flex-col">
+
+      <!-- Topo da Gaveta -->
+      <div class="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between border-b border-zinc-800">
+        <span class="font-extrabold text-sm tracking-wide uppercase">Menu • Shopping Peças</span>
+        <button type="button" onclick="fecharMenuMobile()" aria-label="Fechar menu"
+          class="p-1.5 text-zinc-400 hover:text-white rounded-lg transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Conteúdo Rolável -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-6">
+
+        <!-- Atalhos Principais -->
+        <div class="space-y-1">
+          <a href="${rotaHome}" onclick="fecharMenuMobile()"
+            class="block px-3 py-2.5 rounded-lg text-sm font-bold text-zinc-900 hover:bg-slate-100 transition">
+            🏠 Página Inicial
+          </a>
+          <a href="${rotaCat}" onclick="fecharMenuMobile()"
+            class="block px-3 py-2.5 rounded-lg text-sm font-bold text-red-600 bg-red-50/70 hover:bg-red-50 transition">
+            📦 Catálogo Completo
+          </a>
+          <a href="${rotaCat}?tipo=kit" onclick="fecharMenuMobile()"
+            class="block px-3 py-2.5 rounded-lg text-sm font-bold text-zinc-900 hover:bg-slate-100 transition">
+            🔧 Kits para Oficinas
+          </a>
+        </div>
+
+        <!-- 6 Departamentos -->
+        <div class="pt-4 border-t border-slate-200">
+          <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 mb-2">Departamentos</p>
+          <ul class="space-y-0.5">
+            ${linksDepartamentos}
+          </ul>
+        </div>
+
+        <!-- Fabricantes -->
+        <div class="pt-4 border-t border-slate-200">
+          <p class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 mb-2.5">Fabricantes Parceiros</p>
+          <div class="grid grid-cols-2 gap-2 px-1">
+            ${chipsMarcas}
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé Fixo da Gaveta (WhatsApp / B2B) -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2">
+        <a href="https://wa.me/5511941209722" target="_blank"
+          class="block w-full text-center bg-zinc-900 hover:bg-red-600 text-white font-bold text-xs py-3 rounded-lg transition">
+          Cotação B2B / Atendimento WhatsApp
+        </a>
+      </div>
+    </aside>
+  `;
+
+  document.body.appendChild(container);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fecharMenuMobile();
+  });
+}
+
+function alternarMenuMobile() {
+  criarMenuMobileGlobal();
+  const drawer = document.getElementById('menu-mobile-drawer');
+  const aberto = drawer.classList.contains('translate-x-0');
+  if (aberto) {
+    fecharMenuMobile();
+  } else {
+    abrirMenuMobile();
+  }
+}
+
+function abrirMenuMobile() {
+  criarMenuMobileGlobal();
+  const overlay = document.getElementById('menu-mobile-overlay');
+  const drawer = document.getElementById('menu-mobile-drawer');
+
+  overlay.classList.remove('opacity-0', 'pointer-events-none');
+  overlay.classList.add('opacity-100');
+  drawer.classList.remove('-translate-x-full');
+  drawer.classList.add('translate-x-0');
+  document.body.classList.add('overflow-hidden');
+}
+
+function fecharMenuMobile() {
+  const overlay = document.getElementById('menu-mobile-overlay');
+  const drawer = document.getElementById('menu-mobile-drawer');
+  if (!overlay || !drawer) return;
+
+  overlay.classList.add('opacity-0', 'pointer-events-none');
+  overlay.classList.remove('opacity-100');
+  drawer.classList.add('-translate-x-full');
+  drawer.classList.remove('translate-x-0');
+  document.body.classList.remove('overflow-hidden');
+}
+
+// Inicializa menu mobile e dados da aplicação
+criarMenuMobileGlobal();
+inicializarAplicacao();

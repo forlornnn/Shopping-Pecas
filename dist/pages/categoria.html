@@ -13,44 +13,46 @@
 
 <body class="bg-slate-50 text-zinc-900 antialiased">
 
-  <!-- Barra Superior de Confiança -->
+  <!-- Barra Superior Compacta no Mobile -->
   <div class="bg-zinc-950 text-zinc-300 text-xs py-2 px-4 border-b border-zinc-800">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-      <p>🚚 Envio rápido para todo o Brasil | Especialistas em Linha Leve, Utilitários e Pesada</p>
-      <div class="flex items-center gap-4">
-        <a href="./categoria.html?tipo=kit" class="hover:text-white transition">Kits para Oficinas</a>
-        <span>•</span>
+    <div class="max-w-7xl mx-auto flex justify-between items-center gap-2">
+      <p class="truncate">🚚 Envio rápido para todo o Brasil <span class="hidden md:inline">| Especialistas em Linha
+          Leve, Utilitários e Pesada</span></p>
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="./categoria.html?tipo=kit" class="hidden sm:inline hover:text-white transition">Kits para Oficinas</a>
+        <span class="hidden sm:inline">•</span>
         <a href="https://wa.me/5511941209722" target="_blank"
-          class="text-red-500 font-semibold hover:underline">Atendimento WhatsApp</a>
+          class="text-red-500 font-semibold hover:underline">WhatsApp</a>
       </div>
     </div>
   </div>
 
-  <!-- Header Principal (Com busca funcional no catálogo + SVGs com hover) -->
+  <!-- Header Responsivo com Menu Hambúrguer -->
   <header class="bg-white sticky top-0 z-50 shadow-sm border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 py-3 md:py-4 flex flex-wrap items-center justify-between gap-y-3 gap-x-4">
 
-      <a href="../index.html" class="flex items-center gap-2 shrink-0">
-        <div class="px-2 py-1">
-          <img src="../images/logo-shopping-pecas_LtxK.webp" alt="Shopping Peças">
-        </div>
-      </a>
-
-      <!-- Busca integrada aos filtros da página -->
-      <div class="w-full max-w-2xl relative">
-        <input id="busca-catalogo" type="text"
-          placeholder="Busque por peça, código original ou veículo (ex: Grampo Gol, Palheta Onix)..."
-          class="w-full bg-slate-100 border border-slate-300 text-sm rounded-lg pl-4 pr-28 py-3 focus:outline-none focus:border-red-600 focus:bg-white transition" />
-        <button type="button" onclick="aplicarFiltrosCatalogo()"
-          class="absolute right-1.5 top-1.5 bottom-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-5 rounded-md transition cursor-pointer">
-          Buscar
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" onclick="alternarMenuMobile()" aria-label="Abrir menu de navegação"
+          class="xl:hidden p-2 -ml-2 text-zinc-800 hover:text-red-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
         </button>
+
+        <a href="../index.html" class="flex items-center shrink-0">
+          <img src="../images/logo-shopping-pecas_LtxK.webp" alt="Shopping Peças" class="h-8 sm:h-10 w-auto">
+        </a>
       </div>
 
-      <!-- Ações Rápidas com SVG inline -->
-      <div class="flex items-center gap-5 text-sm font-medium">
-        <a href="./categoria.html" class="hidden xl:inline text-red-600 font-bold">Catálogo</a>
-        <a href="../index.html#marcas" class="hidden xl:inline text-zinc-700 hover:text-red-600 transition">Marcas</a>
+      <div class="order-2 md:order-3 flex items-center gap-3 sm:gap-5 text-sm font-medium">
+        <nav class="hidden xl:flex items-center gap-5">
+          <a href="./categoria.html" class="text-zinc-700 hover:text-red-600 font-bold transition">Catálogo</a>
+          <a href="../index.html#departamentos" class="text-zinc-700 hover:text-red-600 transition">Departamentos</a>
+          <a href="../index.html#marcas" class="text-zinc-700 hover:text-red-600 transition">Marcas</a>
+        </nav>
 
         <a href="#" title="Minha Conta" class="text-zinc-700 hover:text-red-600 transition p-1">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -75,10 +77,20 @@
         </button>
 
         <a href="https://wa.me/5511941209722" target="_blank"
-          class="hidden sm:inline-block bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 rounded-lg transition">
+          class="hidden lg:inline-block bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 rounded-lg transition">
           Cotação B2B
         </a>
       </div>
+
+      <div class="order-3 md:order-2 w-full md:flex-1 md:max-w-xl lg:max-w-2xl relative">
+        <input id="busca-catalogo" type="text" placeholder="Busque por peça, código ou veículo (ex: Grampo Gol)..."
+          class="w-full bg-slate-100 border border-slate-300 text-sm rounded-lg pl-3.5 pr-24 py-2.5 md:py-3 focus:outline-none focus:border-red-600 focus:bg-white transition" />
+        <button type="button" onclick="executarBuscaGlobal()"
+          class="absolute right-1.5 top-1.5 bottom-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 rounded-md transition cursor-pointer">
+          Buscar
+        </button>
+      </div>
+
     </div>
   </header>
 
@@ -97,7 +109,8 @@
   <main class="max-w-7xl mx-auto px-4 pb-16">
 
     <!-- Cabeçalho da Categoria + Select de Ordenação -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
       <div>
         <h1 id="catalogo-titulo" class="text-2xl sm:text-3xl font-extrabold text-zinc-900">
           Catálogo Completo
@@ -137,84 +150,39 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- BARRA LATERAL DE FILTROS -->
-      <aside id="painel-filtros" class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-6">
+      <aside id="painel-filtros"
+        class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-6">
 
-        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-          <h2 class="font-extrabold text-sm uppercase tracking-wider text-zinc-900">Filtros</h2>
-          <button type="button" onclick="limparFiltrosCatalogo()"
-            class="text-xs font-bold text-red-600 hover:underline cursor-pointer">
-            Limpar tudo
-          </button>
-        </div>
-
-        <!-- 1. Departamentos -->
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-3">Departamentos</h3>
-          <ul id="lista-filtro-categorias" class="space-y-1.5 text-sm">
-            <!-- Preenchido via JS para destacar a categoria ativa -->
-          </ul>
-        </div>
-
-        <!-- 2. Montadora -->
+        <!-- 2. Montadora (Gerado dinamicamente para todas as montadoras do catálogo APK) -->
         <div class="pt-4 border-t border-slate-100">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-3">Montadora</h3>
-          <div class="space-y-2 text-sm text-zinc-700">
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Volkswagen" onchange="aplicarFiltrosCatalogo()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
-              Volkswagen
-            </label>
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Fiat" onchange="aplicarFiltrosCatalogo()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
-              Fiat
-            </label>
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Chevrolet" onchange="aplicarFiltrosCatalogo()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
-              Chevrolet (GM)
-            </label>
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Hyundai" onchange="aplicarFiltrosCatalogo()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
-              Hyundai
-            </label>
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Toyota" onchange="aplicarFiltrosCatalogo()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
-              Toyota
-            </label>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-2">Montadora</h3>
+          <input id="busca-filtro-montadora" type="text" oninput="filtrarListaMontadorasLateral()"
+            placeholder="Filtrar montadora (ex: Ford, MB)..."
+            class="w-full mb-2.5 bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:border-red-600" />
+          <div id="lista-filtro-montadoras" class="space-y-2 text-sm text-zinc-700 max-h-48 overflow-y-auto pr-1">
+            <!-- Checkboxes e contadores injetados via app.js -->
           </div>
         </div>
 
-        <!-- 3. Fabricante Real (Sem misturar o nome da loja) -->
+        <!-- 3. Fabricante Real (Gerado dinamicamente conforme marcas em estoque) -->
         <div class="pt-4 border-t border-slate-100">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-3">Fabricante</h3>
-          <div class="space-y-2 text-sm text-zinc-700">
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Universal Automotive" onchange="aplicarFiltrosCatalogo()" class="filtro-marca accent-red-600 w-4 h-4 rounded">
-              Universal Automotive
-            </label>
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Amortex" onchange="aplicarFiltrosCatalogo()" class="filtro-marca accent-red-600 w-4 h-4 rounded">
-              Amortex
-            </label>
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Micro / Universal" onchange="aplicarFiltrosCatalogo()" class="filtro-marca accent-red-600 w-4 h-4 rounded">
-              Micro / Universal
-            </label>
-            <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="Unick" onchange="aplicarFiltrosCatalogo()" class="filtro-marca accent-red-600 w-4 h-4 rounded">
-              Unick
-            </label>
+          <div id="lista-filtro-marcas" class="space-y-2 text-sm text-zinc-700 max-h-44 overflow-y-auto pr-1">
+            <!-- Checkboxes e contadores injetados via app.js -->
           </div>
         </div>
-
         <!-- 4. Formato de Venda -->
         <div class="pt-4 border-t border-slate-100">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-3">Formato</h3>
           <div class="space-y-2 text-sm text-zinc-700">
             <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="kit" onchange="aplicarFiltrosCatalogo()" class="filtro-tipo accent-red-600 w-4 h-4 rounded">
+              <input type="checkbox" value="kit" onchange="aplicarFiltrosCatalogo()"
+                class="filtro-tipo accent-red-600 w-4 h-4 rounded">
               Kits e Pares
             </label>
             <label class="flex items-center gap-2.5 cursor-pointer hover:text-zinc-950">
-              <input type="checkbox" value="unitario" onchange="aplicarFiltrosCatalogo()" class="filtro-tipo accent-red-600 w-4 h-4 rounded">
+              <input type="checkbox" value="unitario" onchange="aplicarFiltrosCatalogo()"
+                class="filtro-tipo accent-red-600 w-4 h-4 rounded">
               Peças Unitárias
             </label>
           </div>
@@ -224,7 +192,23 @@
 
       <!-- GRADE DE PRODUTOS -->
       <section class="lg:col-span-9">
+
+        <!-- Etiqueta de Veículo Ativo (Aparece quando filtrado pela cascata da Home) -->
+        <div id="barra-veiculo-ativo"
+          class="mb-5 bg-zinc-900 text-white rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-2 text-xs sm:text-sm">
+            <span class="bg-red-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Meu
+              Veículo</span>
+            <span id="texto-veiculo-ativo" class="font-bold">---</span>
+          </div>
+          <button type="button" onclick="removerFiltroVeiculo()"
+            class="text-xs font-bold text-zinc-300 hover:text-red-400 underline cursor-pointer transition">
+            ✕ Trocar / Remover veículo
+          </button>
+        </div>
+
         <!-- Cards injetados pelo app.js -->
+        <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
         <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
 
         <!-- Estado Vazio (Aparece apenas quando os filtros retornam 0 itens) -->
@@ -232,7 +216,8 @@
           <div class="text-4xl">🔎</div>
           <h3 class="text-lg font-extrabold text-zinc-900">Nenhuma peça encontrada com esses filtros</h3>
           <p class="text-sm text-zinc-600 max-w-md mx-auto">
-            Tente remover algum filtro ou fale direto com nossa equipe técnica no WhatsApp para consultar o estoque completo.
+            Tente remover algum filtro ou fale direto com nossa equipe técnica no WhatsApp para consultar o estoque
+            completo.
           </p>
           <div class="flex flex-wrap justify-center gap-3 pt-2">
             <button type="button" onclick="limparFiltrosCatalogo()"
@@ -289,12 +274,14 @@
         <p class="text-xs mb-3">Compre também através das nossas lojas oficiais nos marketplaces:</p>
         <div class="flex gap-2">
           <a href="https://www.mercadolivre.com.br/loja/shopping-pecas" target="_blank">
-            <span class="bg-zinc-800 hover:bg-meli hover:text-meli-text transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">
+            <span
+              class="bg-zinc-800 hover:bg-meli hover:text-meli-text transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">
               Mercado Livre
             </span>
           </a>
           <a href="#" target="_blank">
-            <span class="bg-zinc-800 hover:bg-shopee transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">
+            <span
+              class="bg-zinc-800 hover:bg-shopee transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">
               Shopee
             </span>
           </a>
@@ -302,7 +289,8 @@
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
+    <div
+      class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
       <p>© 2026 Shopping Peças APK Comercial LTDA — CNPJ: 65.573.385/0001-21. Todos os direitos reservados.</p>
       <p>Catálogo integrado Universal Automotive</p>
     </div>
