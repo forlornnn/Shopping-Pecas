@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minha Conta | Shopping Peças</title>
+
+  <link rel="icon" type="image/png" href="../images/logo-pracolocarnohead-removebg-preview.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="../js/app.js" defer></script>
+</head>
+
+<body class="bg-slate-50 text-zinc-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Barra Superior Compacta -->
+  <div class="bg-zinc-950 text-zinc-300 text-xs py-2 px-4 border-b border-zinc-800">
+    <div class="max-w-7xl mx-auto flex justify-between items-center gap-2">
+      <p class="truncate">🚚 Envio rápido para todo o Brasil <span class="hidden md:inline">| Atendimento CPF e CNPJ (Oficinas e Frotas)</span></p>
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="./categoria.html?tipo=kit" class="hidden sm:inline hover:text-white transition">Kits para Oficinas</a>
+        <span class="hidden sm:inline">•</span>
+        <a href="https://wa.me/5511941209722" target="_blank"
+          class="text-red-500 font-semibold hover:underline">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Padrão Responsivo -->
+  <header class="bg-white sticky top-0 z-50 shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 md:py-4 flex flex-wrap items-center justify-between gap-y-3 gap-x-4">
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" onclick="alternarMenuMobile()" aria-label="Abrir menu de navegação"
+          class="xl:hidden p-2 -ml-2 text-zinc-800 hover:text-red-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        </button>
+
+        <a href="../index.html" class="flex items-center shrink-0">
+          <img src="../images/logo-shopping-pecas_LtxK.webp" alt="Shopping Peças" class="h-8 sm:h-10 w-auto">
+        </a>
+      </div>
+
+      <div class="order-2 md:order-3 flex items-center gap-3 sm:gap-5 text-sm font-medium">
+        <nav class="hidden xl:flex items-center gap-5">
+          <a href="./categoria.html" class="text-zinc-700 hover:text-red-600 font-bold transition">Catálogo</a>
+          <a href="../index.html#departamentos" class="text-zinc-700 hover:text-red-600 transition">Departamentos</a>
+          <a href="../index.html#marcas" class="text-zinc-700 hover:text-red-600 transition">Marcas</a>
+        </nav>
+
+        <a href="#" title="Minha Conta" class="text-red-600 transition p-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </a>
+
+        <button type="button" title="Meu Carrinho"
+          class="relative text-zinc-700 hover:text-red-600 transition cursor-pointer p-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+          <span id="carrinho-contador"
+            class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">
+            0
+          </span>
+        </button>
+      </div>
+
+      <div class="order-3 md:order-2 w-full md:flex-1 md:max-w-xl lg:max-w-2xl relative">
+        <input id="busca-catalogo" type="text"
+          placeholder="Busque por peça, código ou veículo (ex: Grampo Gol)..."
+          class="w-full bg-slate-100 border border-slate-300 text-sm rounded-lg pl-3.5 pr-24 py-2.5 md:py-3 focus:outline-none focus:border-red-600 focus:bg-white transition" />
+        <button type="button" onclick="executarBuscaGlobal()"
+          class="absolute right-1.5 top-1.5 bottom-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 rounded-md transition cursor-pointer">
+          Buscar
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main id="pagina-conta-raiz" class="flex-1 max-w-7xl w-full mx-auto px-4 py-10">
+
+    <!-- =================================================================== -->
+    <!-- VISÃO 1: VISITANTE DESLOGADO (Abas Entrar / Criar Conta CPF & CNPJ) -->
+    <!-- =================================================================== -->
+    <section id="bloco-visitante-auth" class="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+      <!-- Abas Superiores -->
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+        <button id="tab-btn-login" type="button" onclick="alternarAbaAuth('login')"
+          class="py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-red-600 text-red-600 bg-white transition cursor-pointer">
+          Já sou cliente
+        </button>
+        <button id="tab-btn-cadastro" type="button" onclick="alternarAbaAuth('cadastro')"
+          class="py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition cursor-pointer">
+          Criar Conta
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <!-- Mensagem de feedback -->
+        <div id="auth-feedback" class="hidden mb-5 rounded-xl px-4 py-3 text-xs font-semibold"></div>
+
+        <!-- FORMULÁRIO 1: LOGIN -->
+        <form id="form-login" onsubmit="processarLoginHomologacao(event)" class="space-y-4">
+          <div>
+            <h1 class="text-xl font-extrabold text-zinc-900">Acesse sua conta</h1>
+            <p class="text-xs text-zinc-500 mt-0.5">Acompanhe seus pedidos, notas fiscais e cotações.</p>
+          </div>
+
+          <div>
+            <label for="login-email" class="block text-xs font-bold text-zinc-700 mb-1.5">E-mail ou CPF/CNPJ</label>
+            <input id="login-email" type="text" required placeholder="seu@email.com.br"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="login-senha" class="text-xs font-bold text-zinc-700">Senha</label>
+              <a href="https://wa.me/5511941209722?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20para%20recuperar%20meu%20acesso." target="_blank"
+                class="text-[11px] font-semibold text-red-600 hover:underline">Esqueci minha senha</a>
+            </div>
+            <input id="login-senha" type="password" required minlength="4" placeholder="••••••••"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+          </div>
+
+          <button type="submit"
+            class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm uppercase tracking-wide py-3.5 rounded-xl shadow-sm transition cursor-pointer">
+            Entrar na Conta
+          </button>
+
+          <p class="text-center text-xs text-zinc-500 pt-2">
+            Ainda não tem cadastro?
+            <button type="button" onclick="alternarAbaAuth('cadastro')" class="text-red-600 font-bold hover:underline cursor-pointer">
+              Cadastre-se grátis
+            </button>
+          </p>
+        </form>
+
+        <!-- FORMULÁRIO 2: CADASTRO (CPF ou CNPJ Oficina) -->
+        <form id="form-cadastro" onsubmit="processarCadastroHomologacao(event)" class="hidden space-y-4">
+          <div>
+            <h1 class="text-xl font-extrabold text-zinc-900">Crie sua conta</h1>
+            <p class="text-xs text-zinc-500 mt-0.5">Emissão rápida de NF-e para consumidor final ou oficina mecânica.</p>
+          </div>
+
+          <!-- Seletor Pessoa Física vs Pessoa Jurídica (Padrão Loja do Mecânico) -->
+          <div class="grid grid-cols-2 gap-2.5 p-1 bg-slate-100 rounded-xl">
+            <button id="btn-tipo-pf" type="button" onclick="selecionarTipoPessoa('PF')"
+              class="py-2 px-3 rounded-lg text-xs font-extrabold bg-zinc-900 text-white shadow-2xs transition cursor-pointer">
+              👤 Pessoa Física (CPF)
+            </button>
+            <button id="btn-tipo-pj" type="button" onclick="selecionarTipoPessoa('PJ')"
+              class="py-2 px-3 rounded-lg text-xs font-extrabold text-zinc-600 hover:text-zinc-900 transition cursor-pointer">
+              🏢 Oficina / CNPJ
+            </button>
+          </div>
+
+          <div>
+            <label id="label-nome-cadastro" for="cad-nome" class="block text-xs font-bold text-zinc-700 mb-1.5">Nome Completo</label>
+            <input id="cad-nome" type="text" required placeholder="Ex: João da Silva"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="label-doc-cadastro" for="cad-documento" class="block text-xs font-bold text-zinc-700 mb-1.5">CPF</label>
+              <input id="cad-documento" type="text" required maxlength="14" oninput="aplicarMascaraDocumento(this)"
+                placeholder="000.000.000-00"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+            </div>
+
+            <div>
+              <label for="cad-whatsapp" class="block text-xs font-bold text-zinc-700 mb-1.5">WhatsApp / Celular</label>
+              <input id="cad-whatsapp" type="tel" required maxlength="15" oninput="aplicarMascaraTelefone(this)"
+                placeholder="(11) 99999-9999"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+            </div>
+          </div>
+
+          <div>
+            <label for="cad-email" class="block text-xs font-bold text-zinc-700 mb-1.5">E-mail</label>
+            <input id="cad-email" type="email" required placeholder="contato@exemplo.com.br"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+          </div>
+
+          <div>
+            <label for="cad-senha" class="block text-xs font-bold text-zinc-700 mb-1.5">Crie uma Senha</label>
+            <input id="cad-senha" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-red-600 focus:bg-white transition" />
+          </div>
+
+          <button type="submit"
+            class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm uppercase tracking-wide py-3.5 rounded-xl shadow-sm transition cursor-pointer">
+            Concluir Cadastro
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISÃO 2: PAINEL DO CLIENTE LOGADO ("Minha Conta" / "Meus Pedidos")  -->
+    <!-- =================================================================== -->
+    <section id="bloco-painel-logado" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Menu Lateral do Cliente -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+          <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+            <div id="painel-avatar"
+              class="w-12 h-12 rounded-full bg-zinc-900 text-white font-black text-lg flex items-center justify-center shrink-0">
+              SP
+            </div>
+            <div class="min-w-0">
+              <span id="painel-badge-tipo"
+                class="inline-block bg-red-50 text-red-700 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded mb-0.5">
+                CLIENTE CPF
+              </span>
+              <h2 id="painel-nome-cliente" class="font-extrabold text-base text-zinc-900 truncate">Cliente</h2>
+              <p id="painel-email-cliente" class="text-xs text-zinc-500 truncate">---</p>
+            </div>
+          </div>
+
+          <nav class="space-y-1.5 text-sm font-semibold">
+            <a href="./carrinho.html"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-700 hover:bg-slate-100 transition">
+              <span>🛒 Ir para Meu Carrinho</span>
+              <span class="text-zinc-400">›</span>
+            </a>
+            <a href="./categoria.html"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-700 hover:bg-slate-100 transition">
+              <span>📦 Explorar Catálogo de Peças</span>
+              <span class="text-zinc-400">›</span>
+            </a>
+            <a href="https://wa.me/5511941209722" target="_blank"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-700 hover:bg-slate-100 transition">
+              <span>💬 Suporte / Cotação B2B</span>
+              <span class="text-zinc-400">›</span>
+            </a>
+          </nav>
+
+          <div class="pt-3 border-t border-slate-100">
+            <button type="button" onclick="encerrarSessaoCliente()"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-red-600 hover:bg-red-50 transition cursor-pointer">
+              ↪ Sair da Conta
+            </button>
+          </div>
+        </aside>
+
+        <!-- Conteúdo Principal do Painel -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- Dados Cadastrais -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-zinc-900 pb-3 mb-4 border-b border-slate-100">
+              👤 Dados de Identificação e Faturamento (NF-e)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                <span class="text-[11px] font-bold uppercase text-zinc-400 block">Nome / Razão Social</span>
+                <strong id="dados-nome" class="text-zinc-900">---</strong>
+              </div>
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                <span class="text-[11px] font-bold uppercase text-zinc-400 block">CPF / CNPJ</span>
+                <strong id="dados-documento" class="text-zinc-900">---</strong>
+              </div>
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                <span class="text-[11px] font-bold uppercase text-zinc-400 block">E-mail de Acesso</span>
+                <strong id="dados-email" class="text-zinc-900">---</strong>
+              </div>
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                <span class="text-[11px] font-bold uppercase text-zinc-400 block">Telefone / WhatsApp</span>
+                <strong id="dados-whatsapp" class="text-zinc-900">---</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Histórico de Pedidos -->
+          <div id="secao-meus-pedidos" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-zinc-900 pb-3 mb-4 border-b border-slate-100">
+              📋 Meus Pedidos Recentes
+            </h3>
+            <div class="text-center py-8 space-y-3">
+              <p class="text-sm font-bold text-zinc-800">Nenhum pedido finalizado nesta sessão.</p>
+              <p class="text-xs text-zinc-500 max-w-md mx-auto">
+                Assim que a integração com o checkout estiver ativa, o rastreio e a 2ª via da Nota Fiscal aparecerão automaticamente aqui.
+              </p>
+              <a href="./carrinho.html"
+                class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition mt-1">
+                Conferir Meu Carrinho
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé Oficial -->
+  <footer class="bg-zinc-950 text-zinc-400 pt-10 pb-8 border-t border-zinc-800 text-sm mt-12">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
+      <p>© 2026 Shopping Peças APK Comercial LTDA — CNPJ: 65.573.385/0001-21. Todos os direitos reservados.</p>
+      <p>Expedição em São Paulo - SP • Envio para todo o Brasil</p>
+    </div>
+  </footer>
+
+</body>
+
+</html>

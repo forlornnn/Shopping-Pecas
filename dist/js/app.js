@@ -394,11 +394,11 @@ function aoSelecionarMontadoraHome() {
     : [];
 
   selectModelo.innerHTML =
-    `<option value="" selected>2. Todos os modelos (${selectMontadora.value})</option>` +
+    `<option value="" selected disabled>2. Todos os modelos (${selectMontadora.value})</option>` +
     modelosOrdenados.map(mod => `<option value="${mod}">${mod}</option>`).join('');
   selectModelo.disabled = false;
 
-  selectAno.innerHTML = `<option value="" selected>3. Ano (escolha o modelo)</option>`;
+  selectAno.innerHTML = `<option value="" selected disabled>3. Ano (escolha o modelo)</option>`;
   selectAno.disabled = true;
 }
 
@@ -418,7 +418,7 @@ function aoSelecionarModeloHome() {
 
   const anosOrdenados = arvoreVeiculos[chaveMontadora].modelos[modeloEscolhido] || [];
   selectAno.innerHTML =
-    `<option value="" selected>3. Todos os anos compatíveis</option>` +
+    `<option value="" selected disabled>3. Todos os anos compatíveis</option>` +
     anosOrdenados.map(ano => `<option value="${ano}">${ano}</option>`).join('');
   selectAno.disabled = anosOrdenados.length === 0;
 }
@@ -550,24 +550,41 @@ function alterarQuantidade(valor) {
   }
 }
 
-let totalItensCarrinho = 0;
 function adicionarAoCarrinho() {
-  const qtd = parseInt(document.getElementById('input-quantidade').value, 10) || 1;
-  totalItensCarrinho += qtd;
-  document.getElementById('carrinho-contador').textContent = totalItensCarrinho;
+  const parametrosUrl = new URLSearchParams(window.location.search);
+  const skuBuscado = parametrosUrl.get('sku');
+  const produto = catalogoProdutos.find(item => item.sku === skuBuscado) || catalogoProdutos[0];
+  if (!produto) return;
 
+  const inputQtd = document.getElementById('input-quantidade');
+  const qtd = parseInt(inputQtd?.value, 10) || 1;
+
+  adicionarItemNoStorage(produto, qtd);
+
+  // Feedback rápido no botão e abertura imediata da gaveta direita
   const botao = document.getElementById('btn-adicionar-carrinho');
-  const textoOriginal = botao.textContent;
-  botao.textContent = "✓ Adicionado ao Carrinho!";
-  botao.classList.replace('bg-red-600', 'bg-emerald-600');
-  botao.classList.replace('hover:bg-red-700', 'hover:bg-emerald-700');
+  if (botao) {
+    const textoOriginal = botao.textContent;
+    botao.textContent = "✓ Adicionado!";
+    botao.classList.replace('bg-red-600', 'bg-emerald-600');
+    botao.classList.replace('hover:bg-red-700', 'hover:bg-emerald-700');
+
+    setTimeout(() => {
+      botao.textContent = textoOriginal;
+      botao.classList.replace('bg-emerald-600', 'bg-red-600');
+      botao.classList.replace('hover:bg-emerald-700', 'hover:bg-red-700');
+    }, 1200);
+  }
+
+  abrirCarrinho();
+}
 
   setTimeout(() => {
     botao.textContent = textoOriginal;
     botao.classList.replace('bg-emerald-600', 'bg-red-600');
     botao.classList.replace('hover:bg-emerald-700', 'hover:bg-red-700');
   }, 1600);
-}
+
 
 function simularFrete() {
   const inputCep = document.getElementById('input-cep');
@@ -751,17 +768,24 @@ function aoAlterarCheckboxMontadora() {
 
 function renderizarMenuCategorias() {
   const lista = document.getElementById('lista-filtro-categorias');
+  if (!lista) return; // Trava de segurança: nunca mais derruba o script se o elemento faltar
+
   lista.innerHTML = Object.entries(dicionarioCategorias).map(([slug, dados]) => {
-    const ativo = slug === categoriaAtiva;
+    const ativo = slug === categoriaAtiva && !marcaUrlAtiva;
+    const qtd = slug === 'todos'
+      ? catalogoProdutos.length
+      : catalogoProdutos.filter(p => p.categoriaSlug === slug).length;
+
     return `
       <li>
         <button type="button" onclick="selecionarCategoria('${slug}')"
-          class="w-full text-left px-3 py-2 rounded-lg transition cursor-pointer ${
+          class="w-full flex items-center justify-between text-left px-3 py-2 rounded-lg transition cursor-pointer ${
             ativo
               ? 'bg-red-50 text-red-700 font-bold'
               : 'text-zinc-700 hover:bg-slate-100'
           }">
-          ${dados.nome}
+          <span>${dados.nome}</span>
+          <span class="text-xs ${ativo ? 'text-red-600' : 'text-zinc-400'} font-semibold">(${qtd})</span>
         </button>
       </li>
     `;
@@ -769,7 +793,14 @@ function renderizarMenuCategorias() {
 }
 
 function selecionarCategoria(slug) {
+  // Se o cliente clicar em "Catálogo Completo", limpa marcas/veículos presos e mostra todos os produtos
+  if (slug === 'todos') {
+    limparFiltrosCatalogo();
+    return;
+  }
+
   categoriaAtiva = slug;
+  marcaUrlAtiva = '';
   renderizarMenuCategorias();
   aplicarFiltrosCatalogo();
 }
@@ -781,6 +812,7 @@ function atualizarBarraVeiculoAtivo() {
 
   if (!veiculoFiltroAtivo.montadora) {
     barra.classList.add('hidden');
+    barra.classList.remove('flex');
     return;
   }
 
@@ -790,6 +822,7 @@ function atualizarBarraVeiculoAtivo() {
 
   texto.textContent = partes.join(' • ');
   barra.classList.remove('hidden');
+  barra.classList.add('flex');
 }
 
 function removerFiltroVeiculo() {
@@ -1069,3 +1102,972 @@ function fecharMenuMobile() {
 // Inicializa menu mobile e dados da aplicação
 criarMenuMobileGlobal();
 inicializarAplicacao();
+
+// ============================================================================
+// 9. ESTADO GLOBAL DO CARRINHO + GAVETA LATERAL (localStorage)
+// ============================================================================
+const CHAVE_STORAGE_CARRINHO = 'shopping_pecas_carrinho';
+
+const CUPONS_HOMOLOGACAO = {
+  'PRIMEIRACOMPRA': { percentual: 5, descricao: '5% OFF de Primeira Compra' },
+  'OFICINA10': { percentual: 10, descricao: '10% OFF Parceiro Oficina' }
+};
+
+// Declarado ANTES de qualquer inicialização para evitar erro de referência (TDZ)
+let estadoCheckoutCarrinho = {
+  cep: '',
+  enderecoResumo: '',
+  opcoesFrete: [],
+  freteSelecionado: null,
+  cupomAtivo: null
+};
+
+function lerCarrinhoStorage() {
+  try {
+    const salvo = localStorage.getItem(CHAVE_STORAGE_CARRINHO);
+    return salvo ? JSON.parse(salvo) : [];
+  } catch {
+    return [];
+  }
+}
+
+function salvarCarrinhoStorage(itens) {
+  localStorage.setItem(CHAVE_STORAGE_CARRINHO, JSON.stringify(itens));
+  atualizarInterfaceCarrinho();
+}
+
+function formatarMoedaBRL(valor) {
+  return Number(valor || 0).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
+
+function adicionarItemNoStorage(produto, quantidade = 1) {
+  const itens = lerCarrinhoStorage();
+  const existente = itens.find(item => item.sku === produto.sku);
+
+  if (existente) {
+    existente.quantidade = Math.min(50, existente.quantidade + quantidade);
+  } else {
+    itens.push({
+      sku: produto.sku,
+      titulo: produto.titulo,
+      marca: produto.marca,
+      badge: produto.badge,
+      precoNumerico: Number(produto.precoNumerico) || 0,
+      imagem: produto.imagens?.[0] || '',
+      quantidade
+    });
+  }
+
+  salvarCarrinhoStorage(itens);
+}
+
+function alterarQtdItemCarrinho(sku, delta) {
+  let itens = lerCarrinhoStorage();
+  const item = itens.find(i => i.sku === sku);
+  if (!item) return;
+
+  item.quantidade += delta;
+  if (item.quantidade <= 0) {
+    itens = itens.filter(i => i.sku !== sku);
+  } else if (item.quantidade > 50) {
+    item.quantidade = 50;
+  }
+
+  salvarCarrinhoStorage(itens);
+}
+
+function removerItemCarrinho(sku) {
+  const itens = lerCarrinhoStorage().filter(i => i.sku !== sku);
+  salvarCarrinhoStorage(itens);
+}
+
+function criarGavetaCarrinhoGlobal() {
+  const badgeHeader = document.getElementById('carrinho-contador');
+  const botaoCarrinhoHeader = badgeHeader?.closest('button');
+  if (botaoCarrinhoHeader && !botaoCarrinhoHeader.dataset.carrinhoLigado) {
+    botaoCarrinhoHeader.addEventListener('click', abrirCarrinho);
+    botaoCarrinhoHeader.dataset.carrinhoLigado = 'true';
+  }
+
+  if (document.getElementById('carrinho-drawer')) return;
+
+  const rotaCarrinho = estaEmSubpasta ? './carrinho.html' : './pages/carrinho.html';
+  const rotaCatalogo = estaEmSubpasta ? './categoria.html' : './pages/categoria.html';
+
+  const container = document.createElement('div');
+  container.innerHTML = `
+    <div id="carrinho-overlay" onclick="fecharCarrinho()"
+      class="fixed inset-0 z-60 bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <aside id="carrinho-drawer" aria-label="Meu Carrinho"
+      class="fixed top-0 right-0 bottom-0 z-70 w-full sm:w-420px lg:w-[28vw] lg:min-w-390px lg:max-w-460px bg-white shadow-2xl translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-slate-200">
+
+      <div class="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between border-b border-zinc-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-red-500">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+          <span class="font-extrabold text-sm tracking-wide uppercase">Meu Carrinho</span>
+          <span id="carrinho-drawer-qtd"
+            class="bg-red-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <button type="button" onclick="fecharCarrinho()" aria-label="Fechar carrinho"
+          class="p-1.5 text-zinc-400 hover:text-white rounded-lg transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="carrinho-lista-itens" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60"></div>
+
+      <div id="carrinho-estado-vazio" class="hidden flex-1 flex-col items-center justify-center p-8 text-center space-y-4">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-zinc-400 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            class="w-8 h-8">
+            <circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+        </div>
+        <div>
+          <p class="font-extrabold text-zinc-900 text-base">Seu carrinho está vazio</p>
+          <p class="text-xs text-zinc-500 mt-1 max-w-xs">
+            Adicione kits de manutenção ou peças de reposição para conferir valores e prazo de entrega.
+          </p>
+        </div>
+        <a href="${rotaCatalogo}" onclick="fecharCarrinho()"
+          class="bg-zinc-900 hover:bg-red-600 text-white font-bold text-xs px-5 py-3 rounded-lg transition">
+          Explorar Catálogo de Peças
+        </a>
+      </div>
+
+      <div id="carrinho-rodape" class="p-5 bg-white border-t border-slate-200 space-y-3.5 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-zinc-600 font-medium">Subtotal dos produtos</span>
+            <strong id="carrinho-subtotal" class="text-xl font-black text-zinc-900">R$ 0,00</strong>
+          </div>
+          <p class="text-[11px] text-emerald-700 font-semibold text-right">
+            Envio rápido c/ Nota Fiscal • Frete calculado no carrinho
+          </p>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <a href="${rotaCarrinho}"
+            class="block w-full text-center bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-sm transition">
+            Ir para o Carrinho
+          </a>
+          <button type="button" onclick="fecharCarrinho()"
+            class="block w-full text-center bg-slate-100 hover:bg-slate-200 text-zinc-800 font-bold text-xs py-2.5 rounded-lg transition cursor-pointer">
+            Continuar Comprando
+          </button>
+        </div>
+      </div>
+
+    </aside>
+  `;
+
+  document.body.appendChild(container);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fecharCarrinho();
+  });
+}
+
+function atualizarInterfaceCarrinho() {
+  const itens = lerCarrinhoStorage();
+  const totalUnidades = itens.reduce((acc, item) => acc + (Number(item.quantidade) || 0), 0);
+  const valorSubtotal = itens.reduce((acc, item) => acc + ((Number(item.precoNumerico) || 0) * (Number(item.quantidade) || 0)), 0);
+
+  // 1. Atualiza contador vermelho do Header e da Gaveta primeiro
+  const badgeHeader = document.getElementById('carrinho-contador');
+  if (badgeHeader) badgeHeader.textContent = totalUnidades;
+
+  const badgeDrawer = document.getElementById('carrinho-drawer-qtd');
+  if (badgeDrawer) badgeDrawer.textContent = totalUnidades;
+
+  // 2. Atualiza a página carrinho.html se estivermos nela
+  renderizarPaginaCarrinho();
+
+  // 3. Atualiza a gaveta lateral
+  const listaEl = document.getElementById('carrinho-lista-itens');
+  const vazioEl = document.getElementById('carrinho-estado-vazio');
+  const rodapeEl = document.getElementById('carrinho-rodape');
+  const subtotalEl = document.getElementById('carrinho-subtotal');
+
+  if (!listaEl || !vazioEl || !rodapeEl) return;
+
+  if (itens.length === 0) {
+    listaEl.classList.add('hidden');
+    rodapeEl.classList.add('hidden');
+    vazioEl.classList.remove('hidden');
+    vazioEl.classList.add('flex');
+    return;
+  }
+
+  vazioEl.classList.add('hidden');
+  vazioEl.classList.remove('flex');
+  listaEl.classList.remove('hidden');
+  rodapeEl.classList.remove('hidden');
+  subtotalEl.textContent = formatarMoedaBRL(valorSubtotal);
+
+  const rotaProduto = estaEmSubpasta ? './produtos.html' : './pages/produtos.html';
+
+  listaEl.innerHTML = itens.map(item => `
+    <div class="bg-white border border-slate-200 rounded-xl p-3 flex gap-3 shadow-2xs">
+      <a href="${rotaProduto}?sku=${item.sku}" class="w-18 h-18 bg-white border border-slate-100 rounded-lg p-1.5 shrink-0 flex items-center justify-center">
+        <img src="${resolverCaminho(item.imagem)}" alt="${item.titulo}" class="w-full h-full object-contain" />
+      </a>
+
+      <div class="flex-1 min-w-0 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wide text-zinc-400">${item.marca} • ${item.sku}</span>
+            <button type="button" onclick="removerItemCarrinho('${item.sku}')" title="Remover item"
+              class="text-zinc-400 hover:text-red-600 text-xs font-bold px-1 transition cursor-pointer">
+              ✕
+            </button>
+          </div>
+          <a href="${rotaProduto}?sku=${item.sku}" class="text-xs font-bold text-zinc-900 hover:text-red-600 line-clamp-2 mt-0.5 transition">
+            ${item.titulo}
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+            <button type="button" onclick="alterarQtdItemCarrinho('${item.sku}', -1)"
+              class="px-2.5 py-1 text-xs font-extrabold text-zinc-700 hover:bg-slate-200 transition cursor-pointer">−</button>
+            <span class="px-2.5 text-xs font-bold text-zinc-900">${item.quantidade}</span>
+            <button type="button" onclick="alterarQtdItemCarrinho('${item.sku}', 1)"
+              class="px-2.5 py-1 text-xs font-extrabold text-zinc-700 hover:bg-slate-200 transition cursor-pointer">+</button>
+          </div>
+
+          <span class="text-sm font-extrabold text-zinc-900">
+            ${formatarMoedaBRL(item.precoNumerico * item.quantidade)}
+          </span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function abrirCarrinho() {
+  fecharMenuMobile();
+
+
+  const overlay = document.getElementById('carrinho-overlay');
+  const drawer = document.getElementById('carrinho-drawer');
+
+  overlay.classList.remove('opacity-0', 'pointer-events-none');
+  overlay.classList.add('opacity-100');
+  drawer.classList.remove('translate-x-full');
+  drawer.classList.add('translate-x-0');
+  document.body.classList.add('overflow-hidden');
+}
+
+function fecharCarrinho() {
+  const overlay = document.getElementById('carrinho-overlay');
+  const drawer = document.getElementById('carrinho-drawer');
+  if (!overlay || !drawer) return;
+
+  overlay.classList.add('opacity-0', 'pointer-events-none');
+  overlay.classList.remove('opacity-100');
+  drawer.classList.add('translate-x-full');
+  drawer.classList.remove('translate-x-0');
+  document.body.classList.remove('overflow-hidden');
+}
+
+
+// ============================================================================
+// 10. PÁGINA COMPLETA DO CARRINHO ESTILO KABUM (ViaCEP + BrasilAPI + Cupom)
+// ============================================================================
+function formatarMascaraCep(input) {
+  let numeros = input.value.replace(/\D/g, '').slice(0, 8);
+  if (numeros.length > 5) {
+    numeros = `${numeros.slice(0, 5)}-${numeros.slice(5)}`;
+  }
+  input.value = numeros;
+}
+
+async function consultarEnderecoPorCep(cepLimpo) {
+  // Tentativa 1: ViaCEP
+  try {
+    const r1 = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+    if (r1.ok) {
+      const d1 = await r1.json();
+      if (!d1.erro) {
+        return {
+          cep: d1.cep || `${cepLimpo.slice(0, 5)}-${cepLimpo.slice(5)}`,
+          logradouro: d1.logradouro || '',
+          bairro: d1.bairro || '',
+          localidade: d1.localidade || '',
+          uf: d1.uf || ''
+        };
+      }
+      return { naoEncontrado: true };
+    }
+  } catch { /* segue para contingência */ }
+
+  // Tentativa 2 (Contingência automática): BrasilAPI
+  const r2 = await fetch(`https://brasilapi.com.br/api/cep/v1/${cepLimpo}`);
+  if (r2.status === 404) return { naoEncontrado: true };
+  if (!r2.ok) throw new Error('Falha na consulta de CEP');
+  const d2 = await r2.json();
+  return {
+    cep: `${cepLimpo.slice(0, 5)}-${cepLimpo.slice(5)}`,
+    logradouro: d2.street || '',
+    bairro: d2.neighborhood || '',
+    localidade: d2.city || '',
+    uf: d2.state || ''
+  };
+}
+
+async function calcularFreteCarrinho() {
+  const input = document.getElementById('carrinho-input-cep');
+  const boxFrete = document.getElementById('carrinho-box-frete');
+  const textoEndereco = document.getElementById('carrinho-endereco-encontrado');
+  const containerOpcoes = document.getElementById('carrinho-opcoes-frete');
+
+  const cepLimpo = (input?.value || '').replace(/\D/g, '');
+  if (cepLimpo.length !== 8) {
+    boxFrete.classList.remove('hidden');
+    textoEndereco.textContent = '⚠️ Digite um CEP válido com 8 números.';
+    containerOpcoes.innerHTML = '';
+    return;
+  }
+
+  boxFrete.classList.remove('hidden');
+  textoEndereco.textContent = 'Consultando endereço nos Correios...';
+  containerOpcoes.innerHTML = '';
+
+  try {
+    const dados = await consultarEnderecoPorCep(cepLimpo);
+
+    if (dados.naoEncontrado) {
+      textoEndereco.textContent = '❌ CEP não encontrado. Verifique os números digitados.';
+      estadoCheckoutCarrinho.freteSelecionado = null;
+      atualizarResumoFinanceiroCarrinho();
+      return;
+    }
+
+    const rua = dados.logradouro ? `${dados.logradouro}, ` : '';
+    const bairro = dados.bairro ? `${dados.bairro} — ` : '';
+    const resumoLocal = `${rua}${bairro}${dados.localidade}/${dados.uf} (CEP: ${dados.cep})`;
+    textoEndereco.textContent = `🚚 Entrega para: ${resumoLocal}`;
+
+    const ufsSudeste = ['SP', 'RJ', 'MG', 'ES'];
+    const ufsSulCentro = ['PR', 'SC', 'RS', 'DF', 'GO', 'MS', 'MT'];
+
+    let valorPac = 24.90;
+    let valorExpresso = 36.90;
+    let prazoPac = '5 a 8 dias úteis';
+    let prazoExpresso = '2 a 4 dias úteis';
+
+    if (dados.uf === 'SP') {
+      valorPac = 11.90;
+      valorExpresso = 16.90;
+      prazoPac = '2 a 4 dias úteis';
+      prazoExpresso = '1 a 2 dias úteis';
+    } else if (ufsSudeste.includes(dados.uf) || ufsSulCentro.includes(dados.uf)) {
+      valorPac = 17.90;
+      valorExpresso = 25.90;
+      prazoPac = '4 a 6 dias úteis';
+      prazoExpresso = '2 a 3 dias úteis';
+    }
+
+    estadoCheckoutCarrinho.cep = dados.cep;
+    estadoCheckoutCarrinho.enderecoResumo = `${dados.localidade}/${dados.uf}`;
+    estadoCheckoutCarrinho.opcoesFrete = [
+      { id: 'expresso', nome: '⚡ Entrega Rápida (SEDEX / Transportadora)', prazo: prazoExpresso, valor: valorExpresso },
+      { id: 'pac', nome: '📦 Econômico (PAC)', prazo: prazoPac, valor: valorPac }
+    ];
+    estadoCheckoutCarrinho.freteSelecionado = estadoCheckoutCarrinho.opcoesFrete[0];
+
+    renderizarOpcoesFreteCarrinho();
+    atualizarResumoFinanceiroCarrinho();
+
+  } catch (erro) {
+    console.error('[ERRO CEP]:', erro);
+    textoEndereco.textContent = '⚠️ Não foi possível consultar o CEP agora. Verifique sua conexão.';
+  }
+}
+
+function renderizarOpcoesFreteCarrinho() {
+  const container = document.getElementById('carrinho-opcoes-frete');
+  if (!container) return;
+
+  container.innerHTML = estadoCheckoutCarrinho.opcoesFrete.map(op => {
+    const marcado = estadoCheckoutCarrinho.freteSelecionado?.id === op.id;
+    return `
+      <label class="flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition ${
+        marcado ? 'border-red-600 bg-red-50/40' : 'border-slate-200 hover:border-slate-300 bg-white'
+      }">
+        <span class="flex items-center gap-2.5">
+          <input type="radio" name="frete-carrinho" value="${op.id}" ${marcado ? 'checked' : ''}
+            onchange="selecionarModalidadeFrete('${op.id}')" class="accent-red-600 w-4 h-4" />
+          <span>
+            <strong class="block text-xs text-zinc-900">${op.nome}</strong>
+            <span class="text-[11px] text-zinc-500">${op.prazo}</span>
+          </span>
+        </span>
+        <strong class="text-sm font-extrabold text-zinc-900">${formatarMoedaBRL(op.valor)}</strong>
+      </label>
+    `;
+  }).join('');
+}
+
+function selecionarModalidadeFrete(idFrete) {
+  const escolhido = estadoCheckoutCarrinho.opcoesFrete.find(f => f.id === idFrete);
+  if (escolhido) {
+    estadoCheckoutCarrinho.freteSelecionado = escolhido;
+    renderizarOpcoesFreteCarrinho();
+    atualizarResumoFinanceiroCarrinho();
+  }
+}
+
+function aplicarCupomCarrinho() {
+  const input = document.getElementById('carrinho-input-cupom');
+  const feedback = document.getElementById('carrinho-feedback-cupom');
+  const codigo = (input?.value || '').trim().toUpperCase();
+
+  feedback.classList.remove('hidden', 'text-emerald-700', 'text-red-600');
+
+  if (!codigo) {
+    estadoCheckoutCarrinho.cupomAtivo = null;
+    feedback.textContent = 'Digite um código de cupom válido.';
+    feedback.classList.add('text-red-600');
+    atualizarResumoFinanceiroCarrinho();
+    return;
+  }
+
+  const cupom = CUPONS_HOMOLOGACAO[codigo];
+  if (!cupom) {
+    estadoCheckoutCarrinho.cupomAtivo = null;
+    feedback.textContent = `✕ Cupom "${codigo}" inválido. (Teste: PRIMEIRACOMPRA ou OFICINA10)`;
+    feedback.classList.add('text-red-600');
+    atualizarResumoFinanceiroCarrinho();
+    return;
+  }
+
+  estadoCheckoutCarrinho.cupomAtivo = { codigo, percentual: cupom.percentual };
+  feedback.textContent = `✓ Cupom ${codigo} aplicado: ${cupom.descricao}!`;
+  feedback.classList.add('text-emerald-700');
+  atualizarResumoFinanceiroCarrinho();
+}
+
+function esvaziarCarrinhoCompleto() {
+  salvarCarrinhoStorage([]);
+}
+
+function renderizarPaginaCarrinho() {
+  const raiz = document.getElementById('pagina-carrinho-raiz');
+  if (!raiz) return;
+
+  const itens = lerCarrinhoStorage();
+  const secaoVazia = document.getElementById('pagina-carrinho-vazio');
+  const secaoConteudo = document.getElementById('pagina-carrinho-conteudo');
+  const containerItens = document.getElementById('pagina-carrinho-itens');
+
+  if (itens.length === 0) {
+    secaoVazia.classList.remove('hidden');
+    secaoConteudo.classList.add('hidden');
+    return;
+  }
+
+  secaoVazia.classList.add('hidden');
+  secaoConteudo.classList.remove('hidden');
+
+  containerItens.innerHTML = itens.map(item => {
+    const subtotalLinha = (Number(item.precoNumerico) || 0) * (Number(item.quantidade) || 1);
+    const pixLinha = subtotalLinha * 0.95;
+
+    return `
+      <div class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-4 flex-1 min-w-0">
+          <a href="./produtos.html?sku=${item.sku}"
+            class="w-20 h-20 bg-white border border-slate-200 rounded-xl p-2 shrink-0 flex items-center justify-center">
+            <img src="${resolverCaminho(item.imagem)}" alt="${item.titulo}" class="w-full h-full object-contain" />
+          </a>
+
+          <div class="space-y-1 min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              ${item.marca} • Cód. SKU: ${item.sku}
+            </span>
+            <a href="./produtos.html?sku=${item.sku}"
+              class="block text-sm font-extrabold text-zinc-900 hover:text-red-600 transition line-clamp-2">
+              ${item.titulo}
+            </a>
+            <p class="text-xs text-emerald-700 font-semibold">
+              ● Em estoque • Com Nota Fiscal (NF-e)
+            </p>
+          </div>
+        </div>
+
+        <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-[10px] font-bold uppercase text-zinc-400">Quant.</span>
+            <div class="flex items-center border border-slate-300 rounded-lg bg-slate-50 overflow-hidden">
+              <button type="button" onclick="alterarQtdItemCarrinho('${item.sku}', -1)"
+                class="px-3 py-1.5 text-sm font-extrabold text-zinc-700 hover:bg-slate-200 transition cursor-pointer">−</button>
+              <span class="px-3 text-xs font-extrabold text-zinc-900">${item.quantidade}</span>
+              <button type="button" onclick="alterarQtdItemCarrinho('${item.sku}', 1)"
+                class="px-3 py-1.5 text-sm font-extrabold text-zinc-700 hover:bg-slate-200 transition cursor-pointer">+</button>
+            </div>
+            <button type="button" onclick="removerItemCarrinho('${item.sku}')"
+              class="text-[11px] font-bold text-red-600 hover:underline cursor-pointer mt-0.5">
+              Remover
+            </button>
+          </div>
+
+          <div class="text-right min-w-110px">
+            <span class="text-[10px] font-bold uppercase text-zinc-400 block">Preço à vista no PIX</span>
+            <strong class="text-lg font-black text-emerald-700">${formatarMoedaBRL(pixLinha)}</strong>
+            <span class="block text-[11px] text-zinc-500">ou ${formatarMoedaBRL(subtotalLinha)} a prazo</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  atualizarResumoFinanceiroCarrinho();
+}
+
+function atualizarResumoFinanceiroCarrinho() {
+  const subtotalEl = document.getElementById('resumo-subtotal');
+  if (!subtotalEl) return;
+
+  const itens = lerCarrinhoStorage();
+  const subtotalProdutos = itens.reduce(
+    (acc, item) => acc + ((Number(item.precoNumerico) || 0) * (Number(item.quantidade) || 1)),
+    0
+  );
+
+  const descontoCupom = estadoCheckoutCarrinho.cupomAtivo
+    ? subtotalProdutos * (estadoCheckoutCarrinho.cupomAtivo.percentual / 100)
+    : 0;
+
+  const produtosComCupom = Math.max(0, subtotalProdutos - descontoCupom);
+  const valorFrete = estadoCheckoutCarrinho.freteSelecionado
+    ? estadoCheckoutCarrinho.freteSelecionado.valor
+    : 0;
+
+  const totalPrazo = produtosComCupom + valorFrete;
+  const descontoPixExtra = produtosComCupom * 0.05;
+  const totalPix = (produtosComCupom - descontoPixExtra) + valorFrete;
+
+  subtotalEl.textContent = formatarMoedaBRL(subtotalProdutos);
+
+  const linhaCupom = document.getElementById('linha-resumo-cupom');
+  if (linhaCupom) {
+    if (descontoCupom > 0) {
+      linhaCupom.classList.remove('hidden');
+      linhaCupom.classList.add('flex');
+      document.getElementById('resumo-nome-cupom').textContent = estadoCheckoutCarrinho.cupomAtivo.codigo;
+      document.getElementById('resumo-valor-cupom').textContent = `- ${formatarMoedaBRL(descontoCupom)}`;
+    } else {
+      linhaCupom.classList.add('hidden');
+      linhaCupom.classList.remove('flex');
+    }
+  }
+
+  document.getElementById('resumo-frete').textContent = estadoCheckoutCarrinho.freteSelecionado
+    ? formatarMoedaBRL(valorFrete)
+    : 'A calcular';
+
+  document.getElementById('resumo-total-prazo').textContent = formatarMoedaBRL(totalPrazo);
+  document.getElementById('resumo-parcelas').textContent =
+    `em até 3x de ${formatarMoedaBRL(totalPrazo / 3)} sem juros`;
+
+  document.getElementById('resumo-total-pix').textContent = formatarMoedaBRL(totalPix);
+  document.getElementById('resumo-economia-pix').textContent =
+    `(Economia de ${formatarMoedaBRL(descontoPixExtra)} no pagamento via PIX)`;
+}
+
+function finalizarPedidoSeguranca() {
+  const itens = lerCarrinhoStorage();
+  if (itens.length === 0) return;
+
+  const listaTexto = itens
+    .map(i => `• ${i.quantidade}x [${i.sku}] ${i.titulo} — ${formatarMoedaBRL(i.precoNumerico * i.quantidade)}`)
+    .join('\n');
+
+  const freteTexto = estadoCheckoutCarrinho.freteSelecionado
+    ? `${estadoCheckoutCarrinho.freteSelecionado.nome} p/ ${estadoCheckoutCarrinho.enderecoResumo} (${estadoCheckoutCarrinho.cep}): ${formatarMoedaBRL(estadoCheckoutCarrinho.freteSelecionado.valor)}`
+    : 'Frete a confirmar';
+
+  const cupomTexto = estadoCheckoutCarrinho.cupomAtivo
+    ? `\nCupom aplicado: ${estadoCheckoutCarrinho.cupomAtivo.codigo} (-${estadoCheckoutCarrinho.cupomAtivo.percentual}%)`
+    : '';
+
+  const totalPix = document.getElementById('resumo-total-pix')?.textContent || '';
+
+  const mensagem =
+    `Olá! Quero finalizar meu pedido pelo site *Shopping Peças*:\n\n` +
+    `${listaTexto}\n\n` +
+    `🚚 *Entrega:* ${freteTexto}` +
+    `${cupomTexto}\n` +
+    `💰 *Total à vista no PIX:* ${totalPix}`;
+
+}
+
+// Inicialização na ordem segura (depois que todas as variáveis acima já existem)
+criarGavetaCarrinhoGlobal();
+atualizarInterfaceCarrinho();
+
+// ============================================================================
+// 11. DROPDOWN "MINHA CONTA" NA NAVBAR (Guest vs. Logado) + PÁGINA conta.html
+// [HOMOLOGAÇÃO]: Em produção, substituir pela sessão segura HTTP-only da Wake/Backend.
+// ============================================================================
+const CHAVE_STORAGE_USUARIO = 'shopping_pecas_usuario';
+const CHAVE_STORAGE_CONTAS_DEMO = 'shopping_pecas_contas_cadastradas';
+let tipoPessoaCadastro = 'PF';
+
+function lerUsuarioLogado() {
+  try {
+    const salvo = localStorage.getItem(CHAVE_STORAGE_USUARIO);
+    return salvo ? JSON.parse(salvo) : null;
+  } catch {
+    return null;
+  }
+}
+
+function salvarUsuarioLogado(dadosUsuario) {
+  if (dadosUsuario) {
+    localStorage.setItem(CHAVE_STORAGE_USUARIO, JSON.stringify(dadosUsuario));
+  } else {
+    localStorage.removeItem(CHAVE_STORAGE_USUARIO);
+  }
+  atualizarDropdownContaNavbar();
+  renderizarPaginaConta();
+}
+
+// Injeta o menu suspenso (Popover) no ícone "Minha Conta" de qualquer página
+function configurarDropdownContaGlobal() {
+  const linkConta = document.querySelector('a[title="Minha Conta"]');
+  if (!linkConta || linkConta.dataset.dropdownConfigurado) return;
+
+  linkConta.dataset.dropdownConfigurado = 'true';
+
+  // Cria um wrapper relativo ao redor do ícone para ancorar o card suspenso
+  const wrapper = document.createElement('div');
+  wrapper.className = 'relative flex items-center';
+  linkConta.parentNode.insertBefore(wrapper, linkConta);
+  wrapper.appendChild(linkConta);
+
+  // Ajusta o gatilho para mostrar ícone + saudação curta no Desktop
+  linkConta.classList.add('flex', 'items-center', 'gap-1.5', 'rounded-lg', 'hover:bg-slate-100', 'px-2', 'py-1.5');
+  const spanTexto = document.createElement('span');
+  spanTexto.id = 'navbar-texto-conta';
+  spanTexto.className = 'hidden md:inline text-xs font-bold text-zinc-700 max-w-[95px] truncate';
+  linkConta.appendChild(spanTexto);
+
+  // Bolinha verde que aparece quando o cliente está logado
+  const badgeOnline = document.createElement('span');
+  badgeOnline.id = 'navbar-status-logado';
+  badgeOnline.className = 'hidden absolute top-1 left-6 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white';
+  wrapper.appendChild(badgeOnline);
+
+  // Caixa do Dropdown Flutuante
+  const popover = document.createElement('div');
+  popover.id = 'conta-dropdown-popover';
+  popover.className = 'hidden absolute right-0 top-full mt-2.5 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-[65]';
+  wrapper.appendChild(popover);
+
+  linkConta.addEventListener('click', (evento) => {
+    evento.preventDefault();
+    evento.stopPropagation();
+    popover.classList.toggle('hidden');
+  });
+
+  // Fecha ao clicar em qualquer lugar fora do menu ou ao apertar ESC
+  document.addEventListener('click', (evento) => {
+    if (!wrapper.contains(evento.target)) {
+      popover.classList.add('hidden');
+    }
+  });
+
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') popover.classList.add('hidden');
+  });
+
+  atualizarDropdownContaNavbar();
+}
+
+function atualizarDropdownContaNavbar() {
+  const popover = document.getElementById('conta-dropdown-popover');
+  const textoNavbar = document.getElementById('navbar-texto-conta');
+  const badgeOnline = document.getElementById('navbar-status-logado');
+  if (!popover) return;
+
+  const usuario = lerUsuarioLogado();
+  const rotaConta = estaEmSubpasta ? './conta.html' : './pages/conta.html';
+
+  // ESTADO 1: DESLOGADO (GUEST) -> Mostra Entrar e Criar Conta
+  if (!usuario) {
+    if (badgeOnline) badgeOnline.classList.add('hidden');
+
+    popover.innerHTML = `
+      <div class="space-y-3">
+        <div class="pb-2.5 border-b border-slate-100">
+          <p class="text-xs font-extrabold text-zinc-900">Bem-vindo ao Shopping Peças</p>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Acesse pedidos, NF-e e cotações B2B.</p>
+        </div>
+
+        <a href="${rotaConta}?aba=login"
+          class="block w-full text-center bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs uppercase tracking-wider py-2.5 rounded-xl transition">
+          Entrar
+        </a>
+
+        <div class="text-center text-xs text-zinc-600 pt-0.5">
+          Cliente novo?
+          <a href="${rotaConta}?aba=cadastro" class="text-red-600 font-extrabold hover:underline ml-0.5">
+            Criar Conta
+          </a>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // ESTADO 2: LOGADO -> Mostra Saudação, Minha Conta, Meus Pedidos e Sair
+  const primeiroNome = (usuario.nome || 'Cliente').trim().split(' ')[0];
+  if (textoNavbar) textoNavbar.textContent = `Olá, ${primeiroNome}`;
+  if (badgeOnline) badgeOnline.classList.remove('hidden');
+
+  popover.innerHTML = `
+    <div class="space-y-2.5">
+      <div class="pb-2.5 border-b border-slate-100">
+        <span class="inline-block bg-emerald-50 text-emerald-700 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded mb-1">
+          ${usuario.tipoPessoa === 'PJ' ? 'Parceiro CNPJ' : 'Conta Ativa'}
+        </span>
+        <p class="text-xs font-extrabold text-zinc-900 truncate">Olá, ${usuario.nome}</p>
+        <p class="text-[11px] text-zinc-500 truncate">${usuario.email}</p>
+      </div>
+
+      <nav class="space-y-1 text-xs font-bold">
+        <a href="${rotaConta}"
+          class="flex items-center justify-between px-3 py-2 rounded-lg text-zinc-700 hover:bg-slate-100 hover:text-zinc-950 transition">
+          <span>👤 Minha Conta</span>
+          <span class="text-zinc-400">›</span>
+        </a>
+        <a href="${rotaConta}#secao-meus-pedidos"
+          class="flex items-center justify-between px-3 py-2 rounded-lg text-zinc-700 hover:bg-slate-100 hover:text-zinc-950 transition">
+          <span>📦 Meus Pedidos</span>
+          <span class="text-zinc-400">›</span>
+        </a>
+      </nav>
+
+      <div class="pt-2 border-t border-slate-100">
+        <button type="button" onclick="encerrarSessaoCliente()"
+          class="w-full text-left px-3 py-2 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50 transition cursor-pointer">
+          ↪ Sair
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// Funções exclusivas da página conta.html
+function alternarAbaAuth(aba) {
+  const formLogin = document.getElementById('form-login');
+  const formCadastro = document.getElementById('form-cadastro');
+  const btnLogin = document.getElementById('tab-btn-login');
+  const btnCadastro = document.getElementById('tab-btn-cadastro');
+  const feedback = document.getElementById('auth-feedback');
+
+  if (!formLogin || !formCadastro) return;
+  if (feedback) feedback.classList.add('hidden');
+
+  if (aba === 'cadastro') {
+    formLogin.classList.add('hidden');
+    formCadastro.classList.remove('hidden');
+    btnCadastro.className = 'py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-red-600 text-red-600 bg-white transition cursor-pointer';
+    btnLogin.className = 'py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition cursor-pointer';
+  } else {
+    formCadastro.classList.add('hidden');
+    formLogin.classList.remove('hidden');
+    btnLogin.className = 'py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-red-600 text-red-600 bg-white transition cursor-pointer';
+    btnCadastro.className = 'py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition cursor-pointer';
+  }
+}
+
+function selecionarTipoPessoa(tipo) {
+  tipoPessoaCadastro = tipo;
+  const btnPf = document.getElementById('btn-tipo-pf');
+  const btnPj = document.getElementById('btn-tipo-pj');
+  const labelNome = document.getElementById('label-nome-cadastro');
+  const inputNome = document.getElementById('cad-nome');
+  const labelDoc = document.getElementById('label-doc-cadastro');
+  const inputDoc = document.getElementById('cad-documento');
+
+  inputDoc.value = '';
+
+  if (tipo === 'PJ') {
+    btnPj.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-zinc-900 text-white shadow-2xs transition cursor-pointer';
+    btnPf.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-zinc-600 hover:text-zinc-900 transition cursor-pointer';
+    labelNome.textContent = 'Razão Social / Nome da Oficina';
+    inputNome.placeholder = 'Ex: Auto Center Silva LTDA';
+    labelDoc.textContent = 'CNPJ';
+    inputDoc.placeholder = '00.000.000/0001-00';
+    inputDoc.maxLength = 18;
+  } else {
+    btnPf.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-zinc-900 text-white shadow-2xs transition cursor-pointer';
+    btnPj.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-zinc-600 hover:text-zinc-900 transition cursor-pointer';
+    labelNome.textContent = 'Nome Completo';
+    inputNome.placeholder = 'Ex: João da Silva';
+    labelDoc.textContent = 'CPF';
+    inputDoc.placeholder = '000.000.000-00';
+    inputDoc.maxLength = 14;
+  }
+}
+
+function aplicarMascaraDocumento(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (tipoPessoaCadastro === 'PJ') {
+    v = v.slice(0, 14);
+    v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+    v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+    v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+    v = v.replace(/(\d{4})(\d)/, '$1-$2');
+  } else {
+    v = v.slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  input.value = v;
+}
+
+function aplicarMascaraTelefone(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+  if (v.length > 10) v = `${v.slice(0, 10)}-${v.slice(10)}`;
+  input.value = v;
+}
+
+function exibirFeedbackAuth(mensagem, erro = false) {
+  const box = document.getElementById('auth-feedback');
+  if (!box) return;
+  box.textContent = mensagem;
+  box.className = `mb-5 rounded-xl px-4 py-3 text-xs font-semibold border ${
+    erro
+      ? 'bg-red-50 text-red-700 border-red-200'
+      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+  }`;
+}
+
+function processarCadastroHomologacao(evento) {
+  evento.preventDefault();
+  const nome = document.getElementById('cad-nome').value.trim();
+  const documento = document.getElementById('cad-documento').value.trim();
+  const whatsapp = document.getElementById('cad-whatsapp').value.trim();
+  const email = document.getElementById('cad-email').value.trim().toLowerCase();
+
+  const digitosDoc = documento.replace(/\D/g, '');
+  if ((tipoPessoaCadastro === 'PF' && digitosDoc.length !== 11) ||
+      (tipoPessoaCadastro === 'PJ' && digitosDoc.length !== 14)) {
+    exibirFeedbackAuth(`Digite um ${tipoPessoaCadastro === 'PJ' ? 'CNPJ (14 dígitos)' : 'CPF (11 dígitos)'} válido.`, true);
+    return;
+  }
+
+  const novoPerfil = {
+    nome,
+    documento,
+    whatsapp,
+    email,
+    tipoPessoa: tipoPessoaCadastro
+  };
+
+  // Salva na lista local de contas de demonstração (sem armazenar senha em texto puro)
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_STORAGE_CONTAS_DEMO) || '[]');
+    const filtrada = lista.filter(c => c.email !== email);
+    filtrada.push(novoPerfil);
+    localStorage.setItem(CHAVE_STORAGE_CONTAS_DEMO, JSON.stringify(filtrada));
+  } catch { /* ignora erro de storage */ }
+
+  salvarUsuarioLogado(novoPerfil);
+}
+
+function processarLoginHomologacao(evento) {
+  evento.preventDefault();
+  const identificador = document.getElementById('login-email').value.trim().toLowerCase();
+  if (!identificador) return;
+
+  let contaEncontrada = null;
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_STORAGE_CONTAS_DEMO) || '[]');
+    contaEncontrada = lista.find(c =>
+      c.email === identificador ||
+      c.documento.replace(/\D/g, '') === identificador.replace(/\D/g, '')
+    );
+  } catch { /* ignora */ }
+
+  // Se já cadastrou antes, recupera os dados reais; senão cria sessão rápida de homologação
+  const perfil = contaEncontrada || {
+    nome: identificador.includes('@') ? identificador.split('@')[0] : 'Cliente Shopping Peças',
+    documento: '---',
+    whatsapp: '---',
+    email: identificador.includes('@') ? identificador : 'cliente@shoppingpecas.com.br',
+    tipoPessoa: 'PF'
+  };
+
+  salvarUsuarioLogado(perfil);
+}
+
+function encerrarSessaoCliente() {
+  salvarUsuarioLogado(null);
+  const popover = document.getElementById('conta-dropdown-popover');
+  if (popover) popover.classList.add('hidden');
+}
+
+function renderizarPaginaConta() {
+  const raiz = document.getElementById('pagina-conta-raiz');
+  if (!raiz) return;
+
+  const blocoVisitante = document.getElementById('bloco-visitante-auth');
+  const blocoLogado = document.getElementById('bloco-painel-logado');
+  const usuario = lerUsuarioLogado();
+
+  if (!usuario) {
+    blocoLogado.classList.add('hidden');
+    blocoVisitante.classList.remove('hidden');
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('aba') === 'cadastro') {
+      alternarAbaAuth('cadastro');
+    } else {
+      alternarAbaAuth('login');
+    }
+    return;
+  }
+
+  blocoVisitante.classList.add('hidden');
+  blocoLogado.classList.remove('hidden');
+
+  const iniciais = (usuario.nome || 'SP')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(p => p[0].toUpperCase())
+    .join('');
+
+  document.getElementById('painel-avatar').textContent = iniciais || 'SP';
+  document.getElementById('painel-badge-tipo').textContent =
+    usuario.tipoPessoa === 'PJ' ? 'PARCEIRO B2B • CNPJ' : 'CLIENTE CPF';
+  document.getElementById('painel-nome-cliente').textContent = usuario.nome;
+  document.getElementById('painel-email-cliente').textContent = usuario.email;
+
+  document.getElementById('dados-nome').textContent = usuario.nome;
+  document.getElementById('dados-documento').textContent = usuario.documento || '---';
+  document.getElementById('dados-email').textContent = usuario.email;
+  document.getElementById('dados-whatsapp').textContent = usuario.whatsapp || '---';
+}
+
+// Inicializa o Dropdown da Navbar e a página Minha Conta
+configurarDropdownContaGlobal();
+renderizarPaginaConta();

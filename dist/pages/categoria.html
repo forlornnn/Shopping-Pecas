@@ -147,30 +147,48 @@
     </div>
 
     <!-- GRID 2 COLUNAS: Filtros Laterais (3 col) + Grade de Produtos (9 col) -->
+    <!-- GRID 2 COLUNAS: Filtros Laterais (3 col) + Grade de Produtos (9 col) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- BARRA LATERAL DE FILTROS -->
       <aside id="painel-filtros"
         class="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-6">
 
-        <!-- 2. Montadora (Gerado dinamicamente para todas as montadoras do catálogo APK) -->
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+          <h2 class="font-extrabold text-sm uppercase tracking-wider text-zinc-900">Filtros</h2>
+          <button type="button" onclick="limparFiltrosCatalogo()"
+            class="text-xs font-bold text-red-600 hover:underline cursor-pointer">
+            Limpar tudo
+          </button>
+        </div>
+
+        <!-- 1. Departamentos (Inclui a opção "Catálogo Completo" no topo) -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-3">Departamentos</h3>
+          <ul id="lista-filtro-categorias" class="space-y-1.5 text-sm">
+            <!-- Preenchido via app.js começando por "Catálogo Completo" -->
+          </ul>
+        </div>
+
+        <!-- 2. Montadora (Gerado dinamicamente) -->
         <div class="pt-4 border-t border-slate-100">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-2">Montadora</h3>
           <input id="busca-filtro-montadora" type="text" oninput="filtrarListaMontadorasLateral()"
             placeholder="Filtrar montadora (ex: Ford, MB)..."
             class="w-full mb-2.5 bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1.5 text-xs focus:outline-none focus:border-red-600" />
           <div id="lista-filtro-montadoras" class="space-y-2 text-sm text-zinc-700 max-h-48 overflow-y-auto pr-1">
-            <!-- Checkboxes e contadores injetados via app.js -->
+            <!-- Checkboxes injetados via app.js -->
           </div>
         </div>
 
-        <!-- 3. Fabricante Real (Gerado dinamicamente conforme marcas em estoque) -->
+        <!-- 3. Fabricante Real (Gerado dinamicamente) -->
         <div class="pt-4 border-t border-slate-100">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-3">Fabricante</h3>
           <div id="lista-filtro-marcas" class="space-y-2 text-sm text-zinc-700 max-h-44 overflow-y-auto pr-1">
-            <!-- Checkboxes e contadores injetados via app.js -->
+            <!-- Checkboxes injetados via app.js -->
           </div>
         </div>
+
         <!-- 4. Formato de Venda -->
         <div class="pt-4 border-t border-slate-100">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-3">Formato</h3>
@@ -193,9 +211,9 @@
       <!-- GRADE DE PRODUTOS -->
       <section class="lg:col-span-9">
 
-        <!-- Etiqueta de Veículo Ativo (Aparece quando filtrado pela cascata da Home) -->
+        <!-- Etiqueta de Veículo Ativo (Sem 'flex' fixo para não vazar na tela quando 'hidden') -->
         <div id="barra-veiculo-ativo"
-          class="mb-5 bg-zinc-900 text-white rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          class="hidden mb-5 bg-zinc-900 text-white rounded-xl px-4 py-3 flex-wrap items-center justify-between gap-3 shadow-sm">
           <div class="flex items-center gap-2 text-xs sm:text-sm">
             <span class="bg-red-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Meu
               Veículo</span>
@@ -209,9 +227,8 @@
 
         <!-- Cards injetados pelo app.js -->
         <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
-        <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
 
-        <!-- Estado Vazio (Aparece apenas quando os filtros retornam 0 itens) -->
+        <!-- Estado Vazio -->
         <div id="estado-vazio" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
           <div class="text-4xl">🔎</div>
           <h3 class="text-lg font-extrabold text-zinc-900">Nenhuma peça encontrada com esses filtros</h3>
@@ -231,6 +248,32 @@
           </div>
         </div>
       </section>
+
+    </div>
+    <!-- Cards injetados pelo app.js -->
+    <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+    <div id="grid-catalogo" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+    <!-- Estado Vazio (Aparece apenas quando os filtros retornam 0 itens) -->
+    <div id="estado-vazio" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
+      <div class="text-4xl">🔎</div>
+      <h3 class="text-lg font-extrabold text-zinc-900">Nenhuma peça encontrada com esses filtros</h3>
+      <p class="text-sm text-zinc-600 max-w-md mx-auto">
+        Tente remover algum filtro ou fale direto com nossa equipe técnica no WhatsApp para consultar o estoque
+        completo.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <button type="button" onclick="limparFiltrosCatalogo()"
+          class="bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition cursor-pointer">
+          Ver Todos os Produtos
+        </button>
+        <a href="https://wa.me/5511941209722" target="_blank"
+          class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition">
+          Consultar no WhatsApp
+        </a>
+      </div>
+    </div>
+    </section>
 
     </div>
   </main>
@@ -292,7 +335,7 @@
     <div
       class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
       <p>© 2026 Shopping Peças APK Comercial LTDA — CNPJ: 65.573.385/0001-21. Todos os direitos reservados.</p>
-      <p>Catálogo integrado Universal Automotive</p>
+      <p>Expedição em São Paulo - SP • Envio para todo o Brasil</p>
     </div>
   </footer>
 
