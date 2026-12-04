@@ -319,101 +319,113 @@
             </div>
         </div>
 
-        <!-- BLOCO ABAIXO DA DOBRA: Aplicação + Descrição + Ficha Técnica -->
-        <div class="mt-8 space-y-8">
+        <!-- =================================================================== -->
+    <!-- ABAIXO DA DOBRA: Fabricante + Descrição Estilo ML + Aplicação/Ficha -->
+    <!-- =================================================================== -->
+    <div class="mt-10 space-y-8">
 
-            <!-- 1. tabela de aplicação veicular pra ver em qual veiculo é compativel -->
-            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-                    <div>
-                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Compatibilidade
-                            Confirmada</span>
-                        <h2 class="text-xl font-extrabold text-zinc-900 mt-0.5">Aplicação por Veículo</h2>
-                    </div>
-                    <p class="text-xs text-zinc-500">Confira modelo, geração e ano antes de finalizar o pedido</p>
-                </div>
+      <!-- 1. CARD DE AUTORIDADE DO FABRICANTE (Preenchido automaticamente por marca / API) -->
+      <section id="bloco-autoridade-fabricante"
+        class="bg-zinc-950 text-white rounded-2xl border border-zinc-800 p-6 md:p-7 shadow-sm">
+        <!-- Injetado via DICIONARIO_FABRICANTES no app.js -->
+      </section>
 
-                <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                    <!-- tabela -->
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-zinc-900 text-white text-xs uppercase tracking-wider">
-                                <th class="py-3 px-4 font-bold">Montadora</th>
-                                <th class="py-3 px-4 font-bold">Modelo / Versão</th>
-                                <th class="py-3 px-4 font-bold">Anos Compatíveis</th>
-                                <th class="py-3 px-4 font-bold">Posição / Observação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-aplicacao-corpo" class="divide-y divide-slate-200">
-                            <!-- Linhas preenchidas pelo app.js -->
-                        </tbody>
-                    </table>
-
-                </div>
-            </section>
-
-            <!-- 2. descrição + ficha técnica lado a lado no Desktop -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                <!-- descrição + oq vem no kit? (7 colunas) -->
-                <section
-                    class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-5">
-                    <div>
-                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Sobre a Peça</span>
-                        <h2 class="text-xl font-extrabold text-zinc-900 mt-0.5">Descrição e Benefícios</h2>
-                    </div>
-
-                    <p id="produto-descricao" class="text-sm text-zinc-700 leading-relaxed">
-                        ---
-                    </p>
-
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 mb-2.5">
-                            📋 Conteúdo da Embalagem e Recomendações
-                        </h3>
-                        <ul id="produto-itens-inclusos" class="space-y-2 text-sm text-zinc-700 list-disc list-inside">
-                            <!-- tópicos preenchidos pelo app.js -->
-                        </ul>
-                    </div>
-                </section>
-
-                <!-- ficha técnica (5 colunas) -->
-                <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
-                    <div class="mb-5">
-                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Especificações</span>
-                        <h2 class="text-xl font-extrabold text-zinc-900 mt-0.5">Ficha Técnica</h2>
-                    </div>
-
-                    <div class="border border-slate-200 rounded-xl overflow-hidden">
-                        <table class="w-full text-sm">
-                            <tbody id="tabela-ficha-tecnica" class="divide-y divide-slate-200">
-                                <!-- preenchido pelo app.js -->
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-            </div>
-
-            <!-- 3. produtos relacionados -->
-            <section class="pt-4">
-                <div class="flex items-end justify-between mb-6">
-                    <div>
-                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Compre Junto e Economize
-                            no Frete</span>
-                        <h2 class="text-2xl font-extrabold text-zinc-900 mt-0.5">Outros Kits Campeões de Giro</h2>
-                    </div>
-                    <a href="../index.html#ofertas-kits" class="text-xs font-bold text-red-600 hover:underline">
-                        Ver todos os kits →
-                    </a>
-                </div>
-
-                <div id="grid-relacionados" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- os outros 3 produtos são renderizados automaticamente aqui pelo app.js -->
-                </div>
-            </section>
-
+      <!-- 2. DESCRIÇÃO TÉCNICA COMPLETA + BENEFÍCIOS + EMBALAGEM -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-7">
+        <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Informações Detalhadas do Anúncio</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-0.5">Descrição Técnica e Especificações de Uso</h2>
+          </div>
+          <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold px-3 py-1 rounded-full">
+            ✓ Peça Nova Lacrada c/ NF-e
+          </span>
         </div>
+
+        <!-- Texto Principal Rico -->
+        <div class="space-y-3">
+          <p id="produto-descricao" class="text-sm sm:text-base text-zinc-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Grid Duplo: Principais Benefícios + Quando Substituir -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center shrink-0">✓</span>
+              <span>Principais Benefícios e Qualidade</span>
+            </h3>
+            <ul id="produto-beneficios" class="space-y-2 text-xs sm:text-sm text-zinc-700 leading-relaxed"></ul>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] flex items-center justify-center shrink-0">🔧</span>
+              <span>Quando Substituir (Sinais de Desgaste)</span>
+            </h3>
+            <ul id="produto-sintomas-troca" class="space-y-2 text-xs sm:text-sm text-zinc-700 leading-relaxed"></ul>
+          </div>
+        </div>
+
+        <!-- Grid Duplo: Conteúdo da Embalagem + Cuidados de Instalação -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="border-2 border-slate-200 rounded-xl p-5 space-y-3 bg-white">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-red-600">
+              📦 Conteúdo Exato da Embalagem
+            </h3>
+            <ul id="produto-itens-inclusos" class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm font-semibold text-zinc-800"></ul>
+          </div>
+
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-950">
+              ⚠️ Recomendações de Instalação e Garantia
+            </h3>
+            <ul id="produto-recomendacoes-instalacao" class="list-disc pl-5 space-y-1.5 text-xs text-zinc-700 leading-relaxed"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TABELA DE APLICAÇÃO VEICULAR + FICHA TÉCNICA LADO A LADO -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Tabela de Aplicação (7 colunas) -->
+        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Compatibilidade Confirmada</span>
+            <h2 class="text-lg font-extrabold text-zinc-900">Veículos Compatíveis (Tabela de Aplicação)</h2>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-zinc-900 text-white text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="py-3 px-4">Montadora</th>
+                  <th class="py-3 px-4">Modelo / Geração</th>
+                  <th class="py-3 px-4">Anos</th>
+                  <th class="py-3 px-4">Posição / Detalhe</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-aplicacao-corpo" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Ficha Técnica Completa (5 colunas) -->
+        <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">Padrão de Engenharia</span>
+            <h2 class="text-lg font-extrabold text-zinc-900">Ficha Técnica</h2>
+          </div>
+
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <table class="w-full text-xs sm:text-sm">
+              <tbody id="tabela-ficha-tecnica" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
     </main>
 
 <!-- footer todas as pags -->

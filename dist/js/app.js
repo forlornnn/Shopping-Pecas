@@ -98,7 +98,7 @@ function normalizarMontadora(nomeBruto) {
   return obterDadosMontadora(nomeBruto)?.chave || '';
 }
 
-function converterAnoCurtoPara4Digitos(valor){
+function converterAnoCurtoPara4Digitos(valor) {
   const n = parseInt(valor, 10);
   if (Number.isNaN(n)) return null;
   if (n >= 100) return n;
@@ -449,170 +449,377 @@ function executarFiltroVeiculoHome() {
 // ============================================================================
 // 6. PÁGINA DE PRODUTO (produtos.html)
 // ============================================================================
-const elementoTituloProduto = document.getElementById('produto-titulo');
+// ============================================================================
+// DICIONÁRIO OFICIAL DE AUTORIDADE DOS FABRICANTES (Pronto para JSON e API)
+// Mesmo que a API envie apenas "marca": "AMORTEX" ou "UNICK", a página monta
+// automaticamente o bloco de tradição e especialidade da fabricante.
+// ============================================================================
+const DICIONARIO_FABRICANTES = {
+  'universal': {
+    nomeExibicao: 'Universal Automotive',
+    seloTradicao: 'Tradição no Mercado desde 1977',
+    especialidade: 'Ferragens, Maçanetas, Fechaduras, Fixadores e Componentes de Carroceria',
+    historia: 'Com quase cinco décadas de atuação no mercado brasileiro de reposição automotiva, a Universal Automotive é referência nacional absoluta nas oficinas mecânicas, autoelétricas e funilarias, oferecendo encaixe fiel ao padrão original de montadora.'
+  },
+  'amortex': {
+    nomeExibicao: 'Amortex',
+    seloTradicao: 'Especialista em Suspensão e Direção',
+    especialidade: 'Amortecedores, Molas a Gás, Batentes, Coifas, Coxins, Bieletas e Terminais',
+    historia: 'Marca consolidada na linha de undercar e suspensão do grupo Universal Soluções Automotivas, a Amortex projeta componentes submetidos a rigorosos testes de fadiga, carga e absorção de impacto para as condições reais das vias brasileiras.'
+  },
+  'micro': {
+    nomeExibicao: 'Micro / Universal',
+    seloTradicao: 'Referência em Visibilidade e Acionamentos',
+    especialidade: 'Palhetas Limpadoras, Máquinas de Vidro, Motores Elétricos e Interruptores',
+    historia: 'Reconhecida há décadas por reparadores e autopeças de todo o país, a linha Micro entrega precisão mecânica, operação silenciosa e alta durabilidade em palhetas automotivas, máquinas de vidro e componentes de cabine.'
+  },
+  'unick': {
+    nomeExibicao: 'Unick',
+    seloTradicao: 'Marca Histórica em Tampas Automotivas',
+    especialidade: 'Tampas de Radiador, Reservatório de Expansão, Combustível e Óleo',
+    historia: 'Sinônimo de segurança em vedação e arrefecimento no setor automotivo brasileiro, a Unick produz tampas pressurizadas com válvulas calibradas com precisão industrial para proteger o motor contra vazamentos e superaquecimento.'
+  },
+  'uniflex': {
+    nomeExibicao: 'Uniflex',
+    seloTradicao: 'Especialista em Vedação e Mangueiras',
+    especialidade: 'Guarnições de Porta e Porta-Malas, Borrachas Automotivas e Mangueiras',
+    historia: 'Focada em compostos elastoméricos de alta resistência térmica e acústica, a Uniflex fornece borrachas de vedação e mangueiras de arrefecimento e admissão com excelente flexibilidade e vida útil prolongada.'
+  },
+  'carto': {
+    nomeExibicao: 'Carto / Electric-Life',
+    seloTradicao: 'Tradição em Elétrica e Iluminação',
+    especialidade: 'Lâmpadas Automotivas Halógenas e LED, Relés, Chaves e Componentes Elétricos',
+    historia: 'Marca tradicional no segmento elétrico automotivo nacional, unindo eficiência luminosa, estabilidade de tensão e conformidade técnica para veículos leves, utilitários e pesados.'
+  },
+  'lougan': {
+    nomeExibicao: 'Lougan',
+    seloTradicao: 'Linha Especializada de Filtragem',
+    especialidade: 'Filtros de Cabine, Ar, Combustível e Óleo Automotivo',
+    historia: 'Desenvolvida para garantir retenção eficiente de impurezas e proteção contínua ao conjunto mecânico e à qualidade do ar interno da cabine.'
+  }
+};
+
+function obterDadosFabricante(nomeMarcaBruto) {
+  const texto = (nomeMarcaBruto || '').toLowerCase();
+  if (texto.includes('amortex')) return DICIONARIO_FABRICANTES.amortex;
+  if (texto.includes('micro')) return DICIONARIO_FABRICANTES.micro;
+  if (texto.includes('unick')) return DICIONARIO_FABRICANTES.unick;
+  if (texto.includes('uniflex')) return DICIONARIO_FABRICANTES.uniflex;
+  if (texto.includes('carto') || texto.includes('electric')) return DICIONARIO_FABRICANTES.carto;
+  if (texto.includes('lougan')) return DICIONARIO_FABRICANTES.lougan;
+  if (texto.includes('universal')) return DICIONARIO_FABRICANTES.universal;
+
+  return {
+    nomeExibicao: nomeMarcaBruto || 'Fabricante Homologado',
+    seloTradicao: 'Qualidade Comprovada de Reposição',
+    especialidade: 'Componentes de Reposição Automotiva com Padrão Original',
+    historia: 'Peça fornecida por fabricante homologado de reposição automotiva, comercializada com Nota Fiscal Eletrônica (NF-e) e garantia integral pela Shopping Peças.'
+  };
+}
 
 function carregarPaginaProduto() {
+  const elementoTituloProduto = document.getElementById('produto-titulo');
   if (!elementoTituloProduto || catalogoProdutos.length === 0) return;
 
   const parametrosUrl = new URLSearchParams(window.location.search);
   const skuBuscado = parametrosUrl.get('sku');
   const produto = catalogoProdutos.find(item => item.sku === skuBuscado) || catalogoProdutos[0];
+  const infoFabricante = obterDadosFabricante(produto.marca);
 
-  document.getElementById('page-title').textContent = `${produto.titulo} | Shopping Peças`;
-  const linkCat = document.getElementById('breadcrumb-categoria');
-  linkCat.textContent = produto.categoria;
-  linkCat.href = `./categoria.html?cat=${produto.categoriaSlug}`;
-  document.getElementById('breadcrumb-produto').textContent = produto.titulo;
+  // Títulos e Breadcrumb
+  const elTitle = document.getElementById('page-title');
+  if (elTitle) elTitle.textContent = `${produto.titulo} | Shopping Peças`;
+  else document.title = `${produto.titulo} | Shopping Peças`;
 
-  document.getElementById('produto-badge').textContent = produto.badge;
-  document.getElementById('produto-marca').textContent = produto.marca;
+  const elBreadCat = document.getElementById('breadcrumb-categoria');
+  if (elBreadCat) {
+    elBreadCat.textContent = produto.categoria;
+    if (elBreadCat.tagName === 'A' && produto.categoriaSlug) {
+      elBreadCat.href = `./categoria.html?cat=${produto.categoriaSlug}`;
+    }
+  }
+  const elBreadProd = document.getElementById('breadcrumb-produto');
+  if (elBreadProd) elBreadProd.textContent = produto.titulo;
+
+  // Buy Box: Selos, Marca Clicável com Autoridade e SKU
+  document.getElementById('produto-badge').textContent = produto.badge || 'PRONTA ENTREGA';
+  const elMarca = document.getElementById('produto-marca');
+  if (elMarca) {
+    elMarca.innerHTML = `
+      <a href="./categoria.html?marca=${encodeURIComponent(produto.marca)}"
+        class="inline-flex items-center gap-1.5 text-red-600 hover:underline font-extrabold">
+        <span>✓ ${produto.marca}</span>
+      </a>
+    `;
+  }
   document.getElementById('produto-sku').textContent = produto.sku;
   elementoTituloProduto.textContent = produto.titulo;
-  document.getElementById('produto-resumo-embalagem').textContent = produto.resumoEmbalagem;
+  document.getElementById('produto-resumo-embalagem').textContent = produto.resumoEmbalagem || '';
 
-  document.getElementById('produto-preco-antigo').textContent = produto.precoAntigo;
+  // Preços
+  document.getElementById('produto-preco-antigo').textContent = produto.precoAntigo || '';
   document.getElementById('produto-preco-atual').textContent = produto.precoAtual;
-  document.getElementById('produto-desconto-tag').textContent = produto.desconto;
-  document.getElementById('produto-parcelamento').textContent = produto.parcelamento;
+  document.getElementById('produto-desconto-tag').textContent = produto.desconto || '';
+  document.getElementById('produto-parcelamento').textContent = produto.parcelamento || '';
+
+  // Galeria de Imagens (usando resolverCaminho para funcionar sem ../ fixo no JSON)
+  const listaImagens = Array.isArray(produto.imagens) && produto.imagens.length > 0
+    ? produto.imagens
+    : ['images/logo-shopping-pecas_LtxK.webp'];
 
   const imgPrincipal = document.getElementById('produto-imagem-principal');
-  imgPrincipal.src = resolverCaminho(produto.imagens[0]);
+  imgPrincipal.src = resolverCaminho(listaImagens[0]);
   imgPrincipal.alt = produto.titulo;
 
   const containerMiniaturas = document.getElementById('produto-miniaturas');
-  containerMiniaturas.innerHTML = (produto.imagens || []).map((imgUrl, idx) => {
-    const urlResolvida = resolverCaminho(imgUrl);
-    return `
-      <button type="button" onclick="trocarImagemGaleria('${urlResolvida}')"
-        class="w-18 h-18 rounded-lg border-2 ${idx === 0 ? 'border-red-600' : 'border-slate-200 hover:border-zinc-400'} bg-white p-1.5 shrink-0 cursor-pointer transition">
-        <img src="${urlResolvida}" alt="Miniatura ${idx + 1}" class="w-full h-full object-contain" />
-      </button>
+  if (containerMiniaturas) {
+    containerMiniaturas.innerHTML = listaImagens.map((imgUrl, idx) => {
+      const urlResolvida = resolverCaminho(imgUrl);
+      return `
+        <button type="button" onclick="trocarImagemGaleria('${urlResolvida}', this)"
+          class="miniatura-galeria w-18 h-18 rounded-lg border-2 ${idx === 0 ? 'border-red-600' : 'border-slate-200 hover:border-zinc-400'} bg-white p-1.5 shrink-0 cursor-pointer transition">
+          <img src="${urlResolvida}" alt="Miniatura ${idx + 1}" class="w-full h-full object-contain" />
+        </button>
+      `;
+    }).join('');
+  }
+
+  // Botão WhatsApp Técnico com SKU e Marca
+  const msgWhats = encodeURIComponent(
+    `Olá! Gostaria de confirmar a aplicação da peça: ${produto.titulo} — Fabricante: ${produto.marca} (SKU: ${produto.sku}).`
+  );
+  const linkWhats = document.getElementById('link-whatsapp-produto');
+  if (linkWhats) linkWhats.href = `https://wa.me/5511941209722?text=${msgWhats}`;
+
+  // 1. Card de Autoridade do Fabricante (Automático para JSON atual e futura API)
+  const blocoFabricante = document.getElementById('bloco-autoridade-fabricante');
+  if (blocoFabricante) {
+    blocoFabricante.innerHTML = `
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded">
+              Fabricante Oficial
+            </span>
+            <span class="bg-zinc-800 text-zinc-300 text-[11px] font-bold px-2.5 py-1 rounded">
+              ${infoFabricante.seloTradicao}
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-white">
+            Qualidade Garantida ${infoFabricante.nomeExibicao}
+          </h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            ${infoFabricante.historia}
+          </p>
+          <p class="text-xs text-zinc-400">
+            <strong class="text-zinc-200">Especialidade da linha:</strong> ${infoFabricante.especialidade}.
+          </p>
+        </div>
+
+        <div class="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2.5">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-xs space-y-1">
+            <p class="font-extrabold text-emerald-400">✓ Procedência 100% Original</p>
+            <p class="text-zinc-400">Garantia legal de 90 dias + NF-e</p>
+          </div>
+          <a href="./categoria.html?marca=${encodeURIComponent(produto.marca)}"
+            class="text-center bg-white hover:bg-red-600 text-zinc-950 hover:text-white font-extrabold text-xs uppercase tracking-wider px-5 py-3 rounded-xl transition">
+            Ver linha ${produto.marca} →
+          </a>
+        </div>
+      </div>
     `;
-  }).join('');
+  }
 
-  const msgWhats = encodeURIComponent(`Olá! Tenho interesse / dúvida técnica sobre o produto: ${produto.titulo} (Cód: ${produto.sku}).`);
-  document.getElementById('link-whatsapp-produto').href = `https://wa.me/5511941209722?text=${msgWhats}`;
+  // 2. Descrição Completa + Benefícios + Quando Substituir + Embalagem + Instalação
+  // (Inclui fallbacks automáticos caso um item futuro da API venha sem arrays extras)
+  const textoDescricaoPadrao = `${produto.titulo}, fabricado pela ${infoFabricante.nomeExibicao} seguindo rigoroso padrão dimensional de reposição automotiva. Produto novo, lacrado e enviado com Nota Fiscal Eletrônica para CPF ou CNPJ.`;
+  document.getElementById('produto-descricao').textContent = produto.descricao || textoDescricaoPadrao;
 
-  document.getElementById('tabela-aplicacao-corpo').innerHTML = (produto.aplicacao || []).map(linha => `
-    <tr class="even:bg-slate-50 hover:bg-red-50/40 transition">
-      <td class="py-3 px-4 font-bold text-zinc-900">${linha.montadora}</td>
-      <td class="py-3 px-4 text-zinc-800">${linha.modelo}</td>
-      <td class="py-3 px-4 text-zinc-600 font-medium">${linha.anos}</td>
-      <td class="py-3 px-4 text-zinc-600">${linha.posicao}</td>
-    </tr>
-  `).join('');
+  const beneficios = Array.isArray(produto.beneficios) && produto.beneficios.length > 0
+    ? produto.beneficios
+    : [
+        `Fabricado pela ${infoFabricante.nomeExibicao} com padrão dimensional fiel à peça original`,
+        'Alta durabilidade mecânica para reposição preventiva ou corretiva',
+        'Pronta entrega com emissão de Nota Fiscal Eletrônica (CPF e CNPJ)'
+      ];
 
-  document.getElementById('produto-descricao').textContent = produto.descricao;
-  document.getElementById('produto-itens-inclusos').innerHTML = (produto.itensInclusos || [])
+  const elBeneficios = document.getElementById('produto-beneficios');
+  if (elBeneficios) {
+    elBeneficios.innerHTML = beneficios.map(b => `
+      <li class="flex items-start gap-2">
+        <span class="text-emerald-600 font-black mt-0.5">•</span>
+        <span>${b}</span>
+      </li>
+    `).join('');
+  }
+
+  const sintomas = Array.isArray(produto.sintomasTroca) && produto.sintomasTroca.length > 0
+    ? produto.sintomasTroca
+    : [
+        'Desgaste natural, ressecamento, folga ou quebra do componente original do veículo',
+        'Manutenção preventiva recomendada em revisões periódicas na oficina'
+      ];
+
+  const elSintomas = document.getElementById('produto-sintomas-troca');
+  if (elSintomas) {
+    elSintomas.innerHTML = sintomas.map(s => `
+      <li class="flex items-start gap-2">
+        <span class="text-red-600 font-black mt-0.5">•</span>
+        <span>${s}</span>
+      </li>
+    `).join('');
+  }
+
+  const itensInclusos = Array.isArray(produto.itensInclusos) && produto.itensInclusos.length > 0
+    ? produto.itensInclusos
+    : [`01x ${produto.titulo}`, 'Nota Fiscal Eletrônica (NF-e)'];
+
+  document.getElementById('produto-itens-inclusos').innerHTML = itensInclusos
     .map(item => `<li>${item}</li>`)
     .join('');
 
-  document.getElementById('tabela-ficha-tecnica').innerHTML = Object.entries(produto.fichaTecnica || {}).map(([chave, valor]) => `
-    <tr class="even:bg-slate-50">
-      <th class="py-3 px-4 text-left text-xs font-bold uppercase tracking-wide text-zinc-500 w-2/5">${chave}</th>
-      <td class="py-3 px-4 text-zinc-900 font-medium">${valor}</td>
-    </tr>
-  `).join('');
+  const recomendacoes = Array.isArray(produto.recomendacoesInstalacao) && produto.recomendacoesInstalacao.length > 0
+    ? produto.recomendacoesInstalacao
+    : [
+        'Recomendamos que a instalação seja realizada por um profissional especializado.',
+        'Confira a peça, o código SKU e a aplicação do seu veículo antes da montagem (peças com marcas de instalação perdem o direito de devolução por arrependimento).'
+      ];
 
+  const elRecomendacoes = document.getElementById('produto-recomendacoes-instalacao');
+  if (elRecomendacoes) {
+    elRecomendacoes.innerHTML = recomendacoes.map(r => `<li>${r}</li>`).join('');
+  }
+
+  // 3. Tabela de Aplicação Veicular
+  const corpoAplicacao = document.getElementById('tabela-aplicacao-corpo');
+  if (corpoAplicacao) {
+    const listaAplicacao = Array.isArray(produto.aplicacao) ? produto.aplicacao : [];
+    corpoAplicacao.innerHTML = listaAplicacao.map(linha => `
+      <tr class="even:bg-slate-50 hover:bg-red-50/40 transition">
+        <td class="py-3 px-4 font-bold text-zinc-900">${linha.montadora}</td>
+        <td class="py-3 px-4 text-zinc-800 font-semibold">${linha.modelo}</td>
+        <td class="py-3 px-4 text-zinc-600 font-medium">${linha.anos}</td>
+        <td class="py-3 px-4 text-zinc-600">${linha.posicao}</td>
+      </tr>
+    `).join('');
+  }
+
+  // 4. Ficha Técnica (Garante exibição do Fabricante mesmo em payloads crus da API)
+  const corpoFicha = document.getElementById('tabela-ficha-tecnica');
+  if (corpoFicha) {
+    const ficha = produto.fichaTecnica && Object.keys(produto.fichaTecnica).length > 0
+      ? produto.fichaTecnica
+      : {
+          'Fabricante': infoFabricante.nomeExibicao,
+          'Cód.:': produto.sku,
+          'Categoria': produto.categoria || 'Autopeças',
+          'Condição': 'Novo Lacrado c/ NF-e',
+          'Garantia': '90 dias (3 meses)'
+        };
+
+    corpoFicha.innerHTML = Object.entries(ficha).map(([chave, valor]) => `
+      <tr class="even:bg-slate-50">
+        <th class="py-3 px-4 text-left text-xs font-extrabold uppercase tracking-wide text-zinc-500 w-2/5">${chave}</th>
+        <td class="py-3 px-4 text-zinc-900 font-semibold">${valor}</td>
+      </tr>
+    `).join('');
+  }
+
+  // 5. Produtos Relacionados
   const relacionados = catalogoProdutos.filter(item => item.sku !== produto.sku).slice(0, 3);
-  document.getElementById('grid-relacionados').innerHTML = relacionados.map(item => `
-    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
-      <div>
-        <div class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center">
-          <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">${item.badge}</span>
-          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
+  const gridRelacionados = document.getElementById('grid-relacionados');
+  if (gridRelacionados) {
+    gridRelacionados.innerHTML = relacionados.map(item => `
+      <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
+        <div>
+          <div class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center">
+            <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">${item.badge}</span>
+            <img src="${resolverCaminho(item.imagens?.[0] || '')}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
+          </div>
+          <span class="text-xs text-red-600 font-bold">${item.marca}</span>
+          <h3 class="font-bold text-sm text-zinc-900 mt-1 line-clamp-2">${item.titulo}</h3>
         </div>
-        <span class="text-xs text-zinc-500 font-medium">${item.marca}</span>
-        <h3 class="font-bold text-sm text-zinc-900 mt-1 line-clamp-2">${item.titulo}</h3>
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <p class="text-xs text-zinc-400 line-through">${item.precoAntigo || ''}</p>
+          <p class="text-xl font-extrabold text-zinc-900">${item.precoAtual}</p>
+          <a href="./produtos.html?sku=${item.sku}"
+            class="mt-3 block w-full text-center bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2.5 rounded-lg transition">
+            Ver Detalhes
+          </a>
+        </div>
       </div>
-      <div class="mt-4 pt-3 border-t border-slate-100">
-        <p class="text-xs text-zinc-400 line-through">${item.precoAntigo}</p>
-        <p class="text-xl font-extrabold text-zinc-900">${item.precoAtual}</p>
-        <a href="./produtos.html?sku=${item.sku}"
-          class="mt-3 block w-full text-center bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2.5 rounded-lg transition">
-          Ver Detalhes
-        </a>
-      </div>
-    </div>
-  `).join('');
-}
-
-function trocarImagemGaleria(novaUrl) {
-  document.getElementById('produto-imagem-principal').src = novaUrl;
-}
-
-function alterarQuantidade(valor) {
-  const input = document.getElementById('input-quantidade');
-  const atual = parseInt(input.value, 10) || 1;
-  const novoValor = atual + valor;
-  if (novoValor >= 1 && novoValor <= 50) {
-    input.value = novoValor;
+    `).join('');
   }
 }
 
-function adicionarAoCarrinho() {
-  const parametrosUrl = new URLSearchParams(window.location.search);
-  const skuBuscado = parametrosUrl.get('sku');
-  const produto = catalogoProdutos.find(item => item.sku === skuBuscado) || catalogoProdutos[0];
-  if (!produto) return;
+function trocarImagemGaleria(novaUrl, botaoClicado) {
+  const imgPrincipal = document.getElementById('produto-imagem-principal');
+  if (imgPrincipal) imgPrincipal.src = novaUrl;
 
-  const inputQtd = document.getElementById('input-quantidade');
-  const qtd = parseInt(inputQtd?.value, 10) || 1;
-
-  adicionarItemNoStorage(produto, qtd);
-
-  // Feedback rápido no botão e abertura imediata da gaveta direita
-  const botao = document.getElementById('btn-adicionar-carrinho');
-  if (botao) {
-    const textoOriginal = botao.textContent;
-    botao.textContent = "✓ Adicionado!";
-    botao.classList.replace('bg-red-600', 'bg-emerald-600');
-    botao.classList.replace('hover:bg-red-700', 'hover:bg-emerald-700');
-
-    setTimeout(() => {
-      botao.textContent = textoOriginal;
-      botao.classList.replace('bg-emerald-600', 'bg-red-600');
-      botao.classList.replace('hover:bg-emerald-700', 'hover:bg-red-700');
-    }, 1200);
+  if (botaoClicado) {
+    document.querySelectorAll('.miniatura-galeria').forEach(btn => {
+      btn.classList.remove('border-red-600');
+      btn.classList.add('border-slate-200');
+    });
+    botaoClicado.classList.remove('border-slate-200');
+    botaoClicado.classList.add('border-red-600');
   }
-
-  abrirCarrinho();
 }
 
-  setTimeout(() => {
-    botao.textContent = textoOriginal;
-    botao.classList.replace('bg-emerald-600', 'bg-red-600');
-    botao.classList.replace('hover:bg-emerald-700', 'hover:bg-red-700');
-  }, 1600);
-
-
-function simularFrete() {
+async function simularFrete() {
   const inputCep = document.getElementById('input-cep');
-  const cepLimpo = inputCep.value.replace(/\D/g, '');
+  const cepLimpo = (inputCep?.value || '').replace(/\D/g, '');
   const boxResultado = document.getElementById('resultado-frete');
+  if (!boxResultado) return;
 
-  boxResultado.classList.remove('hidden');
   if (cepLimpo.length !== 8) {
-    boxResultado.innerHTML = `<p class="text-red-600 font-semibold">Digite um CEP válido com 8 números.</p>`;
+    boxResultado.classList.remove('hidden');
+    boxResultado.innerHTML = `<p class="text-red-600 font-semibold text-xs">Digite um CEP válido com 8 números.</p>`;
     return;
   }
 
-  boxResultado.innerHTML = `
-    <div class="flex justify-between items-center pb-2 border-b border-slate-200">
-      <div>
-        <p class="font-bold text-zinc-900">⚡ Expresso (SEDEX / Transportadora)</p>
-        <p class="text-zinc-500">Chega entre 1 e 3 dias úteis</p>
+  boxResultado.classList.remove('hidden');
+  boxResultado.innerHTML = `<p class="text-zinc-500 text-xs font-semibold">Consultando CEP nos Correios...</p>`;
+
+  try {
+    const dados = await consultarEnderecoPorCep(cepLimpo);
+    if (dados.naoEncontrado) {
+      boxResultado.innerHTML = `<p class="text-red-600 font-semibold text-xs">❌ CEP não encontrado. Confira os dígitos.</p>`;
+      return;
+    }
+
+    const ufsSudeste = ['SP', 'RJ', 'MG', 'ES'];
+    const ufsSulCentro = ['PR', 'SC', 'RS', 'DF', 'GO', 'MS', 'MT'];
+    let pac = 24.90, sedex = 36.90, pPac = '5 a 8 dias úteis', pSedex = '2 a 4 dias úteis';
+
+    if (dados.uf === 'SP') {
+      pac = 11.90; sedex = 16.90; pPac = '2 a 4 dias úteis'; pSedex = '1 a 2 dias úteis';
+    } else if (ufsSudeste.includes(dados.uf) || ufsSulCentro.includes(dados.uf)) {
+      pac = 17.90; sedex = 25.90; pPac = '4 a 6 dias úteis'; pSedex = '2 a 3 dias úteis';
+    }
+
+    boxResultado.innerHTML = `
+      <p class="text-[11px] font-bold text-emerald-700 pb-2 mb-2 border-b border-slate-200">
+        📍 ${dados.localidade}/${dados.uf} ${dados.bairro ? `— ${dados.bairro}` : ''}
+      </p>
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100 text-xs">
+        <div>
+          <p class="font-bold text-zinc-900">⚡ Entrega Rápida (SEDEX)</p>
+          <p class="text-zinc-500">${pSedex}</p>
+        </div>
+        <span class="font-extrabold text-zinc-900">${formatarMoedaBRL(sedex)}</span>
       </div>
-      <span class="font-extrabold text-zinc-900">R$ 16,90</span>
-    </div>
-    <div class="flex justify-between items-center pt-1">
-      <div>
-        <p class="font-bold text-zinc-900">📦 Econômico (PAC)</p>
-        <p class="text-zinc-500">Chega entre 4 e 7 dias úteis</p>
+      <div class="flex justify-between items-center pt-2 text-xs">
+        <div>
+          <p class="font-bold text-zinc-900">📦 Econômico (PAC)</p>
+          <p class="text-zinc-500">${pPac}</p>
+        </div>
+        <span class="font-extrabold text-zinc-900">${formatarMoedaBRL(pac)}</span>
       </div>
-      <span class="font-extrabold text-zinc-900">R$ 11,90</span>
-    </div>
-  `;
+    `;
+  } catch {
+    boxResultado.innerHTML = `<p class="text-amber-700 font-semibold text-xs">Não foi possível consultar o CEP no momento.</p>`;
+  }
 }
 
 
@@ -779,11 +986,10 @@ function renderizarMenuCategorias() {
     return `
       <li>
         <button type="button" onclick="selecionarCategoria('${slug}')"
-          class="w-full flex items-center justify-between text-left px-3 py-2 rounded-lg transition cursor-pointer ${
-            ativo
-              ? 'bg-red-50 text-red-700 font-bold'
-              : 'text-zinc-700 hover:bg-slate-100'
-          }">
+          class="w-full flex items-center justify-between text-left px-3 py-2 rounded-lg transition cursor-pointer ${ativo
+        ? 'bg-red-50 text-red-700 font-bold'
+        : 'text-zinc-700 hover:bg-slate-100'
+      }">
           <span>${dados.nome}</span>
           <span class="text-xs ${ativo ? 'text-red-600' : 'text-zinc-400'} font-semibold">(${qtd})</span>
         </button>
@@ -1104,36 +1310,123 @@ criarMenuMobileGlobal();
 inicializarAplicacao();
 
 // ============================================================================
-// 9. ESTADO GLOBAL DO CARRINHO + GAVETA LATERAL (localStorage)
+// 9. ISOLAMENTO DE SESSÃO POR CONTA + GAVETA DO CARRINHO (localStorage)
 // ============================================================================
-const CHAVE_STORAGE_CARRINHO = 'shopping_pecas_carrinho';
+const CHAVE_STORAGE_USUARIO = 'shopping_pecas_usuario';
+const CHAVE_STORAGE_CONTAS_DEMO = 'shopping_pecas_contas_cadastradas';
+
+// Remove chaves globais antigas (sem vínculo de conta) dos testes anteriores
+localStorage.removeItem('shopping_pecas_enderecos');
+localStorage.removeItem('shopping_pecas_checkout_estado');
+localStorage.removeItem('shopping_pecas_carrinho');
 
 const CUPONS_HOMOLOGACAO = {
   'PRIMEIRACOMPRA': { percentual: 5, descricao: '5% OFF de Primeira Compra' },
   'OFICINA10': { percentual: 10, descricao: '10% OFF Parceiro Oficina' }
 };
 
-// Declarado ANTES de qualquer inicialização para evitar erro de referência (TDZ)
-let estadoCheckoutCarrinho = {
-  cep: '',
-  enderecoResumo: '',
-  opcoesFrete: [],
-  freteSelecionado: null,
-  cupomAtivo: null
-};
+function criarEstadoCheckoutVazio() {
+  return {
+    cep: '',
+    enderecoResumo: '',
+    opcoesFrete: [],
+    freteSelecionado: null,
+    cupomAtivo: null
+  };
+}
 
-function lerCarrinhoStorage() {
+function criarEstadoFluxoCheckoutVazio() {
+  return {
+    etapaAtual: 'identificacao',
+    tipoPessoa: 'PF',
+    dadosFiscais: null,
+    enderecosSalvos: [],
+    idEnderecoSelecionado: null,
+    metodoPagamento: 'pix',
+    ultimoPedidoGerado: null
+  };
+}
+
+let estadoCheckoutCarrinho = criarEstadoCheckoutVazio();
+let estadoFluxoCheckout = criarEstadoFluxoCheckoutVazio();
+let tipoPessoaCadastro = 'PF';
+
+function lerJsonLocal(chave, padrao) {
   try {
-    const salvo = localStorage.getItem(CHAVE_STORAGE_CARRINHO);
-    return salvo ? JSON.parse(salvo) : [];
+    const bruto = localStorage.getItem(chave);
+    return bruto ? JSON.parse(bruto) : padrao;
   } catch {
-    return [];
+    return padrao;
   }
 }
 
+function lerUsuarioLogado() {
+  return lerJsonLocal(CHAVE_STORAGE_USUARIO, null);
+}
+
+// Gera sufixo exclusivo por cliente (ou 'guest' quando deslogado) para isolar dados entre contas
+function obterEscopoContaAtual() {
+  const usuario = lerUsuarioLogado();
+  if (!usuario || !usuario.email) return 'guest';
+  return usuario.email.trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '_');
+}
+
+function obterChaveCarrinhoPorEscopo(escopo) {
+  return `shopping_pecas_carrinho_${escopo}`;
+}
+
+function obterChaveEnderecosUsuarioAtual() {
+  return `shopping_pecas_enderecos_${obterEscopoContaAtual()}`;
+}
+
+function obterChaveEstadoCheckoutAtual() {
+  return `shopping_pecas_checkout_estado_${obterEscopoContaAtual()}`;
+}
+
+function obterChavePedidosUsuarioAtual() {
+  return `shopping_pecas_pedidos_${obterEscopoContaAtual()}`;
+}
+
+function recarregarEstadoSessaoMemoria() {
+  const usuario = lerUsuarioLogado();
+  if (!usuario) {
+    estadoCheckoutCarrinho = criarEstadoCheckoutVazio();
+    estadoFluxoCheckout = criarEstadoFluxoCheckoutVazio();
+    return;
+  }
+  const salvo = lerJsonLocal(obterChaveEstadoCheckoutAtual(), null);
+  estadoCheckoutCarrinho = salvo ? { ...criarEstadoCheckoutVazio(), ...salvo } : criarEstadoCheckoutVazio();
+}
+
+function lerCarrinhoStorage() {
+  return lerJsonLocal(obterChaveCarrinhoPorEscopo(obterEscopoContaAtual()), []);
+}
+
 function salvarCarrinhoStorage(itens) {
-  localStorage.setItem(CHAVE_STORAGE_CARRINHO, JSON.stringify(itens));
+  localStorage.setItem(obterChaveCarrinhoPorEscopo(obterEscopoContaAtual()), JSON.stringify(itens));
   atualizarInterfaceCarrinho();
+}
+
+// Transfere peças adicionadas como visitante para a conta recém-cadastrada ou logada
+function migrarCarrinhoVisitanteParaConta(emailDestino) {
+  const itensGuest = lerJsonLocal(obterChaveCarrinhoPorEscopo('guest'), []);
+  if (itensGuest.length === 0) return;
+
+  const escopoUsuario = emailDestino.trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '_');
+  const chaveDestino = obterChaveCarrinhoPorEscopo(escopoUsuario);
+  const itensConta = lerJsonLocal(chaveDestino, []);
+
+  itensGuest.forEach(itemGuest => {
+    const existente = itensConta.find(i => i.sku === itemGuest.sku);
+    if (existente) {
+      existente.quantidade = Math.min(50, (Number(existente.quantidade) || 1) + (Number(itemGuest.quantidade) || 1));
+    } else {
+      itensConta.push(itemGuest);
+    }
+  });
+
+  localStorage.setItem(chaveDestino, JSON.stringify(itensConta));
+  localStorage.removeItem(obterChaveCarrinhoPorEscopo('guest'));
 }
 
 function formatarMoedaBRL(valor) {
@@ -1184,6 +1477,22 @@ function removerItemCarrinho(sku) {
   salvarCarrinhoStorage(itens);
 }
 
+// Trava obrigatória de autenticação ao tentar avançar da gaveta para o carrinho
+function irParaCarrinhoProtegido() {
+  fecharCarrinho();
+
+  if (!lerUsuarioLogado()) {
+    const rotaCadastro = estaEmSubpasta
+      ? './conta.html?aba=cadastro&redirect=carrinho'
+      : './pages/conta.html?aba=cadastro&redirect=carrinho';
+    window.location.href = rotaCadastro;
+    return;
+  }
+
+  const rotaCarrinho = estaEmSubpasta ? './carrinho.html' : './pages/carrinho.html';
+  window.location.href = rotaCarrinho;
+}
+
 function criarGavetaCarrinhoGlobal() {
   const badgeHeader = document.getElementById('carrinho-contador');
   const botaoCarrinhoHeader = badgeHeader?.closest('button');
@@ -1194,7 +1503,6 @@ function criarGavetaCarrinhoGlobal() {
 
   if (document.getElementById('carrinho-drawer')) return;
 
-  const rotaCarrinho = estaEmSubpasta ? './carrinho.html' : './pages/carrinho.html';
   const rotaCatalogo = estaEmSubpasta ? './categoria.html' : './pages/categoria.html';
 
   const container = document.createElement('div');
@@ -1257,10 +1565,10 @@ function criarGavetaCarrinhoGlobal() {
         </div>
 
         <div class="space-y-2 pt-1">
-          <a href="${rotaCarrinho}"
-            class="block w-full text-center bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-sm transition">
+          <button type="button" onclick="irParaCarrinhoProtegido()"
+            class="block w-full text-center bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-sm transition cursor-pointer">
             Ir para o Carrinho
-          </a>
+          </button>
           <button type="button" onclick="fecharCarrinho()"
             class="block w-full text-center bg-slate-100 hover:bg-slate-200 text-zinc-800 font-bold text-xs py-2.5 rounded-lg transition cursor-pointer">
             Continuar Comprando
@@ -1283,17 +1591,15 @@ function atualizarInterfaceCarrinho() {
   const totalUnidades = itens.reduce((acc, item) => acc + (Number(item.quantidade) || 0), 0);
   const valorSubtotal = itens.reduce((acc, item) => acc + ((Number(item.precoNumerico) || 0) * (Number(item.quantidade) || 0)), 0);
 
-  // 1. Atualiza contador vermelho do Header e da Gaveta primeiro
-  const badgeHeader = document.getElementById('carrinho-contador');
-  if (badgeHeader) badgeHeader.textContent = totalUnidades;
+  document.querySelectorAll('#carrinho-contador').forEach(el => {
+    el.textContent = totalUnidades;
+  });
 
   const badgeDrawer = document.getElementById('carrinho-drawer-qtd');
   if (badgeDrawer) badgeDrawer.textContent = totalUnidades;
 
-  // 2. Atualiza a página carrinho.html se estivermos nela
   renderizarPaginaCarrinho();
 
-  // 3. Atualiza a gaveta lateral
   const listaEl = document.getElementById('carrinho-lista-itens');
   const vazioEl = document.getElementById('carrinho-estado-vazio');
   const rodapeEl = document.getElementById('carrinho-rodape');
@@ -1357,7 +1663,7 @@ function atualizarInterfaceCarrinho() {
 
 function abrirCarrinho() {
   fecharMenuMobile();
-
+  criarGavetaCarrinhoGlobal();
 
   const overlay = document.getElementById('carrinho-overlay');
   const drawer = document.getElementById('carrinho-drawer');
@@ -1383,8 +1689,13 @@ function fecharCarrinho() {
 
 
 // ============================================================================
-// 10. PÁGINA COMPLETA DO CARRINHO ESTILO KABUM (ViaCEP + BrasilAPI + Cupom)
+// 10. PÁGINA COMPLETA DO CARRINHO (Protegida por Login + Escopo Individual)
 // ============================================================================
+function salvarEstadoCheckoutStorage() {
+  if (!lerUsuarioLogado()) return;
+  localStorage.setItem(obterChaveEstadoCheckoutAtual(), JSON.stringify(estadoCheckoutCarrinho));
+}
+
 function formatarMascaraCep(input) {
   let numeros = input.value.replace(/\D/g, '').slice(0, 8);
   if (numeros.length > 5) {
@@ -1394,7 +1705,6 @@ function formatarMascaraCep(input) {
 }
 
 async function consultarEnderecoPorCep(cepLimpo) {
-  // Tentativa 1: ViaCEP
   try {
     const r1 = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
     if (r1.ok) {
@@ -1410,9 +1720,8 @@ async function consultarEnderecoPorCep(cepLimpo) {
       }
       return { naoEncontrado: true };
     }
-  } catch { /* segue para contingência */ }
+  } catch { /* contingência */ }
 
-  // Tentativa 2 (Contingência automática): BrasilAPI
   const r2 = await fetch(`https://brasilapi.com.br/api/cep/v1/${cepLimpo}`);
   if (r2.status === 404) return { naoEncontrado: true };
   if (!r2.ok) throw new Error('Falha na consulta de CEP');
@@ -1450,6 +1759,7 @@ async function calcularFreteCarrinho() {
     if (dados.naoEncontrado) {
       textoEndereco.textContent = '❌ CEP não encontrado. Verifique os números digitados.';
       estadoCheckoutCarrinho.freteSelecionado = null;
+      salvarEstadoCheckoutStorage();
       atualizarResumoFinanceiroCarrinho();
       return;
     }
@@ -1462,21 +1772,15 @@ async function calcularFreteCarrinho() {
     const ufsSudeste = ['SP', 'RJ', 'MG', 'ES'];
     const ufsSulCentro = ['PR', 'SC', 'RS', 'DF', 'GO', 'MS', 'MT'];
 
-    let valorPac = 24.90;
-    let valorExpresso = 36.90;
-    let prazoPac = '5 a 8 dias úteis';
-    let prazoExpresso = '2 a 4 dias úteis';
+    let valorPac = 24.90, valorExpresso = 36.90;
+    let prazoPac = '5 a 8 dias úteis', prazoExpresso = '2 a 4 dias úteis';
 
     if (dados.uf === 'SP') {
-      valorPac = 11.90;
-      valorExpresso = 16.90;
-      prazoPac = '2 a 4 dias úteis';
-      prazoExpresso = ' 1 a 2 dias úteis';
+      valorPac = 11.90; valorExpresso = 16.90;
+      prazoPac = '2 a 4 dias úteis'; prazoExpresso = '1 a 2 dias úteis';
     } else if (ufsSudeste.includes(dados.uf) || ufsSulCentro.includes(dados.uf)) {
-      valorPac = 17.90;
-      valorExpresso = 25.90;
-      prazoPac = '4 a 6 dias úteis';
-      prazoExpresso = '2 a 3 dias úteis';
+      valorPac = 17.90; valorExpresso = 25.90;
+      prazoPac = '4 a 6 dias úteis'; prazoExpresso = '2 a 3 dias úteis';
     }
 
     estadoCheckoutCarrinho.cep = dados.cep;
@@ -1487,6 +1791,7 @@ async function calcularFreteCarrinho() {
     ];
     estadoCheckoutCarrinho.freteSelecionado = estadoCheckoutCarrinho.opcoesFrete[0];
 
+    salvarEstadoCheckoutStorage();
     renderizarOpcoesFreteCarrinho();
     atualizarResumoFinanceiroCarrinho();
 
@@ -1503,8 +1808,7 @@ function renderizarOpcoesFreteCarrinho() {
   container.innerHTML = estadoCheckoutCarrinho.opcoesFrete.map(op => {
     const marcado = estadoCheckoutCarrinho.freteSelecionado?.id === op.id;
     return `
-      <label class="flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition ${
-        marcado ? 'border-red-600 bg-red-50/40' : 'border-slate-200 hover:border-slate-300 bg-white'
+      <label class="flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition ${marcado ? 'border-red-600 bg-red-50/40' : 'border-slate-200 hover:border-slate-300 bg-white'
       }">
         <span class="flex items-center gap-2.5">
           <input type="radio" name="frete-carrinho" value="${op.id}" ${marcado ? 'checked' : ''}
@@ -1524,6 +1828,7 @@ function selecionarModalidadeFrete(idFrete) {
   const escolhido = estadoCheckoutCarrinho.opcoesFrete.find(f => f.id === idFrete);
   if (escolhido) {
     estadoCheckoutCarrinho.freteSelecionado = escolhido;
+    salvarEstadoCheckoutStorage();
     renderizarOpcoesFreteCarrinho();
     atualizarResumoFinanceiroCarrinho();
   }
@@ -1540,6 +1845,7 @@ function aplicarCupomCarrinho() {
     estadoCheckoutCarrinho.cupomAtivo = null;
     feedback.textContent = 'Digite um código de cupom válido.';
     feedback.classList.add('text-red-600');
+    salvarEstadoCheckoutStorage();
     atualizarResumoFinanceiroCarrinho();
     return;
   }
@@ -1549,6 +1855,7 @@ function aplicarCupomCarrinho() {
     estadoCheckoutCarrinho.cupomAtivo = null;
     feedback.textContent = `✕ Cupom "${codigo}" inválido. (Teste: PRIMEIRACOMPRA ou OFICINA10)`;
     feedback.classList.add('text-red-600');
+    salvarEstadoCheckoutStorage();
     atualizarResumoFinanceiroCarrinho();
     return;
   }
@@ -1556,6 +1863,7 @@ function aplicarCupomCarrinho() {
   estadoCheckoutCarrinho.cupomAtivo = { codigo, percentual: cupom.percentual };
   feedback.textContent = `✓ Cupom ${codigo} aplicado: ${cupom.descricao}!`;
   feedback.classList.add('text-emerald-700');
+  salvarEstadoCheckoutStorage();
   atualizarResumoFinanceiroCarrinho();
 }
 
@@ -1566,6 +1874,12 @@ function esvaziarCarrinhoCompleto() {
 function renderizarPaginaCarrinho() {
   const raiz = document.getElementById('pagina-carrinho-raiz');
   if (!raiz) return;
+
+  // Bloqueia acesso direto à página carrinho.html se o cliente não estiver cadastrado/logado
+  if (!lerUsuarioLogado()) {
+    window.location.replace('./conta.html?aba=cadastro&redirect=carrinho');
+    return;
+  }
 
   const itens = lerCarrinhoStorage();
   const secaoVazia = document.getElementById('pagina-carrinho-vazio');
@@ -1580,6 +1894,24 @@ function renderizarPaginaCarrinho() {
 
   secaoVazia.classList.add('hidden');
   secaoConteudo.classList.remove('hidden');
+
+  // Sincroniza campo de CEP apenas com os dados da conta logada atual
+  const inputCep = document.getElementById('carrinho-input-cep');
+  const boxFrete = document.getElementById('carrinho-box-frete');
+  const textoEnd = document.getElementById('carrinho-endereco-encontrado');
+  if (inputCep) {
+    if (estadoCheckoutCarrinho.cep) {
+      inputCep.value = estadoCheckoutCarrinho.cep;
+      if (estadoCheckoutCarrinho.opcoesFrete.length > 0 && boxFrete && textoEnd) {
+        boxFrete.classList.remove('hidden');
+        textoEnd.textContent = `🚚 Entrega para: ${estadoCheckoutCarrinho.enderecoResumo} (CEP: ${estadoCheckoutCarrinho.cep})`;
+        renderizarOpcoesFreteCarrinho();
+      }
+    } else {
+      inputCep.value = '';
+      if (boxFrete) boxFrete.classList.add('hidden');
+    }
+  }
 
   containerItens.innerHTML = itens.map(item => {
     const subtotalLinha = (Number(item.precoNumerico) || 0) * (Number(item.quantidade) || 1);
@@ -1663,7 +1995,7 @@ function atualizarResumoFinanceiroCarrinho() {
 
   const linhaCupom = document.getElementById('linha-resumo-cupom');
   if (linhaCupom) {
-    if (descontoCupom > 0) {
+    if (descontoCupom > 0 && estadoCheckoutCarrinho.cupomAtivo) {
       linhaCupom.classList.remove('hidden');
       linhaCupom.classList.add('flex');
       document.getElementById('resumo-nome-cupom').textContent = estadoCheckoutCarrinho.cupomAtivo.codigo;
@@ -1687,17 +2019,17 @@ function atualizarResumoFinanceiroCarrinho() {
     `(Economia de ${formatarMoedaBRL(descontoPixExtra)} no pagamento via PIX)`;
 }
 
-const CHAVE_STORAGE_ESTADO_CHECKOUT = 'shopping_pecas_checkout_estado';
-
-function salvarEstadoCheckoutStorage() {
-  localStorage.setItem(CHAVE_STORAGE_ESTADO_CHECKOUT, JSON.stringify(estadoCheckoutCarrinho));
-}
-
 function finalizarPedidoSeguranca() {
+  if (!lerUsuarioLogado()) {
+    window.location.href = estaEmSubpasta
+      ? './conta.html?aba=cadastro&redirect=checkout'
+      : './pages/conta.html?aba=cadastro&redirect=checkout';
+    return;
+  }
+
   const itens = lerCarrinhoStorage();
   if (itens.length === 0) return;
 
-  // Se o cliente digitou o CEP no campo mas esqueceu de clicar em "OK", leva o CEP mesmo assim
   const inputCep = document.getElementById('carrinho-input-cep');
   if (!estadoCheckoutCarrinho.cep && inputCep && inputCep.value.replace(/\D/g, '').length === 8) {
     estadoCheckoutCarrinho.cep = inputCep.value.trim();
@@ -1709,64 +2041,50 @@ function finalizarPedidoSeguranca() {
     : './pages/checkout.html?etapa=identificacao';
 }
 
-// Inicialização na ordem segura (depois que todas as variáveis acima já existem)
-criarGavetaCarrinhoGlobal();
-atualizarInterfaceCarrinho();
 
 // ============================================================================
-// 11. DROPDOWN "MINHA CONTA" NA NAVBAR (Guest vs. Logado) + PÁGINA conta.html
-// [HOMOLOGAÇÃO]: Em produção, substituir pela sessão segura HTTP-only da Wake/Backend.
+// 11. DROPDOWN "MINHA CONTA" + LOGIN/CADASTRO COM REDIRECIONAMENTO DE COMPRA
 // ============================================================================
-const CHAVE_STORAGE_USUARIO = 'shopping_pecas_usuario';
-const CHAVE_STORAGE_CONTAS_DEMO = 'shopping_pecas_contas_cadastradas';
-let tipoPessoaCadastro = 'PF';
-
-function lerUsuarioLogado() {
-  try {
-    const salvo = localStorage.getItem(CHAVE_STORAGE_USUARIO);
-    return salvo ? JSON.parse(salvo) : null;
-  } catch {
-    return null;
-  }
-}
-
 function salvarUsuarioLogado(dadosUsuario) {
-  if (dadosUsuario) {
+  if (dadosUsuario && dadosUsuario.email) {
+    // Antes de ativar a conta, transfere eventuais peças adicionadas como visitante
+    migrarCarrinhoVisitanteParaConta(dadosUsuario.email);
     localStorage.setItem(CHAVE_STORAGE_USUARIO, JSON.stringify(dadosUsuario));
   } else {
     localStorage.removeItem(CHAVE_STORAGE_USUARIO);
+    localStorage.removeItem(obterChaveCarrinhoPorEscopo('guest'));
   }
+
+  recarregarEstadoSessaoMemoria();
   atualizarDropdownContaNavbar();
+  atualizarInterfaceCarrinho();
   renderizarPaginaConta();
 }
 
-// Injeta o menu suspenso (Popover) no ícone "Minha Conta" de qualquer página
 function configurarDropdownContaGlobal() {
   const linkConta = document.querySelector('a[title="Minha Conta"]');
   if (!linkConta || linkConta.dataset.dropdownConfigurado) return;
 
   linkConta.dataset.dropdownConfigurado = 'true';
 
-  // Cria um wrapper relativo ao redor do ícone para ancorar o card suspenso
   const wrapper = document.createElement('div');
   wrapper.className = 'relative flex items-center';
   linkConta.parentNode.insertBefore(wrapper, linkConta);
   wrapper.appendChild(linkConta);
 
-  // Ajusta o gatilho para mostrar ícone + saudação curta no Desktop
   linkConta.classList.add('flex', 'items-center', 'gap-1.5', 'rounded-lg', 'hover:bg-slate-100', 'px-2', 'py-1.5');
   const spanTexto = document.createElement('span');
   spanTexto.id = 'navbar-texto-conta';
-  spanTexto.className = 'hidden md:inline text-xs font-bold text-zinc-700 max-w-[95px] truncate';
+  spanTexto.dataset.navbarContaTexto = 'true';
+  spanTexto.className = 'hidden md:inline text-xs font-bold text-zinc-700 max-w-[110px] truncate';
   linkConta.appendChild(spanTexto);
 
-  // Bolinha verde que aparece quando o cliente está logado
   const badgeOnline = document.createElement('span');
   badgeOnline.id = 'navbar-status-logado';
+  badgeOnline.dataset.navbarStatusLogado = 'true';
   badgeOnline.className = 'hidden absolute top-1 left-6 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white';
   wrapper.appendChild(badgeOnline);
 
-  // Caixa do Dropdown Flutuante
   const popover = document.createElement('div');
   popover.id = 'conta-dropdown-popover';
   popover.className = 'hidden absolute right-0 top-full mt-2.5 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-[65]';
@@ -1778,7 +2096,6 @@ function configurarDropdownContaGlobal() {
     popover.classList.toggle('hidden');
   });
 
-  // Fecha ao clicar em qualquer lugar fora do menu ou ao apertar ESC
   document.addEventListener('click', (evento) => {
     if (!wrapper.contains(evento.target)) {
       popover.classList.add('hidden');
@@ -1793,18 +2110,26 @@ function configurarDropdownContaGlobal() {
 }
 
 function atualizarDropdownContaNavbar() {
-  const popover = document.getElementById('conta-dropdown-popover');
-  const textoNavbar = document.getElementById('navbar-texto-conta');
-  const badgeOnline = document.getElementById('navbar-status-logado');
-  if (!popover) return;
-
   const usuario = lerUsuarioLogado();
   const rotaConta = estaEmSubpasta ? './conta.html' : './pages/conta.html';
 
-  // ESTADO 1: DESLOGADO (GUEST) -> Mostra Entrar e Criar Conta
-  if (!usuario) {
-    if (badgeOnline) badgeOnline.classList.add('hidden');
+  // Atualiza IMEDIATAMENTE todos os textos e indicadores da navbar na página
+  const textosNavbar = document.querySelectorAll('[data-navbar-conta-texto], #navbar-texto-conta');
+  const badgesOnline = document.querySelectorAll('[data-navbar-status-logado], #navbar-status-logado');
 
+  if (!usuario) {
+    textosNavbar.forEach(el => { el.textContent = 'Entrar'; });
+    badgesOnline.forEach(el => { el.classList.add('hidden'); });
+  } else {
+    const primeiroNome = (usuario.nome || 'Cliente').trim().split(' ')[0];
+    textosNavbar.forEach(el => { el.textContent = `Olá, ${primeiroNome}`; });
+    badgesOnline.forEach(el => { el.classList.remove('hidden'); });
+  }
+
+  const popover = document.getElementById('conta-dropdown-popover');
+  if (!popover) return;
+
+  if (!usuario) {
     popover.innerHTML = `
       <div class="space-y-3">
         <div class="pb-2.5 border-b border-slate-100">
@@ -1828,11 +2153,6 @@ function atualizarDropdownContaNavbar() {
     return;
   }
 
-  // ESTADO 2: LOGADO -> Mostra Saudação, Minha Conta, Meus Pedidos e Sair
-  const primeiroNome = (usuario.nome || 'Cliente').trim().split(' ')[0];
-  if (textoNavbar) textoNavbar.textContent = `Olá, ${primeiroNome}`;
-  if (badgeOnline) badgeOnline.classList.remove('hidden');
-
   popover.innerHTML = `
     <div class="space-y-2.5">
       <div class="pb-2.5 border-b border-slate-100">
@@ -1846,28 +2166,27 @@ function atualizarDropdownContaNavbar() {
       <nav class="space-y-1 text-xs font-bold">
         <a href="${rotaConta}"
           class="flex items-center justify-between px-3 py-2 rounded-lg text-zinc-700 hover:bg-slate-100 hover:text-zinc-950 transition">
-          <span>👤 Minha Conta</span>
+          <span class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user preview-icon"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Minha Conta</span>
           <span class="text-zinc-400">›</span>
         </a>
         <a href="${rotaConta}#secao-meus-pedidos"
           class="flex items-center justify-between px-3 py-2 rounded-lg text-zinc-700 hover:bg-slate-100 hover:text-zinc-950 transition">
-          <span>📦 Meus Pedidos</span>
+          <span class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package preview-icon"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg> Meus Pedidos</span>
           <span class="text-zinc-400">›</span>
         </a>
       </nav>
 
       <div class="pt-2 border-t border-slate-100">
         <button type="button" onclick="encerrarSessaoCliente()"
-          class="w-full text-left px-3 py-2 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50 transition cursor-pointer">
-          ↪ Sair
+          class="w-full text-left px-3 py-2 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50 transition cursor-pointer flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-right-exit preview-icon"><path d="M11 12h10"/><path d="m17 16 4-4-4-4"/><path d="M21 6.33V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1.33"/></svg> Sair
         </button>
       </div>
     </div>
   `;
 }
 
-// Funções exclusivas da página conta.html
-function alternarAbaAuth(aba) {
+function alternarAbaAuth(aba, limparFeedback = true) {
   const formLogin = document.getElementById('form-login');
   const formCadastro = document.getElementById('form-cadastro');
   const btnLogin = document.getElementById('tab-btn-login');
@@ -1875,7 +2194,7 @@ function alternarAbaAuth(aba) {
   const feedback = document.getElementById('auth-feedback');
 
   if (!formLogin || !formCadastro) return;
-  if (feedback) feedback.classList.add('hidden');
+  if (limparFeedback && feedback) feedback.classList.add('hidden');
 
   if (aba === 'cadastro') {
     formLogin.classList.add('hidden');
@@ -1888,6 +2207,11 @@ function alternarAbaAuth(aba) {
     btnLogin.className = 'py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-red-600 text-red-600 bg-white transition cursor-pointer';
     btnCadastro.className = 'py-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition cursor-pointer';
   }
+
+  // Preserva ?redirect=carrinho ou ?redirect=checkout ao alternar entre Login e Cadastro
+  const params = new URLSearchParams(window.location.search);
+  params.set('aba', aba);
+  window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
 }
 
 function selecionarTipoPessoa(tipo) {
@@ -1948,11 +2272,23 @@ function exibirFeedbackAuth(mensagem, erro = false) {
   const box = document.getElementById('auth-feedback');
   if (!box) return;
   box.textContent = mensagem;
-  box.className = `mb-5 rounded-xl px-4 py-3 text-xs font-semibold border ${
-    erro
+  box.className = `mb-5 rounded-xl px-4 py-3 text-xs font-semibold border ${erro
       ? 'bg-red-50 text-red-700 border-red-200'
       : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-  }`;
+    }`;
+}
+
+function redirecionarAposAutenticacao() {
+  const destino = new URLSearchParams(window.location.search).get('redirect');
+  if (destino === 'carrinho') {
+    window.location.href = './carrinho.html';
+    return true;
+  }
+  if (destino === 'checkout') {
+    window.location.href = './checkout.html?etapa=identificacao';
+    return true;
+  }
+  return false;
 }
 
 function processarCadastroHomologacao(evento) {
@@ -1964,8 +2300,21 @@ function processarCadastroHomologacao(evento) {
 
   const digitosDoc = documento.replace(/\D/g, '');
   if ((tipoPessoaCadastro === 'PF' && digitosDoc.length !== 11) ||
-      (tipoPessoaCadastro === 'PJ' && digitosDoc.length !== 14)) {
+    (tipoPessoaCadastro === 'PJ' && digitosDoc.length !== 14)) {
     exibirFeedbackAuth(`Digite um ${tipoPessoaCadastro === 'PJ' ? 'CNPJ (14 dígitos)' : 'CPF (11 dígitos)'} válido.`, true);
+    return;
+  }
+
+  const lista = lerJsonLocal(CHAVE_STORAGE_CONTAS_DEMO, []);
+  const contaExistente = lista.find(
+    c => c.email === email || (c.documento || '').replace(/\D/g, '') === digitosDoc
+  );
+
+  if (contaExistente) {
+    alternarAbaAuth('login', false);
+    const inputLogin = document.getElementById('login-email');
+    if (inputLogin) inputLogin.value = contaExistente.email;
+    exibirFeedbackAuth('Já existe uma conta com este e-mail ou CPF/CNPJ. Digite sua senha para entrar!', false);
     return;
   }
 
@@ -1977,15 +2326,11 @@ function processarCadastroHomologacao(evento) {
     tipoPessoa: tipoPessoaCadastro
   };
 
-  // Salva na lista local de contas de demonstração (sem armazenar senha em texto puro)
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_STORAGE_CONTAS_DEMO) || '[]');
-    const filtrada = lista.filter(c => c.email !== email);
-    filtrada.push(novoPerfil);
-    localStorage.setItem(CHAVE_STORAGE_CONTAS_DEMO, JSON.stringify(filtrada));
-  } catch { /* ignora erro de storage */ }
+  lista.push(novoPerfil);
+  localStorage.setItem(CHAVE_STORAGE_CONTAS_DEMO, JSON.stringify(lista));
 
   salvarUsuarioLogado(novoPerfil);
+  redirecionarAposAutenticacao();
 }
 
 function processarLoginHomologacao(evento) {
@@ -1993,31 +2338,44 @@ function processarLoginHomologacao(evento) {
   const identificador = document.getElementById('login-email').value.trim().toLowerCase();
   if (!identificador) return;
 
-  let contaEncontrada = null;
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_STORAGE_CONTAS_DEMO) || '[]');
-    contaEncontrada = lista.find(c =>
-      c.email === identificador ||
-      c.documento.replace(/\D/g, '') === identificador.replace(/\D/g, '')
-    );
-  } catch { /* ignora */ }
+  const digitosId = identificador.replace(/\D/g, '');
+  const lista = lerJsonLocal(CHAVE_STORAGE_CONTAS_DEMO, []);
+  const contaEncontrada = lista.find(c => {
+    const mesmoEmail = (c.email || '').toLowerCase() === identificador;
+    const docLimpo = (c.documento || '').replace(/\D/g, '');
+    const mesmoDoc = digitosId.length >= 11 && docLimpo === digitosId;
+    return mesmoEmail || mesmoDoc;
+  });
 
-  // Se já cadastrou antes, recupera os dados reais; senão cria sessão rápida de homologação
-  const perfil = contaEncontrada || {
-    nome: identificador.includes('@') ? identificador.split('@')[0] : 'Cliente Shopping Peças',
-    documento: '---',
-    whatsapp: '---',
-    email: identificador.includes('@') ? identificador : 'cliente@shoppingpecas.com.br',
-    tipoPessoa: 'PF'
-  };
+  if (!contaEncontrada) {
+    alternarAbaAuth('cadastro', false);
+    if (identificador.includes('@')) {
+      const inputCadEmail = document.getElementById('cad-email');
+      if (inputCadEmail) inputCadEmail.value = identificador;
+    }
+    exibirFeedbackAuth('Conta não encontrada para este acesso. Conclua seu cadastro abaixo para continuar!', true);
+    return;
+  }
 
-  salvarUsuarioLogado(perfil);
+  salvarUsuarioLogado(contaEncontrada);
+  redirecionarAposAutenticacao();
 }
 
 function encerrarSessaoCliente() {
-  salvarUsuarioLogado(null);
   const popover = document.getElementById('conta-dropdown-popover');
   if (popover) popover.classList.add('hidden');
+
+  salvarUsuarioLogado(null);
+
+  // Se o cliente deslogar estando dentro de uma rota protegida (carrinho ou checkout), envia para o login
+  if (document.getElementById('pagina-carrinho-raiz') || document.getElementById('pagina-checkout-raiz')) {
+    window.location.href = estaEmSubpasta ? './conta.html?aba=login' : './pages/conta.html?aba=login';
+    return;
+  }
+
+  if (document.getElementById('pagina-conta-raiz')) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
 }
 
 function renderizarPaginaConta() {
@@ -2061,11 +2419,10 @@ function renderizarPaginaConta() {
   document.getElementById('dados-documento').textContent = usuario.documento || '---';
   document.getElementById('dados-email').textContent = usuario.email;
   document.getElementById('dados-whatsapp').textContent = usuario.whatsapp || '---';
+
+  renderizarMeusPedidosConta();
 }
 
-// Inicializa o Dropdown da Navbar e a página Minha Conta
-configurarDropdownContaGlobal();
-renderizarPaginaConta();
 
 // ============================================================================
 // 12. CENTRAL INSTITUCIONAL (Troca dinâmica das 6 abas via clique ou URL ?aba=)
@@ -2085,12 +2442,10 @@ function selecionarAbaInstitucional(abaId, atualizarHistorico = true) {
 
   const chaveValida = TITULOS_ABAS_INSTITUCIONAL[abaId] ? abaId : 'quem-somos';
 
-  // Oculta todos os painéis e exibe apenas a aba selecionada
   document.querySelectorAll('.painel-institucional').forEach(painel => {
     painel.classList.toggle('hidden', painel.id !== `aba-${chaveValida}`);
   });
 
-  // Atualiza destaque visual do menu lateral
   document.querySelectorAll('.btn-aba-inst').forEach(btn => {
     const ativo = btn.dataset.abaBtn === chaveValida;
     btn.className = ativo
@@ -2098,7 +2453,6 @@ function selecionarAbaInstitucional(abaId, atualizarHistorico = true) {
       : 'btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer';
   });
 
-  // Atualiza título da página e breadcrumb
   const nomeAba = TITULOS_ABAS_INSTITUCIONAL[chaveValida];
   const breadcrumb = document.getElementById('institucional-breadcrumb-ativo');
   if (breadcrumb) breadcrumb.textContent = nomeAba;
@@ -2119,33 +2473,10 @@ function iniciarPaginaInstitucional() {
   selecionarAbaInstitucional(abaUrl, false);
 }
 
-iniciarPaginaInstitucional();
 
 // ============================================================================
-// 13. FLUXO COMPLETO DE CHECKOUT (2. Identificação -> 3. Pagamento -> 4. Confirmação)
+// 13. FLUXO COMPLETO DE CHECKOUT (Isolado por Conta: Endereços, Frete e Pedidos)
 // ============================================================================
-const CHAVE_STORAGE_ENDERECOS = 'shopping_pecas_enderecos';
-const CHAVE_STORAGE_PEDIDOS = 'shopping_pecas_pedidos';
-
-let estadoFluxoCheckout = {
-  etapaAtual: 'identificacao',
-  tipoPessoa: 'PF',
-  dadosFiscais: null,
-  enderecosSalvos: [],
-  idEnderecoSelecionado: null,
-  metodoPagamento: 'pix',
-  ultimoPedidoGerado: null
-};
-
-function lerJsonLocal(chave, padrao) {
-  try {
-    const bruto = localStorage.getItem(chave);
-    return bruto ? JSON.parse(bruto) : padrao;
-  } catch {
-    return padrao;
-  }
-}
-
 function mascaraCpfInput(input) {
   let v = input.value.replace(/\D/g, '').slice(0, 11);
   v = v.replace(/(\d{3})(\d)/, '$1.$2');
@@ -2188,47 +2519,70 @@ function mostrarErroCheckout(mensagem) {
   alerta.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+function limparCamposDomCheckout() {
+  const idsInputs = [
+    'nfe-nome', 'nfe-sobrenome', 'nfe-cpf', 'nfe-telefone',
+    'nfe-razao-social', 'nfe-cnpj', 'nfe-ie', 'nfe-responsavel-pj', 'nfe-telefone-pj',
+    'nfe-email', 'end-cep', 'end-logradouro', 'end-numero', 'end-complemento',
+    'end-bairro', 'end-cidade', 'end-uf', 'end-destinatario'
+  ];
+  idsInputs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.value = '';
+      if (id === 'nfe-ie' || id === 'end-numero') el.disabled = false;
+    }
+  });
+  const chkIe = document.getElementById('nfe-ie-isento');
+  if (chkIe) chkIe.checked = false;
+  const chkSn = document.getElementById('end-sem-numero');
+  if (chkSn) chkSn.checked = false;
+  const blocoFrete = document.getElementById('checkout-bloco-frete-opcoes');
+  if (blocoFrete) blocoFrete.classList.add('hidden');
+}
+
 function iniciarPaginaCheckout() {
   const raiz = document.getElementById('pagina-checkout-raiz');
   if (!raiz) return;
+
+  const usuarioLogado = lerUsuarioLogado();
+  if (!usuarioLogado) {
+    window.location.replace('./conta.html?aba=cadastro&redirect=checkout');
+    return;
+  }
 
   const params = new URLSearchParams(window.location.search);
   const etapaUrl = params.get('etapa') || 'identificacao';
   const itens = lerCarrinhoStorage();
 
-  // Se o carrinho estiver vazio e não for visualização de pedido recém-confirmado, volta ao carrinho
   if (itens.length === 0 && etapaUrl !== 'confirmacao') {
     window.location.href = './carrinho.html';
     return;
   }
 
-  // Recupera CEP, Frete e Cupom vindos da página carrinho.html
-  const estadoSalvo = lerJsonLocal('shopping_pecas_checkout_estado', null);
-  if (estadoSalvo) {
-    estadoCheckoutCarrinho = { ...estadoCheckoutCarrinho, ...estadoSalvo };
+  // Zera estado anterior e carrega estritamente o que pertence à conta logada atual
+  estadoFluxoCheckout = criarEstadoFluxoCheckoutVazio();
+  recarregarEstadoSessaoMemoria();
+  limparCamposDomCheckout();
+
+  document.getElementById('nfe-email').value = usuarioLogado.email || '';
+  if (usuarioLogado.tipoPessoa === 'PJ') {
+    alternarTipoPessoaCheckout('PJ');
+    document.getElementById('nfe-razao-social').value = usuarioLogado.nome || '';
+    document.getElementById('nfe-cnpj').value = usuarioLogado.documento !== '---' ? usuarioLogado.documento : '';
+    document.getElementById('nfe-telefone-pj').value = usuarioLogado.whatsapp !== '---' ? usuarioLogado.whatsapp : '';
+  } else {
+    alternarTipoPessoaCheckout('PF');
+    const partesNome = (usuarioLogado.nome || '').trim().split(' ');
+    document.getElementById('nfe-nome').value = partesNome[0] || '';
+    document.getElementById('nfe-sobrenome').value = partesNome.slice(1).join(' ');
+    document.getElementById('nfe-cpf').value = usuarioLogado.documento !== '---' ? usuarioLogado.documento : '';
+    document.getElementById('nfe-telefone').value = usuarioLogado.whatsapp !== '---' ? usuarioLogado.whatsapp : '';
+    document.getElementById('end-destinatario').value = usuarioLogado.nome || '';
   }
 
-  // Pré-preenche dados fiscais se o cliente estiver logado em Minha Conta
-  const usuarioLogado = lerUsuarioLogado();
-  if (usuarioLogado) {
-    document.getElementById('nfe-email').value = usuarioLogado.email || '';
-    if (usuarioLogado.tipoPessoa === 'PJ') {
-      alternarTipoPessoaCheckout('PJ');
-      document.getElementById('nfe-razao-social').value = usuarioLogado.nome || '';
-      document.getElementById('nfe-cnpj').value = usuarioLogado.documento !== '---' ? usuarioLogado.documento : '';
-      document.getElementById('nfe-telefone-pj').value = usuarioLogado.whatsapp !== '---' ? usuarioLogado.whatsapp : '';
-    } else {
-      const partesNome = (usuarioLogado.nome || '').trim().split(' ');
-      document.getElementById('nfe-nome').value = partesNome[0] || '';
-      document.getElementById('nfe-sobrenome').value = partesNome.slice(1).join(' ');
-      document.getElementById('nfe-cpf').value = usuarioLogado.documento !== '---' ? usuarioLogado.documento : '';
-      document.getElementById('nfe-telefone').value = usuarioLogado.whatsapp !== '---' ? usuarioLogado.whatsapp : '';
-      document.getElementById('end-destinatario').value = usuarioLogado.nome || '';
-    }
-  }
-
-  // Carrega endereços salvos ou pré-preenche o CEP calculado lá no carrinho
-  estadoFluxoCheckout.enderecosSalvos = lerJsonLocal(CHAVE_STORAGE_ENDERECOS, []);
+  // Carrega APENAS os endereços salvos desta conta específica
+  estadoFluxoCheckout.enderecosSalvos = lerJsonLocal(obterChaveEnderecosUsuarioAtual(), []);
 
   if (estadoFluxoCheckout.enderecosSalvos.length > 0) {
     const cepCarrinhoLimpo = (estadoCheckoutCarrinho.cep || '').replace(/\D/g, '');
@@ -2239,10 +2593,12 @@ function iniciarPaginaCheckout() {
     estadoFluxoCheckout.idEnderecoSelecionado = escolhido.id;
     renderizarEnderecosSalvosCheckout();
     recalcularFretePorCepCheckout(escolhido.cep);
-  } else if (estadoCheckoutCarrinho.cep) {
-    const campoCep = document.getElementById('end-cep');
-    campoCep.value = estadoCheckoutCarrinho.cep;
-    aoDigitarCepIdentificacao(estadoCheckoutCarrinho.cep, true);
+  } else {
+    renderizarEnderecosSalvosCheckout();
+    if (estadoCheckoutCarrinho.cep) {
+      document.getElementById('end-cep').value = estadoCheckoutCarrinho.cep;
+      aoDigitarCepIdentificacao(estadoCheckoutCarrinho.cep, true);
+    }
   }
 
   renderizarResumoLateralCheckout();
@@ -2293,7 +2649,6 @@ function alternarSemNumeroEndereco(checkbox) {
   }
 }
 
-// Puxa rua, bairro, cidade e UF automaticamente pelo CEP e foca no campo *Número
 async function aoDigitarCepIdentificacao(valorCep, veioDoCarrinho = false) {
   const cepLimpo = (valorCep || '').replace(/\D/g, '');
   const statusEl = document.getElementById('end-status-cep');
@@ -2346,7 +2701,7 @@ function calcularTabelaFretePorUf(uf, cepFormatado, cidade) {
   estadoCheckoutCarrinho.enderecoResumo = `${cidade}/${uf}`;
   estadoCheckoutCarrinho.opcoesFrete = [
     { id: 'expresso', nome: ' Entrega Rápida (SEDEX / Transportadora)', prazo: prazoExpresso, valor: valorExpresso },
-    { id: 'pac', nome: '  Econômico (PAC - Correios) ', prazo: prazoPac, valor: valorPac }
+    { id: 'pac', nome: ' Econômico (PAC - Correios)', prazo: prazoPac, valor: valorPac }
   ];
   estadoCheckoutCarrinho.freteSelecionado =
     estadoCheckoutCarrinho.opcoesFrete.find(f => f.id === idAnterior) || estadoCheckoutCarrinho.opcoesFrete[0];
@@ -2379,8 +2734,7 @@ function renderizarOpcoesFreteCheckout() {
   lista.innerHTML = estadoCheckoutCarrinho.opcoesFrete.map(op => {
     const ativo = estadoCheckoutCarrinho.freteSelecionado?.id === op.id;
     return `
-      <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
-        ativo ? 'border-red-600 bg-red-50/40' : 'border-slate-200 bg-white hover:border-slate-300'
+      <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition ${ativo ? 'border-red-600 bg-red-50/40' : 'border-slate-200 bg-white hover:border-slate-300'
       }">
         <span class="flex items-center gap-2.5">
           <input type="radio" name="frete-checkout" value="${op.id}" ${ativo ? 'checked' : ''}
@@ -2435,7 +2789,7 @@ function salvarEnderecoCheckout() {
 
   estadoFluxoCheckout.enderecosSalvos.unshift(novoEnd);
   estadoFluxoCheckout.idEnderecoSelecionado = novoEnd.id;
-  localStorage.setItem(CHAVE_STORAGE_ENDERECOS, JSON.stringify(estadoFluxoCheckout.enderecosSalvos));
+  localStorage.setItem(obterChaveEnderecosUsuarioAtual(), JSON.stringify(estadoFluxoCheckout.enderecosSalvos));
 
   renderizarEnderecosSalvosCheckout();
   calcularTabelaFretePorUf(uf, cep, cidade);
@@ -2463,9 +2817,8 @@ function renderizarEnderecosSalvosCheckout() {
     const comp = end.complemento ? ` (${end.complemento})` : '';
     return `
       <div onclick="selecionarEnderecoSalvo('${end.id}')"
-        class="p-4 rounded-xl border-2 cursor-pointer transition flex items-start justify-between gap-3 ${
-          selecionado ? 'border-red-600 bg-red-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'
-        }">
+        class="p-4 rounded-xl border-2 cursor-pointer transition flex items-start justify-between gap-3 ${selecionado ? 'border-red-600 bg-red-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'
+      }">
         <div class="flex items-start gap-3">
           <input type="radio" name="endereco-salvo" ${selecionado ? 'checked' : ''} class="mt-1 accent-red-600 w-4 h-4" />
           <div class="text-xs space-y-0.5">
@@ -2492,7 +2845,7 @@ function selecionarEnderecoSalvo(id) {
 
 function removerEnderecoSalvo(id) {
   estadoFluxoCheckout.enderecosSalvos = estadoFluxoCheckout.enderecosSalvos.filter(e => e.id !== id);
-  localStorage.setItem(CHAVE_STORAGE_ENDERECOS, JSON.stringify(estadoFluxoCheckout.enderecosSalvos));
+  localStorage.setItem(obterChaveEnderecosUsuarioAtual(), JSON.stringify(estadoFluxoCheckout.enderecosSalvos));
   if (estadoFluxoCheckout.idEnderecoSelecionado === id) {
     estadoFluxoCheckout.idEnderecoSelecionado = estadoFluxoCheckout.enderecosSalvos[0]?.id || null;
   }
@@ -2551,7 +2904,6 @@ function validarDadosIdentificacao() {
     fiscal = { tipoPessoa: 'PJ', nomeCompleto: razao, responsavel: resp, documento: cnpj, ie, telefone, email };
   }
 
-  // Se o cliente preencheu o formulário de endereço mas esqueceu de clicar em "Confirmar este Endereço", tenta confirmar automaticamente
   if (!estadoFluxoCheckout.idEnderecoSelecionado) {
     salvarEnderecoCheckout();
   }
@@ -2617,7 +2969,6 @@ function renderizarResumoLateralCheckout() {
   document.getElementById('chk-total-prazo').textContent = formatarMoedaBRL(t.totalPrazo);
   document.getElementById('chk-total-pix').textContent = formatarMoedaBRL(t.totalPix);
 
-  // Atualiza valores nas abas de pagamento
   const abaPixValor = document.getElementById('valor-destaque-aba-pix');
   if (abaPixValor) abaPixValor.textContent = formatarMoedaBRL(t.totalPix);
   const abaBoletoValor = document.getElementById('valor-destaque-aba-boleto');
@@ -2690,7 +3041,6 @@ function irParaEtapaCheckout(etapa, atualizarUrl = true) {
   const btnPrincipal = document.getElementById('btn-acao-principal-checkout');
   const btnVoltar = document.getElementById('btn-voltar-etapa-checkout');
 
-  // Atualiza barra superior de etapas
   const configurarPasso = (idLi, idBola, numero, estado) => {
     const li = document.getElementById(idLi);
     const bola = document.getElementById(idBola);
@@ -2783,11 +3133,11 @@ function concluirPedidoCheckout() {
   const codigoPedido = `SP-2026${Math.floor(1000 + Math.random() * 9000)}`;
   const valorFinalCobrado = metodo === 'pix' ? t.totalPix : t.totalPrazo;
 
-  // Estrutura pronta para integração futura com API Wake / Bling ERP + Aba "Meus Pedidos"
   const novoPedido = {
     numeroPedido: codigoPedido,
     criadoEm: new Date().toISOString(),
     dataFormatada: new Date().toLocaleDateString('pt-BR'),
+    contaEmail: lerUsuarioLogado()?.email || estadoFluxoCheckout.dadosFiscais.email,
     cliente: estadoFluxoCheckout.dadosFiscais,
     entrega: {
       endereco,
@@ -2812,24 +3162,15 @@ function concluirPedidoCheckout() {
 
   console.info('[HOMOLOGAÇÃO WAKE / BLING] Payload estruturado para contabilização:', novoPedido);
 
-  const listaPedidos = lerJsonLocal(CHAVE_STORAGE_PEDIDOS, []);
+  const chavePedidosConta = obterChavePedidosUsuarioAtual();
+  const listaPedidos = lerJsonLocal(chavePedidosConta, []);
   listaPedidos.unshift(novoPedido);
-  localStorage.setItem(CHAVE_STORAGE_PEDIDOS, JSON.stringify(listaPedidos));
+  localStorage.setItem(chavePedidosConta, JSON.stringify(listaPedidos));
 
-  // Se o visitante ainda não estava logado, vincula a sessão aos dados da compra para ele já acessar Meus Pedidos
-  if (!lerUsuarioLogado()) {
-    salvarUsuarioLogado({
-      nome: estadoFluxoCheckout.dadosFiscais.nomeCompleto,
-      documento: estadoFluxoCheckout.dadosFiscais.documento,
-      whatsapp: estadoFluxoCheckout.dadosFiscais.telefone,
-      email: estadoFluxoCheckout.dadosFiscais.email,
-      tipoPessoa: estadoFluxoCheckout.dadosFiscais.tipoPessoa
-    });
-  }
-
-  // Limpa o carrinho após fechar o pedido
+  // Esvazia apenas o carrinho e o frete temporário da compra atual (mantém o endereço salvo na conta)
   salvarCarrinhoStorage([]);
-  localStorage.removeItem('shopping_pecas_checkout_estado');
+  localStorage.removeItem(obterChaveEstadoCheckoutAtual());
+  estadoCheckoutCarrinho = criarEstadoCheckoutVazio();
 
   estadoFluxoCheckout.ultimoPedidoGerado = novoPedido;
   preencherTelaConfirmacao(novoPedido);
@@ -2923,4 +3264,391 @@ function copiarCodigoPagamento(idInput, botao) {
   setTimeout(() => { botao.textContent = original; }, 1800);
 }
 
+// ============================================================================
+// 14. ACOMPANHAMENTO DE PEDIDOS (6 ETAPAS DE ENTREGA EM conta.html)
+// ============================================================================
+let filtroAtivoMeusPedidos = 'todos';
+let pedidosExpandidosConta = new Set();
+
+const DEFINICAO_6_ETAPAS_PADRAO = [
+  { slug: 'pagamento_confirmado', titulo: 'Pagamento Confirmado', curto: 'Pagamento' },
+  { slug: 'nfe_gerada', titulo: 'Nota Fiscal Gerada', curto: 'NF-e Gerada' },
+  { slug: 'pecas_separadas', titulo: 'Peças Separadas', curto: 'Separação' },
+  { slug: 'transportadora', titulo: 'Entregue à Transportadora', curto: 'Transportadora' },
+  { slug: 'saiu_entrega', titulo: 'Saiu para Entrega', curto: 'Saiu p/ Entrega' },
+  { slug: 'entregue', titulo: 'Entregue', curto: 'Entregue' }
+];
+
+function normalizarEtapasPedido(pedido) {
+  const existentes = Array.isArray(pedido.etapasRastreio) ? pedido.etapasRastreio : [];
+  return DEFINICAO_6_ETAPAS_PADRAO.map((padrao, idx) => {
+    const salva = existentes.find(e => e.slug === padrao.slug) || existentes[idx];
+    return {
+      slug: padrao.slug,
+      titulo: padrao.titulo,
+      curto: padrao.curto,
+      concluido: salva ? Boolean(salva.concluido) : idx === 0,
+      data: salva?.data || (idx === 0 ? pedido.dataFormatada : null)
+    };
+  });
+}
+
+function obterResumoStatusAtual(etapas) {
+  const totalConcluidas = etapas.filter(e => e.concluido).length;
+  if (totalConcluidas >= etapas.length) {
+    return {
+      rotulo: '✓ Entregue',
+      classeBadge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+      percentualBarra: 100,
+      indiceEmAndamento: -1
+    };
+  }
+
+  const ultimaConcluida = etapas[Math.max(0, totalConcluidas - 1)];
+  return {
+    rotulo: `● ${ultimaConcluida.titulo}`,
+    classeBadge: 'bg-amber-50 text-amber-800 border-amber-200',
+    percentualBarra: Math.round((totalConcluidas / etapas.length) * 100),
+    indiceEmAndamento: totalConcluidas // próxima etapa que está sendo processada agora
+  };
+}
+
+function filtrarStatusMeusPedidos(novoFiltro) {
+  filtroAtivoMeusPedidos = novoFiltro;
+
+  document.querySelectorAll('.btn-filtro-pedido').forEach(btn => {
+    const ativo = btn.dataset.filtroPed === novoFiltro;
+    btn.className = ativo
+      ? 'btn-filtro-pedido px-3 py-1.5 rounded-lg text-xs font-extrabold bg-zinc-900 text-white transition cursor-pointer'
+      : 'btn-filtro-pedido px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition cursor-pointer';
+  });
+
+  renderizarMeusPedidosConta();
+}
+
+function alternarAcordeaoPedido(numeroPedido) {
+  if (pedidosExpandidosConta.has(numeroPedido)) {
+    pedidosExpandidosConta.delete(numeroPedido);
+  } else {
+    pedidosExpandidosConta.add(numeroPedido);
+  }
+  renderizarMeusPedidosConta();
+}
+
+function renderizarMeusPedidosConta() {
+  const containerLista = document.getElementById('lista-meus-pedidos');
+  const blocoVazio = document.getElementById('pedidos-estado-vazio');
+  const tituloVazio = document.getElementById('pedidos-vazio-titulo');
+  const badgeMenu = document.getElementById('menu-contador-pedidos');
+
+  if (!containerLista || !blocoVazio) return;
+
+  const usuario = lerUsuarioLogado();
+  if (!usuario) {
+    containerLista.innerHTML = '';
+    return;
+  }
+
+  const todosPedidos = lerJsonLocal(obterChavePedidosUsuarioAtual(), []);
+  if (badgeMenu) badgeMenu.textContent = todosPedidos.length;
+
+  // Abre automaticamente o pedido mais recente na primeira visita
+  if (todosPedidos.length > 0 && pedidosExpandidosConta.size === 0 && ! containerLista.dataset.jaIniciado) {
+    pedidosExpandidosConta.add(todosPedidos[0].numeroPedido);
+    containerLista.dataset.jaIniciado = 'true';
+  }
+
+  const pedidosFiltrados = todosPedidos.filter(ped => {
+    const etapas = normalizarEtapasPedido(ped);
+    const entregue = etapas.every(e => e.concluido);
+    if (filtroAtivoMeusPedidos === 'andamento') return !entregue;
+    if (filtroAtivoMeusPedidos === 'entregues') return entregue;
+    return true;
+  });
+
+  if (pedidosFiltrados.length === 0) {
+    containerLista.innerHTML = '';
+    blocoVazio.classList.remove('hidden');
+    if (tituloVazio) {
+      tituloVazio.textContent = todosPedidos.length === 0
+        ? 'Você ainda não possui pedidos realizados.'
+        : 'Nenhum pedido encontrado neste filtro.';
+    }
+    return;
+  }
+
+  blocoVazio.classList.add('hidden');
+
+  containerLista.innerHTML = pedidosFiltrados.map(pedido => {
+    const etapas = normalizarEtapasPedido(pedido);
+    const infoStatus = obterResumoStatusAtual(etapas);
+    const expandido = pedidosExpandidosConta.has(pedido.numeroPedido);
+    const end = pedido.entrega?.endereco || {};
+    const frete = pedido.entrega?.frete || {};
+    const qtdPecas = (pedido.itens || []).reduce((acc, i) => acc + (Number(i.quantidade) || 1), 0);
+
+    const nfeLiberada = etapas[1]?.concluido;
+    const chaveNfe = pedido.chaveNfe || '3526 1265 5733 8500 0121 5500 1000 0048 2910 0091 8472';
+
+    const rastreioLiberado = etapas[3]?.concluido;
+    const codRastreio = pedido.codigoRastreio || `SP${pedido.numeroPedido.replace(/\D/g, '').slice(-6)}891BR`;
+
+    const msgSuporte = encodeURIComponent(
+      `Olá! Gostaria de atendimento sobre o meu pedido #${pedido.numeroPedido} (${usuario.email}).`
+    );
+
+    const htmlStepper6Etapas = etapas.map((etapa, idx) => {
+      const emExecucao = idx === infoStatus.indiceEmAndamento;
+      let corBola = 'bg-slate-200 text-zinc-500 border-slate-300';
+      let corCard = 'bg-white border-slate-200 text-zinc-400';
+      let icone = idx + 1;
+      let legendaData = 'Aguardando';
+
+      if (etapa.concluido) {
+        corBola = 'bg-emerald-600 text-white border-emerald-600';
+        corCard = 'bg-emerald-50/60 border-emerald-200 text-zinc-900';
+        icone = '✓';
+        legendaData = etapa.data || 'Concluído';
+      } else if (emExecucao) {
+        corBola = 'bg-red-600 text-white border-red-600 ring-4 ring-red-100';
+        corCard = 'bg-red-50/50 border-red-300 text-zinc-900';
+        legendaData = 'Em processamento';
+      }
+
+      return `
+        <div class="rounded-xl border p-3 flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 transition ${corCard}">
+          <span class="w-7 h-7 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${corBola}">
+            ${icone}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-extrabold leading-tight">${etapa.curto}</p>
+            <p class="text-[10px] opacity-80 truncate mt-0.5">${legendaData}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const htmlItens = (pedido.itens || []).map(item => `
+      <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="${resolverCaminho(item.imagem)}" alt="${item.titulo}"
+            class="w-12 h-12 rounded-lg border border-slate-200 bg-white object-contain p-1 shrink-0" />
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase text-zinc-400 block">${item.marca || 'Shopping Peças'} • SKU: ${item.sku}</span>
+            <a href="./produtos.html?sku=${item.sku}" class="font-bold text-zinc-900 hover:text-red-600 truncate block transition">
+              ${item.quantidade}x ${item.titulo}
+            </a>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <strong class="text-zinc-900 block">${formatarMoedaBRL((Number(item.precoNumerico) || 0) * (Number(item.quantidade) || 1))}</strong>
+          <a href="./produtos.html?sku=${item.sku}" class="text-[11px] font-bold text-red-600 hover:underline">Comprar novamente</a>
+        </div>
+      </div>
+    `).join('');
+
+    const todasConcluidas = infoStatus.indiceEmAndamento === -1;
+
+    return `
+      <article class="rounded-2xl border ${expandido ? 'border-zinc-300 shadow-sm' : 'border-slate-200'} bg-white overflow-hidden transition">
+
+        <!-- Cabeçalho Clicável do Pedido -->
+        <div onclick="alternarAcordeaoPedido('${pedido.numeroPedido}')"
+          class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/80 transition">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-black text-sm text-zinc-900">Pedido #${pedido.numeroPedido}</span>
+              <span class="text-xs text-zinc-400">•</span>
+              <span class="text-xs font-medium text-zinc-500">Realizado em ${pedido.dataFormatada || '---'}</span>
+            </div>
+            <p class="text-xs text-zinc-600">
+              ${qtdPecas} ${qtdPecas === 1 ? 'item' : 'itens'} • <strong>${formatarMoedaBRL(pedido.pagamento?.valorTotal || 0)}</strong> (${pedido.pagamento?.descricao || 'PIX'})
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border ${infoStatus.classeBadge}">
+              ${infoStatus.rotulo}
+            </span>
+            <span class="text-xs font-extrabold text-red-600 select-none">
+              ${expandido ? 'Ocultar ▲' : 'Rastrear ▼'}
+            </span>
+          </div>
+        </div>
+
+        <!-- Corpo Expansível com as 6 Etapas -->
+        <div class="${expandido ? '' : 'hidden'} border-t border-slate-200 bg-slate-50/50 p-4 sm:p-6 space-y-5">
+
+          <!-- Barra contínua + 6 Cards de Etapa -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold uppercase tracking-wider text-zinc-700">Progresso da Entrega</span>
+              <span class="font-extrabold text-emerald-700">${infoStatus.percentualBarra}% concluído</span>
+            </div>
+
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 transition-all duration-500 rounded-full" style="width: ${infoStatus.percentualBarra}%"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-2.5 pt-1">
+              ${htmlStepper6Etapas}
+            </div>
+          </div>
+
+          <!-- Painel Fiscal (NF-e) e Logístico (Código de Rastreio + Endereço) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-text preview-icon"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/></svg> Nota Fiscal Eletrônica (NF-e)</span>
+              ${nfeLiberada ? `
+                <p class="font-bold text-emerald-700">✓ NF-e Emitida — Shopping Peças APK Comercial LTDA</p>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                  <span class="font-mono text-[11px] text-zinc-600 truncate">${chaveNfe}</span>
+                  <button type="button" onclick="copiarTextoRastreio('${chaveNfe}', this)"
+                    class="text-[11px] font-extrabold text-red-600 hover:underline shrink-0 cursor-pointer">Copiar Chave</button>
+                </div>
+              ` : `
+                <p class="font-semibold text-zinc-600">Aguardando emissão fiscal na etapa 2.</p>
+                <p class="text-[11px] text-zinc-400">Faturamento para Doc: ${pedido.cliente?.documento || usuario.documento}</p>
+              `}
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-truck preview-icon"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Rastreio e Destino</span>
+              ${rastreioLiberado ? `
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-bold text-zinc-900">Cód. Rastreio: <span class="font-mono text-red-600">${codRastreio}</span></p>
+                  <button type="button" onclick="copiarTextoRastreio('${codRastreio}', this)"
+                    class="text-[11px] font-extrabold text-zinc-800 hover:text-red-600 underline cursor-pointer">Copiar</button>
+                </div>
+              ` : `
+                <p class="font-semibold text-zinc-600">${frete.nome || 'Transportadora / Correios'} (${frete.prazo || 'Prazo conforme CEP'})</p>
+              `}
+              <p class="text-[11px] text-zinc-500 truncate">
+                ${end.logradouro || ''}, ${end.numero || ''} — ${end.bairro || ''}, ${end.cidade || ''}/${end.uf || ''} (CEP ${end.cep || ''})
+              </p>
+            </div>
+          </div>
+
+          <!-- Lista das Peças do Pedido -->
+          <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 pb-2 border-b border-slate-100">
+              Itens do Pedido
+            </p>
+            <div class="divide-y divide-slate-100">
+              ${htmlItens}
+            </div>
+          </div>
+
+          <!-- Barra de Ações do Cliente + Simulador de Homologação (Pré-API) -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a href="https://wa.me/5511941209722?text=${msgSuporte}" target="_blank"
+                class="bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-question-mark preview-icon"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg> Ajuda com este Pedido
+              </a>
+              <a href="./institucional.html?aba=trocas"
+                class="bg-white hover:bg-slate-100 text-zinc-700 border border-slate-300 font-bold text-xs px-4 py-2 rounded-xl transition">
+                Trocas e Garantia
+              </a>
+            </div>
+
+            <!-- Controle de Homologação para testar o avanço das 6 etapas ao vivo -->
+            <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">
+              <span class="text-[10px] font-extrabold uppercase text-amber-900">Teste Homologação:</span>
+              ${!todasConcluidas ? `
+                <button type="button" onclick="simularAvancoEtapaPedido('${pedido.numeroPedido}')"
+                  class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg transition cursor-pointer">
+                  Avançar Etapa →
+                </button>
+              ` : `
+                <span class="text-[11px] font-bold text-emerald-700">Fluxo Completo!</span>
+              `}
+              <button type="button" onclick="resetarEtapasPedido('${pedido.numeroPedido}')"
+                class="text-[11px] font-bold text-zinc-600 hover:text-red-600 underline cursor-pointer">
+                Resetar
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function simularAvancoEtapaPedido(numeroPedido) {
+  const chave = obterChavePedidosUsuarioAtual();
+  const lista = lerJsonLocal(chave, []);
+  const pedido = lista.find(p => p.numeroPedido === numeroPedido);
+  if (!pedido) return;
+
+  pedido.etapasRastreio = normalizarEtapasPedido(pedido);
+  const proxima = pedido.etapasRastreio.find(e => !e.concluido);
+  if (!proxima) return;
+
+  const agora = new Date().toLocaleString('pt-BR', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+
+  proxima.concluido = true;
+  proxima.data = agora;
+  pedido.statusAtual = proxima.slug;
+
+  if (proxima.slug === 'nfe_gerada' && !pedido.chaveNfe) {
+    pedido.chaveNfe = '3526 1265 5733 8500 0121 5500 1000 0048 2910 0091 8472';
+  }
+  if (proxima.slug === 'transportadora' && !pedido.codigoRastreio) {
+    pedido.codigoRastreio = `SP${Math.floor(100000000 + Math.random() * 899999999)}BR`;
+  }
+
+  localStorage.setItem(chave, JSON.stringify(lista));
+  pedidosExpandidosConta.add(numeroPedido);
+  renderizarMeusPedidosConta();
+}
+
+function resetarEtapasPedido(numeroPedido) {
+  const chave = obterChavePedidosUsuarioAtual();
+  const lista = lerJsonLocal(chave, []);
+  const pedido = lista.find(p => p.numeroPedido === numeroPedido);
+  if (!pedido) return;
+
+  pedido.statusAtual = 'pagamento_confirmado';
+  pedido.etapasRastreio = DEFINICAO_6_ETAPAS_PADRAO.map((etapa, idx) => ({
+    slug: etapa.slug,
+    titulo: etapa.titulo,
+    concluido: idx === 0,
+    data: idx === 0 ? pedido.dataFormatada : null
+  }));
+
+  localStorage.setItem(chave, JSON.stringify(lista));
+  pedidosExpandidosConta.add(numeroPedido);
+  renderizarMeusPedidosConta();
+}
+
+function copiarTextoRastreio(texto, botao) {
+  navigator.clipboard.writeText(texto);
+  const original = botao.textContent;
+  botao.textContent = '✓ Copiado!';
+  setTimeout(() => { botao.textContent = original; }, 1600);
+}
+
+// ============================================================================
+// 15. INICIALIZAÇÃO GERAL (Sempre no final do arquivo após todos os blocos)
+// ============================================================================
+function sincronizarEstadoGlobalPortal() {
+  recarregarEstadoSessaoMemoria();
+  atualizarDropdownContaNavbar();
+  atualizarInterfaceCarrinho();
+  renderizarPaginaConta();
+}
+
+window.addEventListener('pageshow', sincronizarEstadoGlobalPortal);
+window.addEventListener('storage', sincronizarEstadoGlobalPortal);
+
+recarregarEstadoSessaoMemoria();
+configurarDropdownContaGlobal();
+criarGavetaCarrinhoGlobal();
+atualizarInterfaceCarrinho();
+renderizarPaginaConta();
+iniciarPaginaInstitucional();
 iniciarPaginaCheckout();

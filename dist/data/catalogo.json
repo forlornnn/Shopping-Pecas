@@ -1,6 +1,6 @@
 [
   {
-    "sku": "APK-10420",
+    "sku": "10420",
     "ativo": true,
     "estoque": 45,
     "categoriaSlug": "grampos",
@@ -18,12 +18,27 @@
     "desconto": "22% OFF",
     "descontoNumerico": 22,
     "parcelamento": "ou em até 2x de R$ 17,45 sem juros no cartão",
-    "imagens": ["../images/cards/kit-grampos-gol-voyage-saveiro.jpg.jpg"],
-    "descricao": "Conjunto de grampos de fixação em nylon de engenharia de alta resistência, desenvolvido nas medidas originais para travamento firme do forro de porta sem folgas ou ruídos internos na cabine.",
+    "imagens": ["images/cards/kit-grampos-gol-voyage-saveiro.jpg.jpg"],
+    "descricao": "Desenvolvido pela Universal Automotive — referência tradicional nas oficinas e autopeças brasileiras desde 1977 —, este kit com 20 grampos de fixação devolve o travamento firme e silencioso ao forro de porta da linha Volkswagen G5, G6 e G7. Injetados em Nylon Poliamida virgem de engenharia (e não plástico reciclado quebradiço), os grampos suportam desmontagens de manutenção elétrica, troca de alto-falantes ou máquinas de vidro mantendo a pressão exata contra a chapa da porta, eliminando trepidações e barulhos internos na cabine.",
+    "beneficios": [
+      "Nylon Poliamida de alta flexibilidade: não resseca facilmente nem quebra no encaixe",
+      "Medidas dimensionais idênticas ao padrão original de montadora (OEM Volkswagen)",
+      "Elimina folgas, vibrações e ruídos de acabamento nas portas em ruas irregulares",
+      "Pacote econômico com 20 unidades: cobre a revisão das portas e deixa peças de reserva"
+    ],
+    "sintomasTroca": [
+      "Forro de porta solto nas bordas inferiores ou afastado da lata",
+      "Barulho de vibração plástica ao passar em paralelepípedos ou fechar a porta",
+      "Pinos originais quebrados após instalação de som, insulfilm ou reparo na fechadura"
+    ],
     "itensInclusos": [
-      "20x Grampos plásticos de fixação do forro de porta (encaixe duplo)",
-      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ",
-      "Recomendação: substitua todos os grampos ressecados ao desmontar o forro"
+      "20x Grampos plásticos de fixação do forro de porta (encaixe duplo padrão VW)",
+      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
+    ],
+    "recomendacoesInstalacao": [
+      "Ao remover o forro de porta, utilize espátula plástica apropriada para não danificar os alojamentos.",
+      "Substitua todos os grampos fatigados ou amassados de uma só vez para distribuir a pressão por igual.",
+      "Confira o modelo do grampo antes da montagem comparando com a peça antiga do veículo."
     ],
     "aplicacao": [
       { "montadora": "Volkswagen", "modelo": "Gol G5 / G6 / G7", "anos": "2008 a 2022", "posicao": "Forro de Porta Dianteiro e Traseiro" },
@@ -32,15 +47,19 @@
     ],
     "fichaTecnica": {
       "Fabricante": "Universal Automotive",
-      "Código SKU / APK": "APK-10420",
-      "Material": "Nylon Poliamida de Alta Resistência",
-      "Cor": "Branco Natural (Padrão Montadora)",
-      "Quantidade na Embalagem": "20 Unidades",
-      "Garantia": "90 dias (3 meses)"
+      "Linha / Divisão": "Universal Ferragens e Fixadores",
+      "Cód.:": "10420",
+      "Padrão de Reposição": "Equivalente ao Original (OEM)",
+      "Material": "Nylon Poliamida Virgem de Alta Resistência",
+      "Cor": "Branco Natural / Padrão Montadora",
+      "Posição / Lado": "Portas Dianteiras e Traseiras (Ambos os Lados)",
+      "Unidade de Venda": "Kit com 20 Unidades",
+      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
+      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
     }
   },
   {
-    "sku": "APK-78511",
+    "sku": "78511",
     "ativo": true,
     "estoque": 18,
     "categoriaSlug": "suspensao",
@@ -58,12 +77,28 @@
     "desconto": "21% OFF",
     "descontoNumerico": 21,
     "parcelamento": "ou em até 2x de R$ 23,45 sem juros no cartão",
-    "imagens": ["../images/cards/par-batente-coifa-palio.jpg.jpg"],
-    "descricao": "Kit de proteção completo para a haste do amortecedor dianteiro. Absorve impactos de fim de curso e protege o retentor contra poeira e umidade.",
+    "imagens": ["images/cards/par-batente-coifa-palio.jpg.jpg"],
+    "descricao": "Fabricado pela Amortex — marca consagrada no segmento de suspensão, direção e absorção de impacto do grupo Universal Soluções Automotivas —, este kit completo protege os dois amortecedores dianteiros da linha Fiat. Os batentes em poliuretano microcelular absorvem os impactos severos de fim de curso em buracos e lombadas, enquanto as coifas guarda-pó sanfonadas blindam a haste cromada contra areia, lama e água, evitando o rompimento precoce do retentor e vazamento de óleo do amortecedor.",
+    "beneficios": [
+      "Atende as 2 rodas dianteiras (Lado Direito + Lado Esquerdo) em uma única compra",
+      "Batentes em poliuretano de alta densidade: não esfarelam prematuramente sob carga",
+      "Coifas flexíveis que bloqueiam abrasivos e prolongam a vida útil dos amortecedores",
+      "Reduz batidas secas na dianteira ao passar por valetas e pisos irregulares"
+    ],
+    "sintomasTroca": [
+      "Batida seca ('pancada' metálica) na suspensão dianteira ao passar em lombadas",
+      "Coifa guarda-pó rasgada ou caída, deixando a haste brilhante do amortecedor exposta",
+      "Troca preventiva obrigatória sempre que substituir os amortecedores dianteiros"
+    ],
     "itensInclusos": [
-      "02x Batentes da haste do amortecedor dianteiro em poliuretano",
-      "02x Coifas guarda-pó sanfonadas em borracha flexível",
-      "Recomendação: instalação realizada por profissional especializado"
+      "02x Batentes da haste do amortecedor dianteiro em poliuretano microcelular",
+      "02x Coifas guarda-pó sanfonadas de proteção dianteira",
+      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
+    ],
+    "recomendacoesInstalacao": [
+      "A substituição exige desmontagem da torre de suspensão com encolhedor de molas por mecânico qualificado.",
+      "Recomenda-se realizar a troca sempre aos pares (direito e esquerdo) e conferir o alinhamento após o serviço.",
+      "Verifique o estado dos coxins superiores aproveitando a mão de obra da desmontagem."
     ],
     "aplicacao": [
       { "montadora": "Fiat", "modelo": "Palio Fire / Economy / Celebration", "anos": "2001 a 2017", "posicao": "Eixo Dianteiro (Direito e Esquerdo)" },
@@ -72,15 +107,18 @@
     ],
     "fichaTecnica": {
       "Fabricante": "Amortex",
-      "Código SKU / APK": "APK-78511",
-      "Posição": "Suspensão Dianteira (Ambos os Lados)",
-      "Material do Batente": "Poliuretano Microcelular",
-      "Quantidade na Embalagem": "04 Peças (Atende 2 Rodas)",
-      "Garantia": "90 dias (3 meses)"
+      "Linha / Divisão": "Amortex Suspensão e Direção",
+      "Cód.:": "APKK78511",
+      "Posição": "Suspensão Dianteira (Lado Direito e Esquerdo)",
+      "Material do Batente": "Poliuretano Microcelular de Alta Absorção",
+      "Material da Coifa": "Elastômero Termoplástico Sanfonado",
+      "Unidade de Venda": "Kit Par (4 peças — atende 2 rodas)",
+      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
+      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
     }
   },
   {
-    "sku": "APK-80336",
+    "sku": "80336",
     "ativo": true,
     "estoque": 32,
     "categoriaSlug": "palhetas",
@@ -91,18 +129,35 @@
     "badge": "PAR DIANTEIRO",
     "marca": "Micro / Universal",
     "titulo": "Par Palheta Limpador Para-brisa Silicone Chevrolet Onix / Prisma 2013 a 2019",
-    "resumoEmbalagem": "01 Palheta Lado Motorista + 01 Palheta Lado Passageiro",
+    "resumoEmbalagem": "01 Palheta Lado Motorista (24\") + 01 Palheta Lado Passageiro (14\")",
     "precoAntigo": "R$ 49,90",
     "precoAtual": "R$ 39,90",
     "precoNumerico": 39.90,
     "desconto": "20% OFF",
     "descontoNumerico": 20,
     "parcelamento": "ou em até 2x de R$ 19,95 sem juros no cartão",
-    "imagens": ["../images/cards/par-palheta-onix.jpg.jpg"],
-    "descricao": "Par de palhetas dianteiras modelo Flat Blade aerodinâmico com lâmina tratada em silicone grafite para varredura silenciosa e encaixe rápido.",
+    "imagens": ["images/cards/par-palheta-onix.jpg.jpg"],
+    "descricao": "Produzido pela linha Micro / Universal — especialista reconhecida no mercado de reposição em sistemas de limpeza de para-brisa, motores e acionamentos —, este par de palhetas dianteiras Flat Blade entrega visibilidade limpa e varredura silenciosa sob chuva intensa. Sua estrutura aerodinâmica sem partes metálicas expostas distribui a pressão de contato uniformemente em toda a curvatura do vidro do Chevrolet Onix e Prisma, evitando faixas d'água e trepidações em velocidade de rodovia.",
+    "beneficios": [
+      "Lâmina em elastômero siliconado tratado com grafite para deslizamento macio e sem ruído",
+      "Design Flat Blade aerodinâmico: não levanta com o vento na estrada e não risca o vidro",
+      "Encaixe específico padrão original GM: instalação plug-and-play em menos de 2 minutos",
+      "Alta resistência contra ressecamento provocado por sol forte, ozônio e poeira"
+    ],
+    "sintomasTroca": [
+      "Palheta deixando rastros, névoa ou faixas de água bem na linha de visão do motorista",
+      "Ruído áspero, apito ou trepidação ('pulando') da borracha sobre o para-brisa",
+      "Borracha cortada nas pontas ou com mais de 12 meses de exposição ao tempo"
+    ],
     "itensInclusos": [
-      "01x Palheta dianteira lado motorista (24 polegadas)",
-      "01x Palheta dianteira lado passageiro (14 polegadas)"
+      "01x Palheta dianteira lado motorista — 24 polegadas (600 mm)",
+      "01x Palheta dianteira lado passageiro — 14 polegadas (350 mm)",
+      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
+    ],
+    "recomendacoesInstalacao": [
+      "Limpe bem o para-brisa com água e detergente neutro antes de instalar as palhetas novas para remover resíduos de óleo e fuligem.",
+      "Apoie um pano grosso no vidro durante a troca para evitar que o braço metálico bata acidentalmente no para-brisa.",
+      "Nunca acione o limpador com o vidro totalmente seco e coberto de terra."
     ],
     "aplicacao": [
       { "montadora": "Chevrolet (GM)", "modelo": "Onix Hatch / Joy (1ª Geração)", "anos": "2013 a 2019", "posicao": "Para-brisa Dianteiro (Par)" },
@@ -110,15 +165,19 @@
     ],
     "fichaTecnica": {
       "Fabricante": "Micro / Universal",
-      "Código SKU / APK": "APK-80336",
-      "Modelo": "Soft / Flat Blade Aerodinâmica",
-      "Medidas": "24\" (Motorista) e 14\" (Passageiro)",
-      "Quantidade na Embalagem": "01 Par (2 Unidades)",
-      "Garantia": "90 dias (3 meses)"
+      "Linha / Divisão": "Micro Visibilidade e Palhetas",
+      "Cód.:": "APKK80336",
+      "Modelo Construtivo": "Soft / Flat Blade Aerodinâmica Flexível",
+      "Medida Motorista": "24 Polegadas (600 mm)",
+      "Medida Passageiro": "14 Polegadas (350 mm)",
+      "Composição": "Borracha Siliconada Grafitada e Polímero de Engenharia",
+      "Unidade de Venda": "01 Par Dianteiro (2 Unidades)",
+      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
+      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
     }
   },
   {
-    "sku": "APK-55210",
+    "sku": "55210",
     "ativo": true,
     "estoque": 27,
     "categoriaSlug": "tampas",
@@ -129,18 +188,34 @@
     "badge": "UNIDADE",
     "marca": "Unick",
     "titulo": "Tampa Reservatório Expansão / Radiador Hyundai HB20 / Corolla / Hilux",
-    "resumoEmbalagem": "01 Tampa metálica pressurizada com válvula calibrada",
+    "resumoEmbalagem": "01 Tampa metálica pressurizada com válvula calibrada 1.1 Bar",
     "precoAntigo": "R$ 38,90",
     "precoAtual": "R$ 29,90",
     "precoNumerico": 29.90,
     "desconto": "23% OFF",
     "descontoNumerico": 23,
     "parcelamento": "ou à vista no cartão de crédito",
-    "imagens": ["../images/cards/tampa-radiador-hb20.jpg.jpg"],
-    "descricao": "Tampa metálica de arrefecimento Unick com mola de alívio calibrada (1.1 Bar) e vedação dupla em borracha nitrílica resistente a altas temperaturas.",
+    "imagens": ["images/cards/tampa-radiador-hb20.jpg.jpg"],
+    "descricao": "Produzida pela Unick — uma das fabricantes mais tradicionais e respeitadas do Brasil em tampas automotivas de precisão —, esta tampa metálica de radiador controla rigorosamente a pressão do sistema de arrefecimento em 1.1 Bar. Sua válvula dupla de alívio e retorno calibrada impede a perda por evaporação do líquido aditivado, eleva o ponto de ebulição da água e protege o motor contra superaquecimento severo e queima de junta do cabeçote nas linhas Hyundai e Toyota.",
+    "beneficios": [
+      "Mola calibrada com precisão de 1.1 Bar: mantém a pressurização exata exigida pelo motor",
+      "Vedação dupla em borracha nitrílica resistente a calor intenso e aditivos (etilenoglicol)",
+      "Corpo em aço estampado com tratamento anticorrosivo de longa durabilidade",
+      "Encaixe baioneta firme no bocal padrão asiático sem vazamentos laterais"
+    ],
+    "sintomasTroca": [
+      "Nível do líquido de arrefecimento baixando com frequência sem vazamento aparente no chão",
+      "Marcas esbranquiçadas ou rosadas de aditivo seco ao redor do bocal do radiador",
+      "Borracha de vedação ressecada, rachada ou mola central sem pressão"
+    ],
     "itensInclusos": [
-      "01x Tampa metálica pressurizada do radiador (1.1 Bar)",
-      "Recomendação: jamais abra a tampa com o motor quente"
+      "01x Tampa metálica pressurizada do radiador Unick (1.1 Bar)",
+      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
+    ],
+    "recomendacoesInstalacao": [
+      "ATENÇÃO DE SEGURANÇA: Jamais abra a tampa do radiador com o motor quente — aguarde o resfriamento completo para evitar queimaduras graves por vapor sob pressão.",
+      "Limpe a borda do bocal do radiador com um pano limpo antes de encaixar a tampa nova.",
+      "Confira sempre se a pressão gravada na sua tampa antiga é de 1.1 Bar antes da substituição."
     ],
     "aplicacao": [
       { "montadora": "Hyundai", "modelo": "HB20 / HB20S 1.0 e 1.6", "anos": "2012 a 2022", "posicao": "Bocal do Radiador (1.1 Bar)" },
@@ -149,11 +224,14 @@
     ],
     "fichaTecnica": {
       "Fabricante": "Unick",
-      "Código SKU / APK": "APK-55210",
-      "Pressão Nominal": "1.1 Bar",
+      "Linha / Divisão": "Unick Tampas e Arrefecimento",
+      "Cód.": "55210",
+      "Pressão Nominal Calibrada": "1.1 Bar",
       "Tipo de Encaixe": "Baioneta Padrão Asiático",
-      "Quantidade na Embalagem": "01 Unidade",
-      "Garantia": "90 dias (3 meses)"
+      "Material": "Aço Estampado Anticorrosivo e Borracha Nitrílica",
+      "Unidade de Venda": "01 Unidade",
+      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
+      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
     }
   },
   {
