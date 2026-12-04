@@ -1471,7 +1471,7 @@ async function calcularFreteCarrinho() {
       valorPac = 11.90;
       valorExpresso = 16.90;
       prazoPac = '2 a 4 dias úteis';
-      prazoExpresso = '1 a 2 dias úteis';
+      prazoExpresso = ' 1 a 2 dias úteis';
     } else if (ufsSudeste.includes(dados.uf) || ufsSulCentro.includes(dados.uf)) {
       valorPac = 17.90;
       valorExpresso = 25.90;
@@ -1482,8 +1482,8 @@ async function calcularFreteCarrinho() {
     estadoCheckoutCarrinho.cep = dados.cep;
     estadoCheckoutCarrinho.enderecoResumo = `${dados.localidade}/${dados.uf}`;
     estadoCheckoutCarrinho.opcoesFrete = [
-      { id: 'expresso', nome: '⚡ Entrega Rápida (SEDEX / Transportadora)', prazo: prazoExpresso, valor: valorExpresso },
-      { id: 'pac', nome: '📦 Econômico (PAC)', prazo: prazoPac, valor: valorPac }
+      { id: 'expresso', nome: ' Entrega Rápida (SEDEX / Transportadora)', prazo: prazoExpresso, valor: valorExpresso },
+      { id: 'pac', nome: ' Econômico (PAC)', prazo: prazoPac, valor: valorPac }
     ];
     estadoCheckoutCarrinho.freteSelecionado = estadoCheckoutCarrinho.opcoesFrete[0];
 
@@ -1687,31 +1687,26 @@ function atualizarResumoFinanceiroCarrinho() {
     `(Economia de ${formatarMoedaBRL(descontoPixExtra)} no pagamento via PIX)`;
 }
 
+const CHAVE_STORAGE_ESTADO_CHECKOUT = 'shopping_pecas_checkout_estado';
+
+function salvarEstadoCheckoutStorage() {
+  localStorage.setItem(CHAVE_STORAGE_ESTADO_CHECKOUT, JSON.stringify(estadoCheckoutCarrinho));
+}
+
 function finalizarPedidoSeguranca() {
   const itens = lerCarrinhoStorage();
   if (itens.length === 0) return;
 
-  const listaTexto = itens
-    .map(i => `• ${i.quantidade}x [${i.sku}] ${i.titulo} — ${formatarMoedaBRL(i.precoNumerico * i.quantidade)}`)
-    .join('\n');
+  // Se o cliente digitou o CEP no campo mas esqueceu de clicar em "OK", leva o CEP mesmo assim
+  const inputCep = document.getElementById('carrinho-input-cep');
+  if (!estadoCheckoutCarrinho.cep && inputCep && inputCep.value.replace(/\D/g, '').length === 8) {
+    estadoCheckoutCarrinho.cep = inputCep.value.trim();
+  }
 
-  const freteTexto = estadoCheckoutCarrinho.freteSelecionado
-    ? `${estadoCheckoutCarrinho.freteSelecionado.nome} p/ ${estadoCheckoutCarrinho.enderecoResumo} (${estadoCheckoutCarrinho.cep}): ${formatarMoedaBRL(estadoCheckoutCarrinho.freteSelecionado.valor)}`
-    : 'Frete a confirmar';
-
-  const cupomTexto = estadoCheckoutCarrinho.cupomAtivo
-    ? `\nCupom aplicado: ${estadoCheckoutCarrinho.cupomAtivo.codigo} (-${estadoCheckoutCarrinho.cupomAtivo.percentual}%)`
-    : '';
-
-  const totalPix = document.getElementById('resumo-total-pix')?.textContent || '';
-
-  const mensagem =
-    `Olá! Quero finalizar meu pedido pelo site *Shopping Peças*:\n\n` +
-    `${listaTexto}\n\n` +
-    `🚚 *Entrega:* ${freteTexto}` +
-    `${cupomTexto}\n` +
-    `💰 *Total à vista no PIX:* ${totalPix}`;
-
+  salvarEstadoCheckoutStorage();
+  window.location.href = estaEmSubpasta
+    ? './checkout.html?etapa=identificacao'
+    : './pages/checkout.html?etapa=identificacao';
 }
 
 // Inicialização na ordem segura (depois que todas as variáveis acima já existem)
@@ -2071,3 +2066,861 @@ function renderizarPaginaConta() {
 // Inicializa o Dropdown da Navbar e a página Minha Conta
 configurarDropdownContaGlobal();
 renderizarPaginaConta();
+
+// ============================================================================
+// 12. CENTRAL INSTITUCIONAL (Troca dinâmica das 6 abas via clique ou URL ?aba=)
+// ============================================================================
+const TITULOS_ABAS_INSTITUCIONAL = {
+  'quem-somos': 'Quem Somos',
+  'duvidas': 'Dúvidas Frequentes (FAQ)',
+  'trocas': 'Trocas e Devoluções',
+  'envio': 'Formas de Envio e Prazo',
+  'seguranca': 'Compra Segura e Pagamento',
+  'privacidade': 'Privacidade e LGPD'
+};
+
+function selecionarAbaInstitucional(abaId, atualizarHistorico = true) {
+  const raiz = document.getElementById('pagina-institucional-raiz');
+  if (!raiz) return;
+
+  const chaveValida = TITULOS_ABAS_INSTITUCIONAL[abaId] ? abaId : 'quem-somos';
+
+  // Oculta todos os painéis e exibe apenas a aba selecionada
+  document.querySelectorAll('.painel-institucional').forEach(painel => {
+    painel.classList.toggle('hidden', painel.id !== `aba-${chaveValida}`);
+  });
+
+  // Atualiza destaque visual do menu lateral
+  document.querySelectorAll('.btn-aba-inst').forEach(btn => {
+    const ativo = btn.dataset.abaBtn === chaveValida;
+    btn.className = ativo
+      ? 'btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-red-50 text-red-700'
+      : 'btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer';
+  });
+
+  // Atualiza título da página e breadcrumb
+  const nomeAba = TITULOS_ABAS_INSTITUCIONAL[chaveValida];
+  const breadcrumb = document.getElementById('institucional-breadcrumb-ativo');
+  if (breadcrumb) breadcrumb.textContent = nomeAba;
+  document.title = `${nomeAba} | Shopping Peças`;
+
+  if (atualizarHistorico) {
+    window.history.replaceState({}, '', `?aba=${chaveValida}`);
+    if (window.innerWidth < 1024) {
+      document.getElementById(`aba-${chaveValida}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+}
+
+function iniciarPaginaInstitucional() {
+  if (!document.getElementById('pagina-institucional-raiz')) return;
+  const params = new URLSearchParams(window.location.search);
+  const abaUrl = params.get('aba') || window.location.hash.replace('#', '') || 'quem-somos';
+  selecionarAbaInstitucional(abaUrl, false);
+}
+
+iniciarPaginaInstitucional();
+
+// ============================================================================
+// 13. FLUXO COMPLETO DE CHECKOUT (2. Identificação -> 3. Pagamento -> 4. Confirmação)
+// ============================================================================
+const CHAVE_STORAGE_ENDERECOS = 'shopping_pecas_enderecos';
+const CHAVE_STORAGE_PEDIDOS = 'shopping_pecas_pedidos';
+
+let estadoFluxoCheckout = {
+  etapaAtual: 'identificacao',
+  tipoPessoa: 'PF',
+  dadosFiscais: null,
+  enderecosSalvos: [],
+  idEnderecoSelecionado: null,
+  metodoPagamento: 'pix',
+  ultimoPedidoGerado: null
+};
+
+function lerJsonLocal(chave, padrao) {
+  try {
+    const bruto = localStorage.getItem(chave);
+    return bruto ? JSON.parse(bruto) : padrao;
+  } catch {
+    return padrao;
+  }
+}
+
+function mascaraCpfInput(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 11);
+  v = v.replace(/(\d{3})(\d)/, '$1.$2');
+  v = v.replace(/(\d{3})(\d)/, '$1.$2');
+  v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  input.value = v;
+}
+
+function mascaraCnpjInput(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 14);
+  v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+  v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+  v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+  v = v.replace(/(\d{4})(\d)/, '$1-$2');
+  input.value = v;
+}
+
+function mascaraCartaoInput(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 16);
+  v = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+  input.value = v;
+}
+
+function mascaraValidadeCartao(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 4);
+  if (v.length > 2) v = `${v.slice(0, 2)}/${v.slice(2)}`;
+  input.value = v;
+}
+
+function mostrarErroCheckout(mensagem) {
+  const alerta = document.getElementById('checkout-alerta-erro');
+  if (!alerta) return;
+  if (!mensagem) {
+    alerta.classList.add('hidden');
+    alerta.textContent = '';
+    return;
+  }
+  alerta.textContent = `⚠️ ${mensagem}`;
+  alerta.classList.remove('hidden');
+  alerta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function iniciarPaginaCheckout() {
+  const raiz = document.getElementById('pagina-checkout-raiz');
+  if (!raiz) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const etapaUrl = params.get('etapa') || 'identificacao';
+  const itens = lerCarrinhoStorage();
+
+  // Se o carrinho estiver vazio e não for visualização de pedido recém-confirmado, volta ao carrinho
+  if (itens.length === 0 && etapaUrl !== 'confirmacao') {
+    window.location.href = './carrinho.html';
+    return;
+  }
+
+  // Recupera CEP, Frete e Cupom vindos da página carrinho.html
+  const estadoSalvo = lerJsonLocal('shopping_pecas_checkout_estado', null);
+  if (estadoSalvo) {
+    estadoCheckoutCarrinho = { ...estadoCheckoutCarrinho, ...estadoSalvo };
+  }
+
+  // Pré-preenche dados fiscais se o cliente estiver logado em Minha Conta
+  const usuarioLogado = lerUsuarioLogado();
+  if (usuarioLogado) {
+    document.getElementById('nfe-email').value = usuarioLogado.email || '';
+    if (usuarioLogado.tipoPessoa === 'PJ') {
+      alternarTipoPessoaCheckout('PJ');
+      document.getElementById('nfe-razao-social').value = usuarioLogado.nome || '';
+      document.getElementById('nfe-cnpj').value = usuarioLogado.documento !== '---' ? usuarioLogado.documento : '';
+      document.getElementById('nfe-telefone-pj').value = usuarioLogado.whatsapp !== '---' ? usuarioLogado.whatsapp : '';
+    } else {
+      const partesNome = (usuarioLogado.nome || '').trim().split(' ');
+      document.getElementById('nfe-nome').value = partesNome[0] || '';
+      document.getElementById('nfe-sobrenome').value = partesNome.slice(1).join(' ');
+      document.getElementById('nfe-cpf').value = usuarioLogado.documento !== '---' ? usuarioLogado.documento : '';
+      document.getElementById('nfe-telefone').value = usuarioLogado.whatsapp !== '---' ? usuarioLogado.whatsapp : '';
+      document.getElementById('end-destinatario').value = usuarioLogado.nome || '';
+    }
+  }
+
+  // Carrega endereços salvos ou pré-preenche o CEP calculado lá no carrinho
+  estadoFluxoCheckout.enderecosSalvos = lerJsonLocal(CHAVE_STORAGE_ENDERECOS, []);
+
+  if (estadoFluxoCheckout.enderecosSalvos.length > 0) {
+    const cepCarrinhoLimpo = (estadoCheckoutCarrinho.cep || '').replace(/\D/g, '');
+    const enderecoMesmoCep = estadoFluxoCheckout.enderecosSalvos.find(
+      e => e.cep.replace(/\D/g, '') === cepCarrinhoLimpo
+    );
+    const escolhido = enderecoMesmoCep || estadoFluxoCheckout.enderecosSalvos[0];
+    estadoFluxoCheckout.idEnderecoSelecionado = escolhido.id;
+    renderizarEnderecosSalvosCheckout();
+    recalcularFretePorCepCheckout(escolhido.cep);
+  } else if (estadoCheckoutCarrinho.cep) {
+    const campoCep = document.getElementById('end-cep');
+    campoCep.value = estadoCheckoutCarrinho.cep;
+    aoDigitarCepIdentificacao(estadoCheckoutCarrinho.cep, true);
+  }
+
+  renderizarResumoLateralCheckout();
+  irParaEtapaCheckout(etapaUrl === 'pagamento' ? 'identificacao' : etapaUrl, false);
+}
+
+function alternarTipoPessoaCheckout(tipo) {
+  estadoFluxoCheckout.tipoPessoa = tipo;
+  const btnPf = document.getElementById('chk-btn-pf');
+  const btnPj = document.getElementById('chk-btn-pj');
+  const blocoPf = document.getElementById('campos-nfe-pf');
+  const blocoPj = document.getElementById('campos-nfe-pj');
+
+  if (tipo === 'PJ') {
+    blocoPf.classList.add('hidden');
+    blocoPj.classList.remove('hidden');
+    btnPj.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-zinc-900 text-white transition cursor-pointer';
+    btnPf.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-600 hover:text-zinc-900 transition cursor-pointer';
+  } else {
+    blocoPj.classList.add('hidden');
+    blocoPf.classList.remove('hidden');
+    btnPf.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-zinc-900 text-white transition cursor-pointer';
+    btnPj.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-600 hover:text-zinc-900 transition cursor-pointer';
+  }
+}
+
+function alternarIeIsentoCheckout(checkbox) {
+  const inputIe = document.getElementById('nfe-ie');
+  if (checkbox.checked) {
+    inputIe.value = 'ISENTO';
+    inputIe.disabled = true;
+  } else {
+    inputIe.value = '';
+    inputIe.disabled = false;
+    inputIe.focus();
+  }
+}
+
+function alternarSemNumeroEndereco(checkbox) {
+  const inputNumero = document.getElementById('end-numero');
+  if (checkbox.checked) {
+    inputNumero.value = 'S/N';
+    inputNumero.disabled = true;
+  } else {
+    inputNumero.value = '';
+    inputNumero.disabled = false;
+    inputNumero.focus();
+  }
+}
+
+// Puxa rua, bairro, cidade e UF automaticamente pelo CEP e foca no campo *Número
+async function aoDigitarCepIdentificacao(valorCep, veioDoCarrinho = false) {
+  const cepLimpo = (valorCep || '').replace(/\D/g, '');
+  const statusEl = document.getElementById('end-status-cep');
+  if (cepLimpo.length !== 8) return;
+
+  statusEl.textContent = 'Buscando endereço pelo CEP...';
+  statusEl.className = 'text-xs font-semibold text-zinc-500 pb-2';
+
+  try {
+    const dados = await consultarEnderecoPorCep(cepLimpo);
+    if (dados.naoEncontrado) {
+      statusEl.textContent = '❌ CEP não encontrado. Confira os números.';
+      statusEl.className = 'text-xs font-bold text-red-600 pb-2';
+      return;
+    }
+
+    document.getElementById('end-logradouro').value = dados.logradouro || '';
+    document.getElementById('end-bairro').value = dados.bairro || '';
+    document.getElementById('end-cidade').value = dados.localidade || '';
+    document.getElementById('end-uf').value = dados.uf || '';
+
+    statusEl.textContent = veioDoCarrinho
+      ? `✓ CEP ${dados.cep} importado do carrinho! Preencha apenas o Número e quem vai receber.`
+      : `✓ Endereço localizado em ${dados.localidade}/${dados.uf}. Informe o Número.`;
+    statusEl.className = 'text-xs font-bold text-emerald-700 pb-2';
+
+    document.getElementById('end-numero')?.focus();
+  } catch {
+    statusEl.textContent = '⚠️ Preencha rua e bairro manualmente.';
+  }
+}
+
+function calcularTabelaFretePorUf(uf, cepFormatado, cidade) {
+  const ufsSudeste = ['SP', 'RJ', 'MG', 'ES'];
+  const ufsSulCentro = ['PR', 'SC', 'RS', 'DF', 'GO', 'MS', 'MT'];
+
+  let valorPac = 24.90, valorExpresso = 36.90;
+  let prazoPac = '5 a 8 dias úteis', prazoExpresso = '2 a 4 dias úteis';
+
+  if (uf === 'SP') {
+    valorPac = 11.90; valorExpresso = 16.90;
+    prazoPac = '2 a 4 dias úteis'; prazoExpresso = '1 a 2 dias úteis';
+  } else if (ufsSudeste.includes(uf) || ufsSulCentro.includes(uf)) {
+    valorPac = 17.90; valorExpresso = 25.90;
+    prazoPac = '4 a 6 dias úteis'; prazoExpresso = '2 a 3 dias úteis';
+  }
+
+  const idAnterior = estadoCheckoutCarrinho.freteSelecionado?.id || 'expresso';
+  estadoCheckoutCarrinho.cep = cepFormatado;
+  estadoCheckoutCarrinho.enderecoResumo = `${cidade}/${uf}`;
+  estadoCheckoutCarrinho.opcoesFrete = [
+    { id: 'expresso', nome: ' Entrega Rápida (SEDEX / Transportadora)', prazo: prazoExpresso, valor: valorExpresso },
+    { id: 'pac', nome: '  Econômico (PAC - Correios) ', prazo: prazoPac, valor: valorPac }
+  ];
+  estadoCheckoutCarrinho.freteSelecionado =
+    estadoCheckoutCarrinho.opcoesFrete.find(f => f.id === idAnterior) || estadoCheckoutCarrinho.opcoesFrete[0];
+
+  salvarEstadoCheckoutStorage();
+  renderizarOpcoesFreteCheckout();
+  renderizarResumoLateralCheckout();
+}
+
+async function recalcularFretePorCepCheckout(cep) {
+  const cepLimpo = (cep || '').replace(/\D/g, '');
+  if (cepLimpo.length !== 8) return;
+  const endSalvo = estadoFluxoCheckout.enderecosSalvos.find(e => e.id === estadoFluxoCheckout.idEnderecoSelecionado);
+  if (endSalvo && endSalvo.uf) {
+    calcularTabelaFretePorUf(endSalvo.uf, endSalvo.cep, endSalvo.cidade);
+    return;
+  }
+  const dados = await consultarEnderecoPorCep(cepLimpo);
+  if (!dados.naoEncontrado) {
+    calcularTabelaFretePorUf(dados.uf, dados.cep, dados.localidade);
+  }
+}
+
+function renderizarOpcoesFreteCheckout() {
+  const bloco = document.getElementById('checkout-bloco-frete-opcoes');
+  const lista = document.getElementById('checkout-lista-fretes');
+  if (!bloco || !lista || estadoCheckoutCarrinho.opcoesFrete.length === 0) return;
+
+  bloco.classList.remove('hidden');
+  lista.innerHTML = estadoCheckoutCarrinho.opcoesFrete.map(op => {
+    const ativo = estadoCheckoutCarrinho.freteSelecionado?.id === op.id;
+    return `
+      <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+        ativo ? 'border-red-600 bg-red-50/40' : 'border-slate-200 bg-white hover:border-slate-300'
+      }">
+        <span class="flex items-center gap-2.5">
+          <input type="radio" name="frete-checkout" value="${op.id}" ${ativo ? 'checked' : ''}
+            onchange="selecionarFreteNoCheckout('${op.id}')" class="accent-red-600 w-4 h-4" />
+          <span>
+            <strong class="block text-xs text-zinc-900">${op.nome}</strong>
+            <span class="text-[11px] text-zinc-500">${op.prazo}</span>
+          </span>
+        </span>
+        <strong class="text-sm font-extrabold text-zinc-900">${formatarMoedaBRL(op.valor)}</strong>
+      </label>
+    `;
+  }).join('');
+}
+
+function selecionarFreteNoCheckout(idFrete) {
+  const op = estadoCheckoutCarrinho.opcoesFrete.find(f => f.id === idFrete);
+  if (!op) return;
+  estadoCheckoutCarrinho.freteSelecionado = op;
+  salvarEstadoCheckoutStorage();
+  renderizarOpcoesFreteCheckout();
+  renderizarResumoLateralCheckout();
+}
+
+function salvarEnderecoCheckout() {
+  mostrarErroCheckout('');
+  const cep = document.getElementById('end-cep').value.trim();
+  const logradouro = document.getElementById('end-logradouro').value.trim();
+  const numero = document.getElementById('end-numero').value.trim();
+  const complemento = document.getElementById('end-complemento').value.trim();
+  const bairro = document.getElementById('end-bairro').value.trim();
+  const cidade = document.getElementById('end-cidade').value.trim();
+  const uf = document.getElementById('end-uf').value.trim().toUpperCase();
+  const destinatario = document.getElementById('end-destinatario').value.trim();
+
+  if (cep.replace(/\D/g, '').length !== 8 || !logradouro || !numero || !bairro || !cidade || !uf || !destinatario) {
+    mostrarErroCheckout('Preencha todos os campos obrigatórios (*) do endereço (incluindo Número e Quem vai receber).');
+    return;
+  }
+
+  const novoEnd = {
+    id: `end_${Date.now()}`,
+    cep,
+    logradouro,
+    numero,
+    complemento,
+    bairro,
+    cidade,
+    uf,
+    destinatario
+  };
+
+  estadoFluxoCheckout.enderecosSalvos.unshift(novoEnd);
+  estadoFluxoCheckout.idEnderecoSelecionado = novoEnd.id;
+  localStorage.setItem(CHAVE_STORAGE_ENDERECOS, JSON.stringify(estadoFluxoCheckout.enderecosSalvos));
+
+  renderizarEnderecosSalvosCheckout();
+  calcularTabelaFretePorUf(uf, cep, cidade);
+}
+
+function renderizarEnderecosSalvosCheckout() {
+  const listaEl = document.getElementById('lista-enderecos-salvos');
+  const formBloco = document.getElementById('bloco-form-endereco');
+  const btnNovo = document.getElementById('btn-abrir-novo-endereco');
+  if (!listaEl || !formBloco) return;
+
+  if (estadoFluxoCheckout.enderecosSalvos.length === 0) {
+    listaEl.classList.add('hidden');
+    formBloco.classList.remove('hidden');
+    btnNovo.classList.add('hidden');
+    return;
+  }
+
+  formBloco.classList.add('hidden');
+  listaEl.classList.remove('hidden');
+  btnNovo.classList.remove('hidden');
+
+  listaEl.innerHTML = estadoFluxoCheckout.enderecosSalvos.map(end => {
+    const selecionado = end.id === estadoFluxoCheckout.idEnderecoSelecionado;
+    const comp = end.complemento ? ` (${end.complemento})` : '';
+    return `
+      <div onclick="selecionarEnderecoSalvo('${end.id}')"
+        class="p-4 rounded-xl border-2 cursor-pointer transition flex items-start justify-between gap-3 ${
+          selecionado ? 'border-red-600 bg-red-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'
+        }">
+        <div class="flex items-start gap-3">
+          <input type="radio" name="endereco-salvo" ${selecionado ? 'checked' : ''} class="mt-1 accent-red-600 w-4 h-4" />
+          <div class="text-xs space-y-0.5">
+            <p class="font-extrabold text-sm text-zinc-900">${end.logradouro}, ${end.numero}${comp}</p>
+            <p class="text-zinc-600">${end.bairro} — ${end.cidade}/${end.uf} • CEP ${end.cep}</p>
+            <p class="text-zinc-500 font-semibold">Recebedor: ${end.destinatario}</p>
+          </div>
+        </div>
+        <button type="button" onclick="event.stopPropagation(); removerEnderecoSalvo('${end.id}')"
+          class="text-[11px] font-bold text-zinc-400 hover:text-red-600 cursor-pointer">
+          Excluir
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function selecionarEnderecoSalvo(id) {
+  estadoFluxoCheckout.idEnderecoSelecionado = id;
+  renderizarEnderecosSalvosCheckout();
+  const end = estadoFluxoCheckout.enderecosSalvos.find(e => e.id === id);
+  if (end) calcularTabelaFretePorUf(end.uf, end.cep, end.cidade);
+}
+
+function removerEnderecoSalvo(id) {
+  estadoFluxoCheckout.enderecosSalvos = estadoFluxoCheckout.enderecosSalvos.filter(e => e.id !== id);
+  localStorage.setItem(CHAVE_STORAGE_ENDERECOS, JSON.stringify(estadoFluxoCheckout.enderecosSalvos));
+  if (estadoFluxoCheckout.idEnderecoSelecionado === id) {
+    estadoFluxoCheckout.idEnderecoSelecionado = estadoFluxoCheckout.enderecosSalvos[0]?.id || null;
+  }
+  renderizarEnderecosSalvosCheckout();
+  if (estadoFluxoCheckout.idEnderecoSelecionado) {
+    selecionarEnderecoSalvo(estadoFluxoCheckout.idEnderecoSelecionado);
+  }
+}
+
+function abrirFormularioNovoEndereco() {
+  document.getElementById('bloco-form-endereco').classList.remove('hidden');
+  document.getElementById('btn-cancelar-novo-endereco').classList.remove('hidden');
+  document.getElementById('titulo-form-endereco').textContent = 'Cadastrar novo endereço de entrega';
+  ['end-cep', 'end-logradouro', 'end-numero', 'end-complemento', 'end-bairro', 'end-cidade', 'end-uf'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.disabled = false; }
+  });
+  document.getElementById('end-sem-numero').checked = false;
+  document.getElementById('end-cep').focus();
+}
+
+function cancelarNovoEndereco() {
+  document.getElementById('bloco-form-endereco').classList.add('hidden');
+}
+
+function validarDadosIdentificacao() {
+  const email = document.getElementById('nfe-email').value.trim().toLowerCase();
+  if (!email || !email.includes('@')) {
+    mostrarErroCheckout('Informe um e-mail válido para receber a Nota Fiscal e o rastreamento.');
+    return null;
+  }
+
+  let fiscal = null;
+  if (estadoFluxoCheckout.tipoPessoa === 'PF') {
+    const nome = document.getElementById('nfe-nome').value.trim();
+    const sobrenome = document.getElementById('nfe-sobrenome').value.trim();
+    const cpf = document.getElementById('nfe-cpf').value.trim();
+    const telefone = document.getElementById('nfe-telefone').value.trim();
+
+    if (!nome || !sobrenome || cpf.replace(/\D/g, '').length !== 11 || telefone.replace(/\D/g, '').length < 10) {
+      mostrarErroCheckout('Preencha Nome, Sobrenome, CPF válido (11 dígitos) e WhatsApp para a Nota Fiscal.');
+      return null;
+    }
+    fiscal = { tipoPessoa: 'PF', nomeCompleto: `${nome} ${sobrenome}`, documento: cpf, ie: null, telefone, email };
+  } else {
+    const razao = document.getElementById('nfe-razao-social').value.trim();
+    const cnpj = document.getElementById('nfe-cnpj').value.trim();
+    const ie = document.getElementById('nfe-ie').value.trim();
+    const resp = document.getElementById('nfe-responsavel-pj').value.trim();
+    const telefone = document.getElementById('nfe-telefone-pj').value.trim();
+
+    if (!razao || cnpj.replace(/\D/g, '').length !== 14 || !ie || !resp || telefone.replace(/\D/g, '').length < 10) {
+      mostrarErroCheckout('Para CNPJ, preencha Razão Social, CNPJ (14 dígitos), Inscrição Estadual (ou marque Isento), Responsável e WhatsApp.');
+      return null;
+    }
+    fiscal = { tipoPessoa: 'PJ', nomeCompleto: razao, responsavel: resp, documento: cnpj, ie, telefone, email };
+  }
+
+  // Se o cliente preencheu o formulário de endereço mas esqueceu de clicar em "Confirmar este Endereço", tenta confirmar automaticamente
+  if (!estadoFluxoCheckout.idEnderecoSelecionado) {
+    salvarEnderecoCheckout();
+  }
+
+  const enderecoAtivo = estadoFluxoCheckout.enderecosSalvos.find(e => e.id === estadoFluxoCheckout.idEnderecoSelecionado);
+  if (!enderecoAtivo) {
+    mostrarErroCheckout('Confirme o endereço de entrega antes de avançar para o pagamento.');
+    return null;
+  }
+
+  if (!estadoCheckoutCarrinho.freteSelecionado) {
+    calcularTabelaFretePorUf(enderecoAtivo.uf, enderecoAtivo.cep, enderecoAtivo.cidade);
+  }
+
+  return { fiscal, endereco: enderecoAtivo };
+}
+
+function calcularTotaisCheckout() {
+  const itens = lerCarrinhoStorage();
+  const qtdTotal = itens.reduce((acc, i) => acc + (Number(i.quantidade) || 1), 0);
+  const subtotal = itens.reduce((acc, i) => acc + ((Number(i.precoNumerico) || 0) * (Number(i.quantidade) || 1)), 0);
+  const descontoCupom = estadoCheckoutCarrinho.cupomAtivo
+    ? subtotal * (estadoCheckoutCarrinho.cupomAtivo.percentual / 100)
+    : 0;
+  const produtosLiquido = Math.max(0, subtotal - descontoCupom);
+  const frete = estadoCheckoutCarrinho.freteSelecionado?.valor || 0;
+  const totalPrazo = produtosLiquido + frete;
+  const totalPix = (produtosLiquido * 0.95) + frete;
+
+  return { itens, qtdTotal, subtotal, descontoCupom, frete, totalPrazo, totalPix };
+}
+
+function renderizarResumoLateralCheckout() {
+  const listaItens = document.getElementById('checkout-resumo-itens');
+  if (!listaItens) return;
+
+  const t = calcularTotaisCheckout();
+  listaItens.innerHTML = t.itens.map(item => `
+    <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+      <div class="min-w-0">
+        <p class="font-bold text-zinc-900 truncate">${item.quantidade}x ${item.titulo}</p>
+        <span class="text-[10px] text-zinc-400">SKU: ${item.sku}</span>
+      </div>
+      <strong class="text-zinc-800 shrink-0">${formatarMoedaBRL(item.precoNumerico * item.quantidade)}</strong>
+    </div>
+  `).join('');
+
+  document.getElementById('chk-qtd-itens').textContent = t.qtdTotal;
+  document.getElementById('chk-subtotal').textContent = formatarMoedaBRL(t.subtotal);
+
+  const linhaCupom = document.getElementById('chk-linha-cupom');
+  if (t.descontoCupom > 0 && estadoCheckoutCarrinho.cupomAtivo) {
+    linhaCupom.classList.remove('hidden');
+    document.getElementById('chk-nome-cupom').textContent = estadoCheckoutCarrinho.cupomAtivo.codigo;
+    document.getElementById('chk-valor-cupom').textContent = `- ${formatarMoedaBRL(t.descontoCupom)}`;
+  } else {
+    linhaCupom.classList.add('hidden');
+  }
+
+  document.getElementById('chk-frete').textContent = estadoCheckoutCarrinho.freteSelecionado
+    ? formatarMoedaBRL(t.frete)
+    : 'Confirme o CEP';
+  document.getElementById('chk-total-prazo').textContent = formatarMoedaBRL(t.totalPrazo);
+  document.getElementById('chk-total-pix').textContent = formatarMoedaBRL(t.totalPix);
+
+  // Atualiza valores nas abas de pagamento
+  const abaPixValor = document.getElementById('valor-destaque-aba-pix');
+  if (abaPixValor) abaPixValor.textContent = formatarMoedaBRL(t.totalPix);
+  const abaBoletoValor = document.getElementById('valor-destaque-aba-boleto');
+  if (abaBoletoValor) abaBoletoValor.textContent = formatarMoedaBRL(t.totalPrazo);
+
+  const selectParcelas = document.getElementById('cartao-parcelas');
+  if (selectParcelas) {
+    selectParcelas.innerHTML = [1, 2, 3].map(n =>
+      `<option value="${n}">${n}x de ${formatarMoedaBRL(t.totalPrazo / n)} sem juros</option>`
+    ).join('');
+  }
+}
+
+function avancarParaPagamento() {
+  if (estadoFluxoCheckout.etapaAtual === 'pagamento') {
+    concluirPedidoCheckout();
+    return;
+  }
+
+  const validado = validarDadosIdentificacao();
+  if (!validado) return;
+
+  estadoFluxoCheckout.dadosFiscais = validado.fiscal;
+
+  const end = validado.endereco;
+  const comp = end.complemento ? ` (${end.complemento})` : '';
+  document.getElementById('resumo-pag-cliente').textContent =
+    `${validado.fiscal.nomeCompleto} • ${validado.fiscal.documento} (${validado.fiscal.email})`;
+  document.getElementById('resumo-pag-endereco').textContent =
+    `Entrega: ${end.logradouro}, ${end.numero}${comp} — ${end.bairro}, ${end.cidade}/${end.uf} (CEP ${end.cep}) • Recebedor: ${end.destinatario}`;
+  document.getElementById('resumo-pag-frete').textContent =
+    `Frete escolhido: ${estadoCheckoutCarrinho.freteSelecionado.nome} (${estadoCheckoutCarrinho.freteSelecionado.prazo}) — ${formatarMoedaBRL(estadoCheckoutCarrinho.freteSelecionado.valor)}`;
+
+  irParaEtapaCheckout('pagamento');
+}
+
+function selecionarMetodoPagamento(metodo) {
+  estadoFluxoCheckout.metodoPagamento = metodo;
+  ['pix', 'cartao', 'boleto'].forEach(m => {
+    const painel = document.getElementById(`painel-pag-${m}`);
+    const botao = document.getElementById(`btn-metodo-${m}`);
+    const ativo = m === metodo;
+    painel.classList.toggle('hidden', !ativo);
+    botao.className = ativo
+      ? 'p-4 rounded-xl border-2 border-red-600 bg-red-50/40 text-left transition cursor-pointer space-y-1'
+      : 'p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition cursor-pointer space-y-1';
+  });
+}
+
+function alternarTitularCartao(checkbox) {
+  document.getElementById('bloco-cpf-titular-cartao').classList.toggle('hidden', checkbox.checked);
+}
+
+function voltarEtapaCheckout() {
+  if (estadoFluxoCheckout.etapaAtual === 'pagamento') {
+    irParaEtapaCheckout('identificacao');
+  } else {
+    window.location.href = './carrinho.html';
+  }
+}
+
+function irParaEtapaCheckout(etapa, atualizarUrl = true) {
+  mostrarErroCheckout('');
+  estadoFluxoCheckout.etapaAtual = etapa;
+
+  const layoutColunas = document.getElementById('checkout-layout-colunas');
+  const secIdentificacao = document.getElementById('etapa-identificacao');
+  const secPagamento = document.getElementById('etapa-pagamento');
+  const secConfirmacao = document.getElementById('etapa-confirmacao');
+  const btnPrincipal = document.getElementById('btn-acao-principal-checkout');
+  const btnVoltar = document.getElementById('btn-voltar-etapa-checkout');
+
+  // Atualiza barra superior de etapas
+  const configurarPasso = (idLi, idBola, numero, estado) => {
+    const li = document.getElementById(idLi);
+    const bola = document.getElementById(idBola);
+    if (estado === 'concluido') {
+      li.className = 'flex items-center justify-center gap-2 text-emerald-700';
+      bola.className = 'w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] shrink-0';
+      bola.textContent = '✓';
+    } else if (estado === 'ativo') {
+      li.className = 'flex items-center justify-center gap-2 text-red-600';
+      bola.className = 'w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-[11px] shrink-0';
+      bola.textContent = numero;
+    } else {
+      li.className = 'flex items-center justify-center gap-2 text-zinc-400';
+      bola.className = 'w-6 h-6 rounded-full bg-slate-200 text-zinc-500 flex items-center justify-center text-[11px] shrink-0';
+      bola.textContent = numero;
+    }
+  };
+
+  if (etapa === 'identificacao') {
+    layoutColunas.classList.remove('hidden');
+    secIdentificacao.classList.remove('hidden');
+    secPagamento.classList.add('hidden');
+    secConfirmacao.classList.add('hidden');
+    btnPrincipal.textContent = 'Ir para o Pagamento →';
+    btnVoltar.textContent = '← Voltar ao Carrinho';
+    document.title = 'Identificação | Checkout Shopping Peças';
+
+    configurarPasso('step-indicador-identificacao', 'step-bolinha-identificacao', '2', 'ativo');
+    configurarPasso('step-indicador-pagamento', 'step-bolinha-pagamento', '3', 'pendente');
+    configurarPasso('step-indicador-confirmacao', 'step-bolinha-confirmacao', '4', 'pendente');
+  } else if (etapa === 'pagamento') {
+    layoutColunas.classList.remove('hidden');
+    secIdentificacao.classList.add('hidden');
+    secPagamento.classList.remove('hidden');
+    secConfirmacao.classList.add('hidden');
+    btnPrincipal.textContent = '✓ Finalizar Pedido';
+    btnVoltar.textContent = '← Voltar para Identificação';
+    document.title = 'Pagamento | Checkout Shopping Peças';
+
+    configurarPasso('step-indicador-identificacao', 'step-bolinha-identificacao', '2', 'concluido');
+    configurarPasso('step-indicador-pagamento', 'step-bolinha-pagamento', '3', 'ativo');
+    configurarPasso('step-indicador-confirmacao', 'step-bolinha-confirmacao', '4', 'pendente');
+  } else if (etapa === 'confirmacao') {
+    layoutColunas.classList.add('hidden');
+    secConfirmacao.classList.remove('hidden');
+    document.title = 'Pedido Confirmado! | Shopping Peças';
+
+    configurarPasso('step-indicador-identificacao', 'step-bolinha-identificacao', '2', 'concluido');
+    configurarPasso('step-indicador-pagamento', 'step-bolinha-pagamento', '3', 'concluido');
+    configurarPasso('step-indicador-confirmacao', 'step-bolinha-confirmacao', '4', 'concluido');
+  }
+
+  if (atualizarUrl) {
+    window.history.pushState({ etapa }, '', `?etapa=${etapa}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function concluirPedidoCheckout() {
+  mostrarErroCheckout('');
+  const metodo = estadoFluxoCheckout.metodoPagamento;
+
+  let detalhesPagamento = { modalidade: 'PIX à Vista (5% OFF)' };
+
+  if (metodo === 'cartao') {
+    const num = document.getElementById('cartao-numero').value.replace(/\D/g, '');
+    const val = document.getElementById('cartao-validade').value.trim();
+    const cvv = document.getElementById('cartao-cvv').value.trim();
+    const nome = document.getElementById('cartao-nome').value.trim();
+    const parcelas = parseInt(document.getElementById('cartao-parcelas').value, 10) || 1;
+    const mesmoTitular = document.getElementById('cartao-mesmo-titular').checked;
+    const docTitular = document.getElementById('cartao-doc-titular').value.trim();
+
+    if (num.length < 15 || val.length !== 5 || cvv.length < 3 || !nome || (!mesmoTitular && docTitular.replace(/\D/g, '').length < 11)) {
+      mostrarErroCheckout('Verifique os dados do Cartão de Crédito (Número, Validade MM/AA, CVV, Nome e CPF/CNPJ do titular).');
+      return;
+    }
+
+    detalhesPagamento = {
+      modalidade: `Cartão de Crédito (${parcelas}x sem juros)`,
+      finalCartao: num.slice(-4),
+      parcelas
+    };
+  } else if (metodo === 'boleto') {
+    detalhesPagamento = { modalidade: 'Boleto Bancário à Vista' };
+  }
+
+  const t = calcularTotaisCheckout();
+  const endereco = estadoFluxoCheckout.enderecosSalvos.find(e => e.id === estadoFluxoCheckout.idEnderecoSelecionado);
+  const codigoPedido = `SP-2026${Math.floor(1000 + Math.random() * 9000)}`;
+  const valorFinalCobrado = metodo === 'pix' ? t.totalPix : t.totalPrazo;
+
+  // Estrutura pronta para integração futura com API Wake / Bling ERP + Aba "Meus Pedidos"
+  const novoPedido = {
+    numeroPedido: codigoPedido,
+    criadoEm: new Date().toISOString(),
+    dataFormatada: new Date().toLocaleDateString('pt-BR'),
+    cliente: estadoFluxoCheckout.dadosFiscais,
+    entrega: {
+      endereco,
+      frete: estadoCheckoutCarrinho.freteSelecionado
+    },
+    pagamento: {
+      tipo: metodo,
+      descricao: detalhesPagamento.modalidade,
+      valorTotal: valorFinalCobrado
+    },
+    itens: t.itens,
+    statusAtual: 'pagamento_confirmado',
+    etapasRastreio: [
+      { slug: 'pagamento_confirmado', titulo: 'Pagamento Confirmado', concluido: true, data: new Date().toLocaleString('pt-BR') },
+      { slug: 'nfe_gerada', titulo: 'Nota Fiscal Gerada', concluido: false, data: null },
+      { slug: 'pecas_separadas', titulo: 'Peças Separadas', concluido: false, data: null },
+      { slug: 'transportadora', titulo: 'Entregue à Transportadora', concluido: false, data: null },
+      { slug: 'saiu_entrega', titulo: 'Saiu para Entrega', concluido: false, data: null },
+      { slug: 'entregue', titulo: 'Entregue', concluido: false, data: null }
+    ]
+  };
+
+  console.info('[HOMOLOGAÇÃO WAKE / BLING] Payload estruturado para contabilização:', novoPedido);
+
+  const listaPedidos = lerJsonLocal(CHAVE_STORAGE_PEDIDOS, []);
+  listaPedidos.unshift(novoPedido);
+  localStorage.setItem(CHAVE_STORAGE_PEDIDOS, JSON.stringify(listaPedidos));
+
+  // Se o visitante ainda não estava logado, vincula a sessão aos dados da compra para ele já acessar Meus Pedidos
+  if (!lerUsuarioLogado()) {
+    salvarUsuarioLogado({
+      nome: estadoFluxoCheckout.dadosFiscais.nomeCompleto,
+      documento: estadoFluxoCheckout.dadosFiscais.documento,
+      whatsapp: estadoFluxoCheckout.dadosFiscais.telefone,
+      email: estadoFluxoCheckout.dadosFiscais.email,
+      tipoPessoa: estadoFluxoCheckout.dadosFiscais.tipoPessoa
+    });
+  }
+
+  // Limpa o carrinho após fechar o pedido
+  salvarCarrinhoStorage([]);
+  localStorage.removeItem('shopping_pecas_checkout_estado');
+
+  estadoFluxoCheckout.ultimoPedidoGerado = novoPedido;
+  preencherTelaConfirmacao(novoPedido);
+  irParaEtapaCheckout('confirmacao');
+}
+
+function preencherTelaConfirmacao(pedido) {
+  const primeiroNome = pedido.cliente.nomeCompleto.split(' ')[0];
+  document.getElementById('conf-numero-pedido').textContent = `PEDIDO #${pedido.numeroPedido}`;
+  document.getElementById('conf-titulo-obrigado').textContent = `Obrigado pela compra, ${primeiroNome}!`;
+  document.getElementById('conf-email-destino').textContent = pedido.cliente.email;
+
+  document.getElementById('conf-previa-email-corpo').innerHTML = `
+    Olá, <strong>${pedido.cliente.nomeCompleto}</strong>! Confirmamos o registro do seu pedido <strong>#${pedido.numeroPedido}</strong> no valor total de <strong>${formatarMoedaBRL(pedido.pagamento.valorTotal)}</strong> (${pedido.pagamento.descricao}). Assim que sua Nota Fiscal Eletrônica (NF-e) for emitida e o pacote despachado para <strong>${pedido.entrega.endereco.cidade}/${pedido.entrega.endereco.uf}</strong>, enviaremos o código de rastreamento neste mesmo e-mail.
+  `;
+
+  const boxInstrucao = document.getElementById('conf-box-instrucao-pagamento');
+
+  if (pedido.pagamento.tipo === 'pix') {
+    const chaveCopiaCola = `00020126580014BR.GOV.BCB.PIX0136shoppingpecas-pedido-${pedido.numeroPedido.toLowerCase()}5204000053039865802BR5925SHOPPING PECAS APK COMERC6009SAO PAULO62070503***6304ABCD`;
+    boxInstrucao.innerHTML = `
+      <div class="flex flex-col md:flex-row items-center gap-6">
+        <div class="w-36 h-36 bg-slate-100 border-2 border-emerald-500 rounded-2xl p-3 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full text-zinc-900" fill="currentColor">
+            <rect x="5" y="5" width="28" height="28" rx="4"/><rect x="11" y="11" width="16" height="16" fill="white"/><rect x="15" y="15" width="8" height="8"/>
+            <rect x="67" y="5" width="28" height="28" rx="4"/><rect x="73" y="11" width="16" height="16" fill="white"/><rect x="77" y="15" width="8" height="8"/>
+            <rect x="5" y="67" width="28" height="28" rx="4"/><rect x="11" y="73" width="16" height="16" fill="white"/><rect x="15" y="77" width="8" height="8"/>
+            <rect x="41" y="12" width="8" height="8"/><rect x="53" y="20" width="8" height="14"/><rect x="41" y="38" width="18" height="8"/>
+            <rect x="12" y="43" width="20" height="8"/><rect x="39" y="52" width="10" height="18"/><rect x="56" y="48" width="16" height="8"/>
+            <rect x="76" y="42" width="16" height="12"/><rect x="55" y="68" width="12" height="22"/><rect x="74" y="66" width="18" height="10"/><rect x="74" y="82" width="18" height="12"/>
+          </svg>
+        </div>
+        <div class="flex-1 space-y-3 w-full">
+          <div>
+            <span class="text-xs font-extrabold uppercase text-emerald-700">Escaneie o QR Code ou copie o código abaixo</span>
+            <p class="text-xl font-black text-zinc-900 mt-0.5">Valor a pagar: ${formatarMoedaBRL(pedido.pagamento.valorTotal)}</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="input-pix-copia-cola" type="text" readonly value="${chaveCopiaCola}"
+              class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono text-zinc-600" />
+            <button type="button" onclick="copiarCodigoPagamento('input-pix-copia-cola', this)"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase px-5 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+              Copiar Código PIX
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (pedido.pagamento.tipo === 'boleto') {
+    const linhaDigitavel = '34191.79001 01043.510047 91020.150008 8 99870000004990';
+    boxInstrucao.innerHTML = `
+      <div class="space-y-3">
+        <span class="text-xs font-extrabold uppercase text-zinc-500">Boleto Gerado • Vencimento em 1 dia útil</span>
+        <p class="text-lg font-black text-zinc-900">Valor do documento: ${formatarMoedaBRL(pedido.pagamento.valorTotal)}</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="input-boleto-linha" type="text" readonly value="${linhaDigitavel}"
+            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono text-zinc-700" />
+          <button type="button" onclick="copiarCodigoPagamento('input-boleto-linha', this)"
+            class="bg-zinc-900 hover:bg-red-600 text-white font-extrabold text-xs uppercase px-5 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+            Copiar Linha Digitável
+          </button>
+        </div>
+      </div>
+    `;
+  } else {
+    boxInstrucao.innerHTML = `
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase text-emerald-700">✓ Pagamento via Cartão em Processamento</span>
+          <p class="text-base font-extrabold text-zinc-900 mt-0.5">${pedido.pagamento.descricao}</p>
+          <p class="text-xs text-zinc-500">Total processado: ${formatarMoedaBRL(pedido.pagamento.valorTotal)}</p>
+        </div>
+        <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl">
+          Transação Validada
+        </span>
+      </div>
+    `;
+  }
+}
+
+function alternarPreviaEmailConfirmacao() {
+  document.getElementById('conf-previa-email')?.classList.toggle('hidden');
+}
+
+function copiarCodigoPagamento(idInput, botao) {
+  const input = document.getElementById(idInput);
+  if (!input) return;
+  navigator.clipboard.writeText(input.value);
+  const original = botao.textContent;
+  botao.textContent = '✓ Copiado!';
+  setTimeout(() => { botao.textContent = original; }, 1800);
+}
+
+iniciarPaginaCheckout();

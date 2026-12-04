@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="institucional-page-title">Central Institucional | Shopping Peças</title>
+
+    <link rel="icon" type="image/png" href="../images/logo-pracolocarnohead-removebg-preview.png">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script src="../js/app.js" defer></script>
+</head>
+
+<body class="bg-slate-50 text-zinc-900 antialiased min-h-screen flex flex-col">
+
+    <!-- Barra Superior Compacta -->
+    <div class="bg-zinc-950 text-zinc-300 text-xs py-2 px-4 border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center gap-2">
+            <p class="truncate">🚚 Envio rápido para todo o Brasil <span class="hidden md:inline">| Especialistas em
+                    Linha Leve, Utilitários e Pesada</span></p>
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="./categoria.html?tipo=kit" class="hidden sm:inline hover:text-white transition">Kits para
+                    Oficinas</a>
+                <span class="hidden sm:inline">•</span>
+                <a href="https://wa.me/5511941209722" target="_blank"
+                    class="text-red-500 font-semibold hover:underline">WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Padrão Responsivo -->
+    <header class="bg-white sticky top-0 z-50 shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 py-3 md:py-4 flex flex-wrap items-center justify-between gap-y-3 gap-x-4">
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <button type="button" onclick="alternarMenuMobile()" aria-label="Abrir menu de navegação"
+                    class="xl:hidden p-2 -ml-2 text-zinc-800 hover:text-red-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <line x1="4" x2="20" y1="6" y2="6" />
+                        <line x1="4" x2="20" y1="12" y2="12" />
+                        <line x1="4" x2="20" y1="18" y2="18" />
+                    </svg>
+                </button>
+
+                <a href="../index.html" class="flex items-center shrink-0">
+                    <img src="../images/logo-shopping-pecas_LtxK.webp" alt="Shopping Peças" class="h-8 sm:h-10 w-auto">
+                </a>
+            </div>
+
+            <div class="order-2 md:order-3 flex items-center gap-3 sm:gap-5 text-sm font-medium">
+                <nav class="hidden xl:flex items-center gap-5">
+                    <a href="./categoria.html"
+                        class="text-zinc-700 hover:text-red-600 font-bold transition">Catálogo</a>
+                    <a href="../index.html#departamentos"
+                        class="text-zinc-700 hover:text-red-600 transition">Departamentos</a>
+                    <a href="../index.html#marcas" class="text-zinc-700 hover:text-red-600 transition">Marcas</a>
+                </nav>
+
+                <a href="#" title="Minha Conta" class="text-zinc-700 hover:text-red-600 transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                </a>
+
+                <button type="button" title="Meu Carrinho"
+                    class="relative text-zinc-700 hover:text-red-600 transition cursor-pointer p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                        <circle cx="8" cy="21" r="1" />
+                        <circle cx="19" cy="21" r="1" />
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                    </svg>
+                    <span id="carrinho-contador"
+                        class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">
+                        0
+                    </span>
+                </button>
+
+                <a href="https://wa.me/5511941209722" target="_blank"
+                    class="hidden lg:inline-block bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 rounded-lg transition">
+                    Cotação B2B
+                </a>
+            </div>
+
+            <div class="order-3 md:order-2 w-full md:flex-1 md:max-w-xl lg:max-w-2xl relative">
+                <input id="busca-catalogo" type="text"
+                    placeholder="Busque por peça, código ou veículo (ex: Grampo Gol)..."
+                    class="w-full bg-slate-100 border border-slate-300 text-sm rounded-lg pl-3.5 pr-24 py-2.5 md:py-3 focus:outline-none focus:border-red-600 focus:bg-white transition" />
+                <button type="button" onclick="executarBuscaGlobal()"
+                    class="absolute right-1.5 top-1.5 bottom-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 rounded-md transition cursor-pointer">
+                    Buscar
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- FAIXA DE TOPO DA CENTRAL DE ATENDIMENTO E POLÍTICAS -->
+    <section class="bg-zinc-950 text-white border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 py-8 md:py-10">
+            <nav class="text-xs text-zinc-400 mb-3 flex items-center gap-2">
+                <a href="../index.html" class="hover:text-white transition">Início</a>
+                <span>/</span>
+                <span class="text-zinc-300">Institucional</span>
+                <span>/</span>
+                <span id="institucional-breadcrumb-ativo" class="text-red-500 font-bold">Quem Somos</span>
+            </nav>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Central Institucional e Atendimento</h1>
+            <p class="text-sm text-zinc-400 mt-1.5 max-w-2xl">
+                Transparência total em cada pedido: consulte nossas regras de garantia, prazos de expedição, segurança
+                de dados e dúvidas técnicas.
+            </p>
+        </div>
+    </section>
+
+    <!-- CONTEÚDO PRINCIPAL (Menu Lateral + Painéis Escaneáveis) -->
+    <main id="pagina-institucional-raiz" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- MENU LATERAL FIXO (Estilo Loja do Mecânico / KaBuM!) -->
+            <aside class="lg:col-span-3 lg:sticky lg:top-24 space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs">
+                    <p class="px-3 pt-2 pb-2 text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">
+                        Tópicos Institucionais
+                    </p>
+                    <nav class="space-y-1">
+                        <button type="button" data-aba-btn="quem-somos"
+                            onclick="selecionarAbaInstitucional('quem-somos')"
+                            class="btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-red-50 text-red-700">
+                            <span class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-building-complex preview-icon"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg> Quem Somos</span>
+                            <span class="text-xs">›</span>
+                        </button>
+                        <button type="button" data-aba-btn="duvidas" onclick="selecionarAbaInstitucional('duvidas')"
+                            class="btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer">
+                            <span class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-badge-question-mark preview-icon"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg> Dúvidas Frequentes</span>
+                            <span class="text-xs text-zinc-400">›</span>
+                        </button>
+                        <button type="button" data-aba-btn="trocas" onclick="selecionarAbaInstitucional('trocas')"
+                            class="btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer">
+                            <span class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-right preview-icon"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg> Trocas e Devoluções</span>
+                            <span class="text-xs text-zinc-400">›</span>
+                        </button>
+                        <button type="button" data-aba-btn="envio" onclick="selecionarAbaInstitucional('envio')"
+                            class="btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer">
+                            <span class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-truck preview-icon"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Envio e Prazo</span>
+                            <span class="text-xs text-zinc-400">›</span>
+                        </button>
+                        <button type="button" data-aba-btn="seguranca" onclick="selecionarAbaInstitucional('seguranca')"
+                            class="btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer">
+                            <span class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-credit-card-check preview-icon"><path d="M12.5 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4"/><path d="M2 10h20"/><path d="M6 14h2"/><path d="m16 17 2 2 4-4"/></svg> Compra Segura</span>
+                            <span class="text-xs text-zinc-400">›</span>
+                        </button>
+                        <button type="button" data-aba-btn="privacidade"
+                            onclick="selecionarAbaInstitucional('privacidade')"
+                            class="btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer">
+                            <span class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield preview-icon"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Privacidade e LGPD</span>
+                            <span class="text-xs text-zinc-400">›</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Card Rápido de Atendimento Humano -->
+                <div class="bg-zinc-900 text-white rounded-2xl p-5 space-y-3 shadow-sm">
+                    <span
+                        class="inline-block bg-red-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">
+                        Suporte Especializado
+                    </span>
+                    <h3 class="font-extrabold text-sm">Ficou com dúvida na aplicação da peça?</h3>
+                    <p class="text-xs text-zinc-300 leading-relaxed">
+                        Nossa equipe confere compatibilidade por modelo, ano e código antes do envio.
+                    </p>
+                    <a href="https://wa.me/5511941209722?text=Ol%C3%A1!%20Preciso%20de%20atendimento%20sobre%20um%20pedido%20ou%20pe%C3%A7a."
+                        target="_blank"
+                        class="block w-full text-center bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+                        Chamar no WhatsApp
+                    </a>
+                    <p class="text-[11px] text-zinc-400 text-center">
+                        Seg. a Sex., das 8h às 18h • (11) 94120-9722
+                    </p>
+                </div>
+            </aside>
+
+            <!-- ÁREA DE CONTEÚDO DAS 6 ABAS -->
+            <div class="lg:col-span-9">
+
+                <!-- =============================================================== -->
+                <!-- ABA 1: QUEM SOMOS / SOBRE NÓS                                   -->
+                <!-- =============================================================== -->
+                <article id="aba-quem-somos" class="painel-institucional space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-6">
+                        <div class="border-b border-slate-100 pb-4">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Sobre a
+                                Loja</span>
+                            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Especialistas em Reposição Automotiva
+                                Descomplicada</h2>
+                        </div>
+
+                        <p class="text-sm text-zinc-700 leading-relaxed">
+                            A <strong class="text-zinc-900">Shopping Peças</strong> nasceu com um objetivo prático:
+                            entregar peças de reposição automotiva e kits prontos de manutenção com <strong
+                                class="text-zinc-900">aplicação clara, estoque real e expedição ágil</strong> para todo
+                            o Brasil. Atendemos desde o motorista que cuida do próprio veículo (CPF) até <strong
+                                class="text-zinc-900">oficinas mecânicas, autoelétricas, funilarias e frotistas
+                                (CNPJ)</strong> nas linhas Leve, Utilitários e Pesada.
+                        </p>
+
+                        <!-- 4 Pilares da Operação -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                <h3 class="font-extrabold text-sm text-zinc-900">🔧 Kits Inteligentes de Reparo</h3>
+                                <p class="text-xs text-zinc-600 leading-relaxed">
+                                    Montamos pares e kits completos na medida exata da manutenção (grampos, batentes,
+                                    coifas e palhetas), evitando que falte peça na hora da montagem e otimizando o seu
+                                    frete.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                <h3 class="font-extrabold text-sm text-zinc-900">🏭 Marcas Consagradas</h3>
+                                <p class="text-xs text-zinc-600 leading-relaxed">
+                                    Trabalhamos exclusivamente com fabricantes reconhecidos pelas oficinas brasileiras,
+                                    incluindo <strong class="text-zinc-800">Universal Automotive, Amortex, Unick,
+                                        Uniflex, Micro e Carto</strong>.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                <h3 class="font-extrabold text-sm text-zinc-900">📄 100% com Nota Fiscal (NF-e)</h3>
+                                <p class="text-xs text-zinc-600 leading-relaxed">
+                                    Todas as vendas acompanham Nota Fiscal Eletrônica emitida para Pessoa Física (CPF)
+                                    ou Pessoa Jurídica (CNPJ), garantindo procedência e garantia legal.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                <h3 class="font-extrabold text-sm text-zinc-900">🚀 Presença Multicanal</h3>
+                                <p class="text-xs text-zinc-600 leading-relaxed">
+                                    Além do nosso portal oficial e canal direto de cotação B2B, operamos com reputação
+                                    consolidada nos maiores marketplaces do país.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Ficha de Identificação Jurídica Oficial -->
+                        <div class="bg-zinc-950 text-zinc-200 rounded-xl p-5 space-y-2 text-xs">
+                            <p class="text-red-500 font-extrabold uppercase tracking-wider">Dados Institucionais e
+                                Fiscais</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <p><strong class="text-white">Razão Social:</strong> Shopping Peças  Comercial LTDA
+                                </p>
+                                <p><strong class="text-white">CNPJ:</strong> 65.573.385/0001-21</p>
+                                <p><strong class="text-white">Localidade / Expedição:</strong> São Paulo — SP</p>
+                                <p><strong class="text-white">WhatsApp / SAC:</strong> (11) 94120-9722 •
+                                    vendas@shoppingpecas.com.br</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- =============================================================== -->
+                <!-- ABA 2: DÚVIDAS FREQUENTES (FAQ DO RAMO DE AUTOPEÇAS)            -->
+                <!-- =============================================================== -->
+                <article id="aba-duvidas" class="painel-institucional hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-6">
+                        <div class="border-b border-slate-100 pb-4">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Perguntas e
+                                Respostas</span>
+                            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Dúvidas Frequentes (FAQ)</h2>
+                            <p class="text-xs text-zinc-500 mt-1">Clique sobre a pergunta para visualizar a resposta
+                                completa.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <details
+                                class="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-red-200 transition"
+                                open>
+                                <summary
+                                    class="flex items-center justify-between font-extrabold text-sm text-zinc-900 cursor-pointer list-none">
+                                    <span>1. Como confirmar se a peça é compatível com o ano e versão do meu
+                                        carro?</span>
+                                    <span class="text-red-600 font-black transition group-open:rotate-180">▾</span>
+                                </summary>
+                                <p class="text-xs text-zinc-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+                                    Em cada página de produto disponibilizamos a <strong class="text-zinc-900">Tabela de
+                                        Aplicação Veicular</strong> detalhando Montadora, Modelo, Anos compatíveis,
+                                    Posição da peça e Código SKU. Você também pode usar o <strong
+                                        class="text-zinc-900">Filtro de Veículos</strong> na página inicial ou chamar
+                                    nossa equipe técnica no WhatsApp informando modelo, ano e motorização antes de
+                                    fechar a compra.
+                                </p>
+                            </details>
+
+                            <details
+                                class="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-red-200 transition">
+                                <summary
+                                    class="flex items-center justify-between font-extrabold text-sm text-zinc-900 cursor-pointer list-none">
+                                    <span>2. Nos anúncios de "Kit" ou "Par", recebo exatamente a quantidade
+                                        descrita?</span>
+                                    <span class="text-red-600 font-black transition group-open:rotate-180">▾</span>
+                                </summary>
+                                <p class="text-xs text-zinc-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+                                    <strong class="text-zinc-900">Sim, rigorosamente.</strong> Todos os kits mostram na
+                                    etiqueta do card e na seção <em>"Itens Inclusos"</em> a quantidade exata que vai na
+                                    embalagem (ex.: Kit com 20 grampos, Par de palhetas motorista + passageiro ou Kit
+                                    batente + coifa para as 2 rodas).
+                                </p>
+                            </details>
+
+                            <details
+                                class="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-red-200 transition">
+                                <summary
+                                    class="flex items-center justify-between font-extrabold text-sm text-zinc-900 cursor-pointer list-none">
+                                    <span>3. As peças são novas, têm garantia e acompanham Nota Fiscal para CNPJ?</span>
+                                    <span class="text-red-600 font-black transition group-open:rotate-180">▾</span>
+                                </summary>
+                                <p class="text-xs text-zinc-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+                                    Trabalhamos <strong class="text-zinc-900">100% com peças novas de
+                                        reposição</strong>, na embalagem do fabricante, com garantia mínima de <strong
+                                        class="text-zinc-900">90 dias (3 meses)</strong> contra defeitos de fabricação e
+                                    emissão de <strong class="text-zinc-900">Nota Fiscal Eletrônica (NF-e)</strong>
+                                    tanto para CPF quanto para CNPJ de oficinas e empresas.
+                                </p>
+                            </details>
+
+                            <details
+                                class="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-red-200 transition">
+                                <summary
+                                    class="flex items-center justify-between font-extrabold text-sm text-zinc-900 cursor-pointer list-none">
+                                    <span>4. Comprei a peça errada para o meu veículo. Posso trocar ou devolver?</span>
+                                    <span class="text-red-600 font-black transition group-open:rotate-180">▾</span>
+                                </summary>
+                                <p class="text-xs text-zinc-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+                                    Sim! Você tem até <strong class="text-red-600">7 (sete) dias corridos</strong> após
+                                    o recebimento para solicitar devolução ou troca. A única exigência indispensável é
+                                    que a peça esteja <strong class="text-zinc-900">sem sinais de montagem, uso, graxa
+                                        ou marcas de parafuso</strong>, na embalagem original com todos os itens e NF-e.
+                                </p>
+                            </details>
+
+                            <details
+                                class="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-red-200 transition">
+                                <summary
+                                    class="flex items-center justify-between font-extrabold text-sm text-zinc-900 cursor-pointer list-none">
+                                    <span>5. Preciso enviar comprovante após pagar via PIX ou Boleto?</span>
+                                    <span class="text-red-600 font-black transition group-open:rotate-180">▾</span>
+                                </summary>
+                                <p class="text-xs text-zinc-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+                                    <strong class="text-zinc-900">Não é necessário enviar comprovante.</strong> No
+                                    <strong class="text-emerald-700">PIX</strong> a baixa é automática em poucos
+                                    instantes; no Cartão passa pela aprovação da operadora; e no Boleto Bancário a
+                                    compensação ocorre automaticamente pelo banco em até 1 a 2 dias úteis.
+                                </p>
+                            </details>
+
+                            <details
+                                class="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-red-200 transition">
+                                <summary
+                                    class="flex items-center justify-between font-extrabold text-sm text-zinc-900 cursor-pointer list-none">
+                                    <span>6. Quando começa a contar o prazo de entrega informado no CEP?</span>
+                                    <span class="text-red-600 font-black transition group-open:rotate-180">▾</span>
+                                </summary>
+                                <p class="text-xs text-zinc-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+                                    O prazo estimado começa a contar <strong class="text-zinc-900">após a confirmação do
+                                        pagamento e a postagem do pedido</strong> nos Correios ou transportadora. Assim
+                                    que despachado, você recebe o código de rastreamento para acompanhar cada etapa.
+                                </p>
+                            </details>
+
+                            <details
+                                class="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-red-200 transition">
+                                <summary
+                                    class="flex items-center justify-between font-extrabold text-sm text-zinc-900 cursor-pointer list-none">
+                                    <span>7. Tenho Oficina Mecânica ou Autopeças. Como faço cotação em lote
+                                        (B2B)?</span>
+                                    <span class="text-red-600 font-black transition group-open:rotate-180">▾</span>
+                                </summary>
+                                <p class="text-xs text-zinc-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+                                    Você pode se cadastrar selecionando a opção <strong class="text-zinc-900">Oficina /
+                                        CNPJ</strong> em Minha Conta ou clicar direto no botão <strong
+                                        class="text-zinc-900">Cotação B2B</strong> no topo do site para atendimento
+                                    comercial rápido pelo WhatsApp <strong class="text-zinc-900">(11)
+                                        94120-9722</strong>.
+                                </p>
+                            </details>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- =============================================================== -->
+                <!-- ABA 3: POLÍTICA DE TROCAS E DEVOLUÇÕES                          -->
+                <!-- =============================================================== -->
+                <article id="aba-trocas" class="painel-institucional hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-6">
+                        <div class="border-b border-slate-100 pb-4">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Pós-Venda e
+                                Garantia</span>
+                            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Política de Trocas e Devoluções</h2>
+                            <p class="text-xs text-zinc-500 mt-1">Regras claras em conformidade com o Código de Defesa
+                                do Consumidor (Lei nº 8.078/90).</p>
+                        </div>
+
+                        <!-- 3 Cards de Resumo Rápido -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                <span class="text-[11px] font-extrabold uppercase text-red-600">Arrependimento</span>
+                                <p class="text-lg font-black text-zinc-900 mt-0.5">Até 7 dias corridos</p>
+                                <p class="text-xs text-zinc-600 mt-1">Contados a partir da data de recebimento da
+                                    encomenda.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                <span class="text-[11px] font-extrabold uppercase text-red-600">Condição
+                                    Obrigatória</span>
+                                <p class="text-lg font-black text-zinc-900 mt-0.5">Sem instalação</p>
+                                <p class="text-xs text-zinc-600 mt-1">Peça nova, sem marcas de uso, na embalagem
+                                    original com NF-e.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                <span class="text-[11px] font-extrabold uppercase text-red-600">Defeito ou Vício</span>
+                                <p class="text-lg font-black text-zinc-900 mt-0.5">Garantia Legal</p>
+                                <p class="text-xs text-zinc-600 mt-1">Cobertura contra defeitos de fabricação mediante
+                                    análise técnica.</p>
+                            </div>
+                        </div>
+
+                        <!-- ALERTA VERMELHO EXPLÍCITO (Regra crítica para autopeças) -->
+                        <div class="bg-red-50/80 border-l-4 border-red-600 rounded-r-xl p-4 space-y-1">
+                            <p class="text-xs font-extrabold uppercase tracking-wide text-red-700">
+                                ⚠️ Regra Essencial Antes de Enviar Qualquer Produto
+                            </p>
+                            <p class="text-xs text-zinc-800 leading-relaxed">
+                                <strong>Não envie nenhum produto para devolução sem antes abrir a solicitação junto ao
+                                    atendimento da Shopping Peças.</strong> Para desistência ou compra incorreta, a peça
+                                <strong>não pode ter sido instalada, testada no veículo, suja de graxa ou
+                                    alterada</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Blocos Explicativos Escaneáveis -->
+                        <div class="space-y-5 text-sm text-zinc-700">
+                            <div class="space-y-2">
+                                <h3 class="font-extrabold text-base text-zinc-900">1. O que é caso de Devolução por
+                                    Arrependimento ou Troca?</h3>
+                                <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-relaxed">
+                                    <li><strong class="text-zinc-900">Prazo legal:</strong> Solicitação em até <strong
+                                            class="text-red-600">7 (sete) dias corridos</strong> após o recebimento do
+                                        pedido.</li>
+                                    <li><strong class="text-zinc-900">Estado da mercadoria:</strong> Deve retornar
+                                        preferencialmente na embalagem original, <strong class="text-zinc-900">sem
+                                            sinais de uso ou instalação</strong>, acompanhada de todos os acessórios,
+                                        manuais, componentes do kit e Nota Fiscal.</li>
+                                    <li><strong class="text-zinc-900">Troca por outra peça:</strong> Sujeita à
+                                        disponibilidade em estoque. Se o novo item tiver valor superior, o cliente
+                                        complementa a diferença; se inferior, o saldo segue as regras de restituição da
+                                        forma de pagamento original.</li>
+                                </ul>
+                            </div>
+
+                            <div class="space-y-2 pt-3 border-t border-slate-100">
+                                <h3 class="font-extrabold text-base text-zinc-900">2. Produto com Defeito de Fabricação
+                                    ou Avaria no Transporte</h3>
+                                <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-relaxed">
+                                    <li><strong class="text-zinc-900">Defeito ou vício:</strong> Comunique nosso
+                                        atendimento para orientações e eventual análise técnica. Constatado defeito de
+                                        fabricação coberto pela garantia, providenciaremos a solução conforme o CDC.
+                                    </li>
+                                    <li><strong class="text-zinc-900">O que a garantia NÃO cobre:</strong> Mau uso,
+                                        <strong class="text-red-600">instalação incorreta ou adaptação fora da aplicação
+                                            original</strong>, quedas, acidentes ou modificações na peça.
+                                    </li>
+                                    <li><strong class="text-zinc-900">Embalagem avariada na entrega:</strong> Confira o
+                                        pacote no ato do recebimento. Se notar caixa violada, rasgada ou quebrada,
+                                        registre a ocorrência junto ao entregador e acione nosso suporte imediatamente
+                                        com fotos ou vídeo.</li>
+                                </ul>
+                            </div>
+
+                            <div class="space-y-2 pt-3 border-t border-slate-100">
+                                <h3 class="font-extrabold text-base text-zinc-900">3. Como funciona o Reembolso dos
+                                    Valores?</h3>
+                                <p class="text-xs text-zinc-500">Liberado após o recebimento e conferência técnica de
+                                    conformidade da mercadoria devolvida:</p>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                                    <div class="border border-slate-200 rounded-xl p-3.5">
+                                        <strong class="text-xs font-extrabold text-emerald-700 uppercase block">Compras
+                                            via PIX</strong>
+                                        <p class="text-xs text-zinc-600 mt-1">Restituição via PIX ou transferência para
+                                            a conta titular após aprovação da conferência.</p>
+                                    </div>
+                                    <div class="border border-slate-200 rounded-xl p-3.5">
+                                        <strong class="text-xs font-extrabold text-zinc-900 uppercase block">Cartão de
+                                            Crédito</strong>
+                                        <p class="text-xs text-zinc-600 mt-1">Solicitação de estorno junto à
+                                            processadora; o crédito aparece na fatura conforme o fechamento da
+                                            operadora.</p>
+                                    </div>
+                                    <div class="border border-slate-200 rounded-xl p-3.5">
+                                        <strong class="text-xs font-extrabold text-zinc-900 uppercase block">Boleto
+                                            Bancário</strong>
+                                        <p class="text-xs text-zinc-600 mt-1">Reembolso bancário realizado mediante os
+                                            dados informados ao atendimento da Shopping Peças.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Passo a Passo para Solicitar -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                                <h3 class="font-extrabold text-sm uppercase tracking-wider text-zinc-900">
+                                    📋 Passo a Passo: Como Solicitar Troca ou Devolução
+                                </h3>
+                                <p class="text-xs text-zinc-600">Entre em contato pelo WhatsApp <strong
+                                        class="text-zinc-900">(11) 94120-9722</strong> ou e-mail <strong
+                                        class="text-zinc-900">vendas@shoppingpecas.com.br</strong> informando:</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-zinc-800">
+                                    <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">1. Número do
+                                        pedido e Nome do comprador</div>
+                                    <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">2. Produto /
+                                        Código SKU relacionado</div>
+                                    <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">3. Motivo
+                                        detalhado da troca ou devolução</div>
+                                    <div class="bg-white px-3 py-2 rounded-lg border border-slate-200">4. Fotos nítidas
+                                        ou vídeo da peça e embalagem</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- =============================================================== -->
+                <!-- ABA 4: FORMAS DE ENVIO E PRAZO                                  -->
+                <!-- =============================================================== -->
+                <article id="aba-envio" class="painel-institucional hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-6">
+                        <div class="border-b border-slate-100 pb-4">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Logística e
+                                Rastreamento</span>
+                            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Formas de Envio e Prazo de Entrega
+                            </h2>
+                            <p class="text-xs text-zinc-500 mt-1">Entregas realizadas para todo o Brasil via Correios e
+                                transportadoras parceiras.</p>
+                        </div>
+
+                        <!-- Linha do Tempo Visual em 4 Etapas -->
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <span
+                                    class="inline-block w-6 h-6 rounded-full bg-zinc-900 text-white text-xs font-extrabold text-center leading-6 mb-1.5">1</span>
+                                <h3 class="font-extrabold text-xs text-zinc-900">Cálculo no CEP</h3>
+                                <p class="text-[11px] text-zinc-600 mt-0.5">Calculado automaticamente por CEP, peso e
+                                    dimensões do pedido.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <span
+                                    class="inline-block w-6 h-6 rounded-full bg-zinc-900 text-white text-xs font-extrabold text-center leading-6 mb-1.5">2</span>
+                                <h3 class="font-extrabold text-xs text-zinc-900">Confirmação</h3>
+                                <p class="text-[11px] text-zinc-600 mt-0.5">Separação e emissão de NF-e após aprovação
+                                    do pagamento.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <span
+                                    class="inline-block w-6 h-6 rounded-full bg-red-600 text-white text-xs font-extrabold text-center leading-6 mb-1.5">3</span>
+                                <h3 class="font-extrabold text-xs text-zinc-900">Postagem + Rastreio</h3>
+                                <p class="text-[11px] text-zinc-600 mt-0.5">Código enviado para você acompanhar cada
+                                    movimentação.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <span
+                                    class="inline-block w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold text-center leading-6 mb-1.5">4</span>
+                                <h3 class="font-extrabold text-xs text-zinc-900">Entrega Segura</h3>
+                                <p class="text-[11px] text-zinc-600 mt-0.5">Conferência da embalagem no recebimento no
+                                    endereço indicado.</p>
+                            </div>
+                        </div>
+
+                        <!-- Destaque importante sobre contagem de prazo -->
+                        <div class="bg-red-50/80 border-l-4 border-red-600 rounded-r-xl p-4">
+                            <p class="text-xs text-zinc-800 leading-relaxed">
+                                <strong class="text-red-700 uppercase">Importante sobre a contagem do prazo:</strong> O
+                                prazo exibido no carrinho é uma estimativa e <strong class="text-zinc-900">começa a
+                                    contar somente após a confirmação do pagamento e a efetiva postagem do
+                                    pedido</strong>.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm text-zinc-700">
+                            <div class="space-y-2">
+                                <h3 class="font-extrabold text-sm text-zinc-900 flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-line-dot-top-vertical preview-icon"><path d="M12 9v12"/><circle cx="12" cy="6" r="3"/></svg> Conferência do Endereço de Entrega
+                                </h3>
+                                <p class="text-xs leading-relaxed">
+                                    Antes de concluir a compra, revise atentamente <strong class="text-zinc-900">Nome do
+                                        destinatário, CEP, Rua, Número, Complemento, Bairro e Cidade/UF</strong>. Após o
+                                    fechamento e postagem, não é possível alterar a rota. Caso a encomenda retorne por
+                                    endereço incorreto ou incompleto, um novo envio poderá exigir novo frete.
+                                </p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h3 class="font-extrabold text-sm text-zinc-900 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package preview-icon"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg> Tentativas de Entrega e Retirada
+                                </h3>
+                                <p class="text-xs leading-relaxed">
+                                    Os Correios realizam as tentativas previstas na modalidade escolhida. Não havendo
+                                    recebedor no local, o pacote poderá ficar disponível para <strong
+                                        class="text-zinc-900">retirada na agência indicada no rastreamento</strong> ou
+                                    retornar ao nosso centro de expedição.
+                                </p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h3 class="font-extrabold text-sm text-zinc-900 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg> Atualização do Código de Rastreio
+                                </h3>
+                                <p class="text-xs leading-relaxed">
+                                    Após a coleta/postagem, pode existir um breve intervalo operacional até a primeira
+                                    atualização no sistema dos Correios. Fatores externos (restrições de área, clima
+                                    severo ou greves) podem impactar a previsão original.
+                                </p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h3 class="font-extrabold text-sm text-zinc-900 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield preview-icon"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Responsabilidade e Suporte no
+                                    Transporte</h3>
+                                <p class="text-xs leading-relaxed">
+                                    A Shopping Peças responde integralmente pela preparação e postagem rápida. Em
+                                    qualquer eventualidade de atraso, avaria ou extravio em trânsito, abrimos a
+                                    verificação junto ao transportador e orientamos você até a solução.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- =============================================================== -->
+                <!-- ABA 5: COMPRA SEGURA E FORMAS DE PAGAMENTO                      -->
+                <!-- =============================================================== -->
+                <article id="aba-seguranca" class="painel-institucional hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-6">
+                        <div class="border-b border-slate-100 pb-4">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Pagamentos e
+                                Antifraude</span>
+                            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Compra Segura e Formas de Pagamento
+                            </h2>
+                            <p class="text-xs text-zinc-500 mt-1">Transações criptografadas e processadas por
+                                instituições financeiras certificadas.</p>
+                        </div>
+
+                        <!-- 3 Cards das Formas de Pagamento -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-2">
+                                <span
+                                    class="inline-block bg-emerald-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Aprovação
+                                    Rápida</span>
+                                <h3 class="font-extrabold text-base text-zinc-900">PIX à Vista</h3>
+                                <p class="text-xs text-zinc-700 leading-relaxed">
+                                    Confirmação automática pelo sistema em instantes, agilizando a separação do pedido.
+                                    <strong class="text-zinc-900">Não precisa enviar comprovante.</strong>
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                                <span
+                                    class="inline-block bg-zinc-900 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Parcelamento</span>
+                                <h3 class="font-extrabold text-base text-zinc-900">Cartão de Crédito</h3>
+                                <p class="text-xs text-zinc-700 leading-relaxed">
+                                    Sujeito à aprovação da administradora e validação antifraude para proteção do
+                                    titular. Em caso de recusa, consulte seu banco.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                                <span
+                                    class="inline-block bg-zinc-700 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">À
+                                    Vista</span>
+                                <h3 class="font-extrabold text-base text-zinc-900">Boleto Bancário</h3>
+                                <p class="text-xs text-zinc-700 leading-relaxed">
+                                    Pagável até o vencimento em qualquer banco ou app. Compensação automática bancária;
+                                    <strong class="text-zinc-900">boletos vencidos cancelam o pedido</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 text-xs sm:text-sm text-zinc-700 pt-2">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                <h3 class="font-extrabold text-sm text-zinc-900">🔒 Validação de Segurança e Divergência
+                                    Cadastral</h3>
+                                <p class="text-xs leading-relaxed">
+                                    Para proteger você contra uso indevido de dados, compras com inconsistência entre
+                                    cadastro, endereço e titularidade do pagamento podem passar por <strong
+                                        class="text-zinc-900">confirmação adicional da nossa equipe</strong> antes da
+                                    liberação. A simples tentativa de pagamento não configura aprovação automática do
+                                    pedido.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="border border-slate-200 rounded-xl p-4 space-y-1">
+                                    <h4 class="font-extrabold text-xs uppercase tracking-wider text-zinc-900">Alteração
+                                        da Forma de Pagamento</h4>
+                                    <p class="text-xs text-zinc-600 leading-relaxed">
+                                        Após finalizar o pedido, não é possível trocar a modalidade escolhida. Se
+                                        necessário, realize um novo pedido ou acione nosso suporte.
+                                    </p>
+                                </div>
+                                <div class="border border-slate-200 rounded-xl p-4 space-y-1">
+                                    <h4 class="font-extrabold text-xs uppercase tracking-wider text-zinc-900">Validade
+                                        de Preços e Ofertas</h4>
+                                    <p class="text-xs text-zinc-600 leading-relaxed">
+                                        Promoções possuem estoque limitado. Em caso de eventual divergência de exibição,
+                                        <strong class="text-zinc-900">o valor válido é sempre o apresentado no Resumo do
+                                            Carrinho</strong>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- =============================================================== -->
+                <!-- ABA 6: POLÍTICA DE PRIVACIDADE E LGPD (LEI Nº 13.709/2018)      -->
+                <!-- =============================================================== -->
+                <article id="aba-privacidade" class="painel-institucional hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-6">
+                        <div class="border-b border-slate-100 pb-4">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Proteção de
+                                Dados</span>
+                            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Política de Privacidade e LGPD</h2>
+                            <p class="text-xs text-zinc-500 mt-1">Em conformidade com a Lei Geral de Proteção de Dados
+                                Pessoais (Lei nº 13.709/2018).</p>
+                        </div>
+
+                        <div class="space-y-4 text-xs sm:text-sm text-zinc-700 leading-relaxed">
+                            <p>
+                                A <strong class="text-zinc-900">Shopping Peças  Comercial LTDA (CNPJ
+                                    65.573.385/0001-21)</strong> respeita a sua privacidade e protege os dados
+                                cadastrais fornecidos por clientes Pessoa Física (CPF) e Pessoa Jurídica (CNPJ) durante
+                                a navegação, cotação e compra em nosso portal.
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                    <h3 class="font-extrabold text-sm text-zinc-900">1. Para que usamos seus dados?</h3>
+                                    <p class="text-xs text-zinc-600">
+                                        Exclusivamente para processar pedidos, emitir <strong class="text-zinc-900">Nota
+                                            Fiscal Eletrônica (NF-e)</strong>, despachar encomendas nos
+                                        Correios/transportadoras, prevenir fraudes e prestar suporte pós-venda.
+                                    </p>
+                                </div>
+
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                    <h3 class="font-extrabold text-sm text-zinc-900">2. Sigilo de Cartões e Pagamentos
+                                    </h3>
+                                    <p class="text-xs text-zinc-600">
+                                        Números completos de cartão de crédito e códigos de segurança (CVV) <strong
+                                            class="text-zinc-900">nunca ficam salvos em nossos servidores</strong>,
+                                        sendo transmitidos com criptografia SSL diretamente à processadora financeira.
+                                    </p>
+                                </div>
+
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                    <h3 class="font-extrabold text-sm text-zinc-900">3. Compartilhamento Mínimo
+                                        Necessário</h3>
+                                    <p class="text-xs text-zinc-600">
+                                        Não vendemos seus dados. Compartilhamos apenas as informações estritamente
+                                        necessárias com operadores logísticos (entrega), gateways de pagamento e órgãos
+                                        fiscais (SEFAZ).
+                                    </p>
+                                </div>
+
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                                    <h3 class="font-extrabold text-sm text-zinc-900">4. Seus Direitos como Titular
+                                        (LGPD)</h3>
+                                    <p class="text-xs text-zinc-600">
+                                        Você pode solicitar a confirmação, correção, atualização ou exclusão de seus
+                                        dados pessoais (respeitadas as obrigações legais de guarda fiscal de NF-e) pelos
+                                        nossos canais oficiais.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- footer todas as pags -->
+    <footer class="bg-zinc-950 text-zinc-400 pt-12 pb-8 border-t border-zinc-800 text-sm">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-zinc-800">
+            <div>
+                <div class="bg-white text-white font-black px-4 py-2 rounded inline-block mb-3">
+                    <a href="../index.html"><img src="../images/logo-shopping-pecas_LtxK.webp" alt="logo_shoppingpecas"
+                            class="justify-center cursor-pointer"></a>
+                </div>
+                <p class="text-xs leading-relaxed">
+                    Distribuição especializada em autopeças de reposição, ferragens, suspensão e acabamento para linha
+                    leve,
+                    utilitários e linha pesada.
+                </p>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-3">Institucional</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="../pages/institucional.html?aba=quem-somos" class="hover:text-white transition">Quem
+                            Somos</a>
+                    </li>
+                    <li><a href="../pages/institucional.html?aba=duvidas" class="hover:text-white transition">Dúvidas
+                            Frequentes</a></li>
+                    <li><a href="../pages/institucional.html?aba=trocas" class="hover:text-white transition">Política de
+                            Trocas e
+                            Devoluções</a></li>
+                    <li><a href="../pages/institucional.html?aba=envio" class="hover:text-white transition">Formas de
+                            Envio e
+                            Prazo</a></li>
+                    <li><a href="../pages/institucional.html?aba=seguranca" class="hover:text-white transition">Compra
+                            Segura</a>
+                    </li>
+                    <li><a href="../pages/institucional.html?aba=privacidade"
+                            class="hover:text-white transition">Privacidade e
+                            LGPD</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-4 uppercase text-xs tracking-wider">Atendimento</h4>
+                <ul class="space-y-2 text-xs flex-inline items-center gap 2">
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone preview-icon"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> WhatsApp: (11) 94120-9722</li>
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail preview-icon"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg> vendas@shoppingpecas.com.br</li>
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Seg. a Sex. das 8h às 18h</li>
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-line-dot-top-vertical preview-icon"><path d="M12 9v12"/><circle cx="12" cy="6" r="3"/></svg> Expedição: São Paulo - SP</li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-3">Canais Oficiais</h4>
+                <p class="text-xs mb-3">Compre também através das nossas lojas oficiais nos marketplaces:</p>
+                <div class="flex gap-2">
+                    <a href="https://www.mercadolivre.com.br/loja/shopping-pecas#origin=search_intervention&tracking_id=58c330ce-82cf-4420-8bfc-8d504c99bf4e"
+                        target="_blank">
+                        <span
+                            class="bg-zinc-800 hover:bg-meli hover:text-meli-text transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">Mercado
+                            Livre</span></a>
+
+                    <a href="#" target="_blank">
+                        <span
+                            class="bg-zinc-800 hover:bg-shopee transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">Shopee</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
+            <p>© 2026 Shopping Peças Comercial LTDA — CNPJ: 65.573.385/0001-21. Todos os direitos reservados.</p>
+            <p>Expedição em São Paulo - SP • Envio para todo o Brasil</p>
+        </div>
+    </footer>
+</body>
+
+</body>
+
+</html>
