@@ -218,6 +218,267 @@ function configurarEnterBusca() {
   });
 }
 
+// ============================================================================
+// 3.1 AUTOCOMPLETE INSTANTÂNEO NA BARRA DE BUSCA (#busca-catalogo)
+// ============================================================================
+let indiceSugestaoAtiva = -1;
+let sugestoesBuscaAtuais = [];
+let timerDebounceBusca = null;
+
+async function garantirCatalogoParaBusca() {
+  if (catalogoProdutos.length > 0) return catalogoProdutos;
+
+  try {
+    const resposta = await fetch(ENDPOINT_CATALOGO);
+    if (!resposta.ok) return [];
+    const dadosBrutos = await resposta.json();
+    catalogoProdutos = typeof processarLoteCatalogo === 'function'
+      ? processarLoteCatalogo(dadosBrutos)
+      : dadosBrutos;
+    return catalogoProdutos;
+  } catch {
+    return [];
+  }
+}
+
+function obterOuCriarCaixaAutocomplete(inputBusca) {
+  let wrapper = inputBusca.closest('[data-autocomplete-wrapper]');
+  if (!wrapper) {
+    wrapper = document.createElement('div');
+    wrapper.dataset.autocompleteWrapper = 'true';
+    wrapper.className = 'relative w-full';
+    inputBusca.parentNode.insertBefore(wrapper, inputBusca);
+    wrapper.appendChild(inputBusca);
+  }
+
+  let dropdown = wrapper.querySelector('[data-autocomplete-dropdown]');
+  if (!dropdown) {
+    dropdown = document.createElement('div');
+    dropdown.dataset.autocompleteDropdown = 'true';
+    dropdown.className =
+      'hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl z-[80] overflow-hidden text-left';
+    wrapper.appendChild(dropdown);
+  }
+
+  return dropdown;
+}
+
+function fecharAutocompleteBusca(inputBusca = null) {
+  indiceSugestaoAtiva = -1;
+  sugestoesBuscaAtuais = [];
+
+  const alvos = inputBusca
+    ? [inputBusca.closest('[data-autocomplete-wrapper]')?.querySelector('[data-autocomplete-dropdown]')].filter(Boolean)
+    : [...document.querySelectorAll('[data-autocomplete-dropdown]')];
+
+  alvos.forEach(dd => {
+    dd.classList.add('hidden');
+    dd.innerHTML = '';
+  });
+}
+
+function buscarProdutosSugeridos(termoBruto, listaBase) {
+  const termo = String(termoBruto || '').trim().toLowerCase();
+  if (termo.length < 2) return [];
+
+  const tokens = termo.split(/\s+/).filter(Boolean);
+
+  return listaBase
+    .map(item => {
+      const skuTexto = limparCodigoApk(item.sku).toLowerCase();
+      const tituloTexto = String(item.titulo || '').toLowerCase();
+      const marcaTexto = String(item.marca || '').toLowerCase();
+      const appTexto = (item.aplicacao || [])
+        .map(ap => `${ap.montadora || ''} ${ap.modelo || ''} ${ap.anos || ''}`)
+        .join(' ')
+        .toLowerCase();
+
+      const blocoBusca = `${skuTexto} ${tituloTexto} ${marcaTexto} ${appTexto}`;
+      const bateTodosTokens = tokens.every(tk => blocoBusca.includes(tk));
+      if (!bateTodosTokens) return null;
+
+      let score = 0;
+      if (skuTexto === termo || skuTexto.startsWith(termo)) score += 100;
+      if (tituloTexto.startsWith(termo)) score += 60;
+      if (tituloTexto.includes(termo)) score += 35;
+      if (marcaTexto.includes(termo)) score += 20;
+      score -= (item.prioridade || 99) * 0.1;
+
+      return { item, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map(entry => entry.item);
+}
+
+function destacarSugestaoTeclado(dropdown) {
+  const opcoes = [...dropdown.querySelectorAll('[data-sugestao-idx]')];
+  opcoes.forEach((el, idx) => {
+    const selecionada = idx === indiceSugestaoAtiva;
+    el.classList.toggle('bg-red-50/80', selecionada);
+    el.classList.toggle('bg-white', !selecionada);
+  });
+}
+
+function abrirSugestaoAutocomplete(sku) {
+  const rotaProduto = estaEmSubpasta ? './produtos.html' : './pages/produtos.html';
+  window.location.href = `${rotaProduto}?sku=${encodeURIComponent(sku)}`;
+}
+
+function verTodosResultadosAutocomplete(termo) {
+  fecharAutocompleteBusca();
+  const inputBusca = document.getElementById('busca-catalogo');
+  if (inputBusca && termo) inputBusca.value = termo;
+
+  if (document.getElementById('grid-catalogo') && typeof aplicarFiltrosCatalogo === 'function') {
+    aplicarFiltrosCatalogo(true);
+    return;
+  }
+
+  const rotaCategoria = estaEmSubpasta ? './categoria.html' : './pages/categoria.html';
+  window.location.href = termo
+    ? `${rotaCategoria}?q=${encodeURIComponent(termo)}`
+    : rotaCategoria;
+}
+
+async function atualizarAutocompleteBusca(inputBusca) {
+  const termo = (inputBusca.value || '').trim();
+  const dropdown = obterOuCriarCaixaAutocomplete(inputBusca);
+
+  if (termo.length < 2) {
+    fecharAutocompleteBusca(inputBusca);
+    return;
+  }
+
+  dropdown.classList.remove('hidden');
+  dropdown.innerHTML = `
+    <div class="px-4 py-3 text-xs font-semibold text-zinc-500">
+      Buscando peças e aplicações...
+    </div>
+  `;
+
+  const baseProdutos = await garantirCatalogoParaBusca();
+  // Se o usuário apagou ou mudou o texto enquanto carregava, evita exibir resultado defasado
+  if ((inputBusca.value || '').trim() !== termo) return;
+
+  const encontrados = buscarProdutosSugeridos(termo, baseProdutos);
+  sugestoesBuscaAtuais = encontrados;
+  indiceSugestaoAtiva = -1;
+
+  if (encontrados.length === 0) {
+    dropdown.innerHTML = `
+      <div class="p-4 text-center space-y-2.5">
+        <p class="text-xs font-bold text-zinc-800">Nenhuma sugestão rápida para "${escaparHtml(termo)}".</p>
+        <button type="button" onclick="verTodosResultadosAutocomplete(${JSON.stringify(termo)})"
+          class="inline-block bg-zinc-900 hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-lg transition cursor-pointer">
+          Buscar no Catálogo Completo
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const rotaProdutoBase = estaEmSubpasta ? './produtos.html' : './pages/produtos.html';
+
+  const itensHtml = encontrados.map((item, idx) => {
+    const codLimpo = limparCodigoApk(item.sku);
+    const precoExibido = item.sobConsultaB2B
+      ? 'Sob Consulta B2B'
+      : formatarMoedaBRL((Number(item.precoNumerico) || 0) * 0.95);
+    const legendaPreco = item.sobConsultaB2B ? '' : 'no PIX';
+    const urlItem = `${rotaProdutoBase}?sku=${encodeURIComponent(item.sku)}`;
+
+    return `
+      <a href="${urlItem}" data-sugestao-idx="${idx}"
+        class="flex items-center gap-3 px-4 py-2.5 hover:bg-red-50/80 transition border-b border-slate-100 last:border-b-0">
+        <div class="w-12 h-12 rounded-lg border border-slate-200 bg-white p-1 shrink-0 flex items-center justify-center">
+          <img src="${resolverCaminho(item.imagens?.[0] || '')}" alt="${escaparHtml(item.titulo)}"
+            loading="lazy" decoding="async" onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG"
+            class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wide text-zinc-400">
+            <span class="text-red-600">${escaparHtml(item.marca)}</span>
+            ${codLimpo ? `<span>• Cód. ${escaparHtml(codLimpo)}</span>` : ''}
+          </div>
+          <p class="text-xs font-bold text-zinc-900 truncate">${escaparHtml(item.titulo)}</p>
+        </div>
+        <div class="text-right shrink-0">
+          <strong class="text-xs sm:text-sm font-black text-emerald-700 block">${escaparHtml(precoExibido)}</strong>
+          ${legendaPreco ? `<span class="text-[10px] font-semibold text-zinc-400">${legendaPreco}</span>` : ''}
+        </div>
+      </a>
+    `;
+  }).join('');
+
+  dropdown.innerHTML = `
+    <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">
+      <span>Sugestões de Peças</span>
+      <span>${encontrados.length} ${encontrados.length === 1 ? 'item' : 'itens'}</span>
+    </div>
+    <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+      ${itensHtml}
+    </div>
+    <button type="button" onclick="verTodosResultadosAutocomplete(${JSON.stringify(termo)})"
+      class="w-full px-4 py-2.5 bg-slate-50 hover:bg-red-600 text-zinc-800 hover:text-white text-xs font-extrabold flex items-center justify-between transition cursor-pointer border-t border-slate-200">
+      <span>Ver todos os resultados para "${escaparHtml(termo)}"</span>
+      <span>→</span>
+    </button>
+  `;
+}
+
+function configurarAutocompleteBusca() {
+  const inputBusca = document.getElementById('busca-catalogo');
+  if (!inputBusca || inputBusca.dataset.autocompleteLigado) return;
+
+  inputBusca.dataset.autocompleteLigado = 'true';
+  obterOuCriarCaixaAutocomplete(inputBusca);
+
+  inputBusca.addEventListener('input', () => {
+    clearTimeout(timerDebounceBusca);
+    timerDebounceBusca = setTimeout(() => atualizarAutocompleteBusca(inputBusca), 120);
+  });
+
+  inputBusca.addEventListener('focus', () => {
+    if ((inputBusca.value || '').trim().length >= 2) {
+      atualizarAutocompleteBusca(inputBusca);
+    }
+  });
+
+  inputBusca.addEventListener('keydown', (evento) => {
+    const dropdown = inputBusca.closest('[data-autocomplete-wrapper]')?.querySelector('[data-autocomplete-dropdown]');
+    const aberto = dropdown && !dropdown.classList.contains('hidden');
+
+    if (evento.key === 'Escape') {
+      fecharAutocompleteBusca(inputBusca);
+      return;
+    }
+
+    if (!aberto || sugestoesBuscaAtuais.length === 0) return;
+
+    if (evento.key === 'ArrowDown') {
+      evento.preventDefault();
+      indiceSugestaoAtiva = (indiceSugestaoAtiva + 1) % sugestoesBuscaAtuais.length;
+      destacarSugestaoTeclado(dropdown);
+    } else if (evento.key === 'ArrowUp') {
+      evento.preventDefault();
+      indiceSugestaoAtiva = (indiceSugestaoAtiva - 1 + sugestoesBuscaAtuais.length) % sugestoesBuscaAtuais.length;
+      destacarSugestaoTeclado(dropdown);
+    } else if (evento.key === 'Enter' && indiceSugestaoAtiva >= 0) {
+      evento.preventDefault();
+      const escolhido = sugestoesBuscaAtuais[indiceSugestaoAtiva];
+      if (escolhido) abrirSugestaoAutocomplete(escolhido.sku);
+    }
+  });
+
+  document.addEventListener('click', (evento) => {
+    const wrapper = inputBusca.closest('[data-autocomplete-wrapper]');
+    if (wrapper && !wrapper.contains(evento.target)) {
+      fecharAutocompleteBusca(inputBusca);
+    }
+  });
+}
 
 // ============================================================================
 // 4. ADAPTER PRÉ-API, TRAVAS DE HOMOLOGAÇÃO, SKELETONS E TESTE DE CARGA
