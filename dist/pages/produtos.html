@@ -201,7 +201,7 @@
                                 MARCA
                             </span>
                             <span class="text-zinc-400">|</span>
-                            <span class="text-zinc-500 font-medium">Cód. APK: <strong id="produto-sku"
+                            <span class="text-zinc-500 font-medium">Cód.: <strong id="produto-sku"
                                     class="text-zinc-800">---</strong></span>
                         </div>
                         <span
@@ -320,115 +320,144 @@
         </div>
 
         <!-- =================================================================== -->
-    <!-- ABAIXO DA DOBRA: Fabricante + Descrição Estilo ML + Aplicação/Ficha -->
-    <!-- =================================================================== -->
-    <div class="mt-10 space-y-8">
+        <!-- ABAIXO DA DOBRA: Fabricante + Descrição Estilo ML + Aplicação/Ficha -->
+        <!-- =================================================================== -->
+        <div class="mt-10 space-y-8">
 
-      <!-- 1. CARD DE AUTORIDADE DO FABRICANTE (Preenchido automaticamente por marca / API) -->
-      <section id="bloco-autoridade-fabricante"
-        class="bg-zinc-950 text-white rounded-2xl border border-zinc-800 p-6 md:p-7 shadow-sm">
-        <!-- Injetado via DICIONARIO_FABRICANTES no app.js -->
-      </section>
+            <!-- 1. CARD DE AUTORIDADE DO FABRICANTE (Preenchido automaticamente por marca / API) -->
+            <section id="bloco-autoridade-fabricante"
+                class="bg-zinc-950 text-white rounded-2xl border border-zinc-800 p-6 md:p-7 shadow-sm">
+                <!-- Injetado via DICIONARIO_FABRICANTES no app.js -->
+            </section>
 
-      <!-- 2. DESCRIÇÃO TÉCNICA COMPLETA + BENEFÍCIOS + EMBALAGEM -->
-      <section class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-7">
-        <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Informações Detalhadas do Anúncio</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-0.5">Descrição Técnica e Especificações de Uso</h2>
-          </div>
-          <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold px-3 py-1 rounded-full">
-            ✓ Peça Nova Lacrada c/ NF-e
-          </span>
+            <!-- 2. DESCRIÇÃO TÉCNICA COMPLETA + BENEFÍCIOS + EMBALAGEM -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-2xs space-y-7">
+                <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Informações
+                            Detalhadas do Anúncio</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-0.5">Descrição Técnica e
+                            Especificações de Uso</h2>
+                    </div>
+                    <span
+                        class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold px-3 py-1 rounded-full">
+                        ✓ Peça Nova Lacrada c/ NF-e
+                    </span>
+                </div>
+
+                <!-- Texto Principal Rico -->
+                <div class="space-y-3">
+                    <p id="produto-descricao" class="text-sm sm:text-base text-zinc-700 leading-relaxed"></p>
+                </div>
+
+                <!-- Grid Duplo: Principais Benefícios + Quando Substituir -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                        <h3
+                            class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 flex items-center gap-2">
+                            <span
+                                class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center shrink-0">✓</span>
+                            <span>Principais Benefícios e Qualidade</span>
+                        </h3>
+                        <ul id="produto-beneficios" class="space-y-2 text-xs sm:text-sm text-zinc-700 leading-relaxed">
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                        <h3
+                            class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 flex items-center gap-2">
+                            <span
+                                class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] flex items-center justify-center shrink-0">🔧</span>
+                            <span>Quando Substituir (Sinais de Desgaste)</span>
+                        </h3>
+                        <ul id="produto-sintomas-troca"
+                            class="space-y-2 text-xs sm:text-sm text-zinc-700 leading-relaxed"></ul>
+                    </div>
+                </div>
+
+                <!-- Grid Duplo: Conteúdo da Embalagem + Cuidados de Instalação -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="border-2 border-slate-200 rounded-xl p-5 space-y-3 bg-white">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-red-600">
+                            📦 Conteúdo Exato da Embalagem
+                        </h3>
+                        <ul id="produto-itens-inclusos"
+                            class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm font-semibold text-zinc-800"></ul>
+                    </div>
+
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-2.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-950">
+                            ⚠️ Recomendações de Instalação e Garantia
+                        </h3>
+                        <ul id="produto-recomendacoes-instalacao"
+                            class="list-disc pl-5 space-y-1.5 text-xs text-zinc-700 leading-relaxed"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. TABELA DE APLICAÇÃO VEICULAR + FICHA TÉCNICA LADO A LADO -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Tabela de Aplicação (7 colunas) -->
+                <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Compatibilidade
+                            Confirmada</span>
+                        <h2 class="text-lg font-extrabold text-zinc-900">Veículos Compatíveis (Tabela de Aplicação)</h2>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-zinc-900 text-white text-xs uppercase tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-4">Montadora</th>
+                                    <th class="py-3 px-4">Modelo / Geração</th>
+                                    <th class="py-3 px-4">Anos</th>
+                                    <th class="py-3 px-4">Posição / Detalhe</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-aplicacao-corpo" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Ficha Técnica Completa (5 colunas) -->
+                <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">Padrão de
+                            Engenharia</span>
+                        <h2 class="text-lg font-extrabold text-zinc-900">Ficha Técnica</h2>
+                    </div>
+
+                    <div class="overflow-hidden rounded-xl border border-slate-200">
+                        <table class="w-full text-xs sm:text-sm">
+                            <tbody id="tabela-ficha-tecnica" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
         </div>
 
-        <!-- Texto Principal Rico -->
-        <div class="space-y-3">
-          <p id="produto-descricao" class="text-sm sm:text-base text-zinc-700 leading-relaxed"></p>
-        </div>
-
-        <!-- Grid Duplo: Principais Benefícios + Quando Substituir -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center shrink-0">✓</span>
-              <span>Principais Benefícios e Qualidade</span>
-            </h3>
-            <ul id="produto-beneficios" class="space-y-2 text-xs sm:text-sm text-zinc-700 leading-relaxed"></ul>
-          </div>
-
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-zinc-900 text-white text-[11px] flex items-center justify-center shrink-0">🔧</span>
-              <span>Quando Substituir (Sinais de Desgaste)</span>
-            </h3>
-            <ul id="produto-sintomas-troca" class="space-y-2 text-xs sm:text-sm text-zinc-700 leading-relaxed"></ul>
-          </div>
-        </div>
-
-        <!-- Grid Duplo: Conteúdo da Embalagem + Cuidados de Instalação -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="border-2 border-slate-200 rounded-xl p-5 space-y-3 bg-white">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-red-600">
-              📦 Conteúdo Exato da Embalagem
-            </h3>
-            <ul id="produto-itens-inclusos" class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm font-semibold text-zinc-800"></ul>
-          </div>
-
-          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-2.5">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-950">
-              ⚠️ Recomendações de Instalação e Garantia
-            </h3>
-            <ul id="produto-recomendacoes-instalacao" class="list-disc pl-5 space-y-1.5 text-xs text-zinc-700 leading-relaxed"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. TABELA DE APLICAÇÃO VEICULAR + FICHA TÉCNICA LADO A LADO -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- Tabela de Aplicação (7 colunas) -->
-        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
-          <div class="border-b border-slate-100 pb-3">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Compatibilidade Confirmada</span>
-            <h2 class="text-lg font-extrabold text-zinc-900">Veículos Compatíveis (Tabela de Aplicação)</h2>
-          </div>
-
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-zinc-900 text-white text-xs uppercase tracking-wider">
-                <tr>
-                  <th class="py-3 px-4">Montadora</th>
-                  <th class="py-3 px-4">Modelo / Geração</th>
-                  <th class="py-3 px-4">Anos</th>
-                  <th class="py-3 px-4">Posição / Detalhe</th>
-                </tr>
-              </thead>
-              <tbody id="tabela-aplicacao-corpo" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
+        <!-- VITRINE DE PRODUTOS RELACIONADOS / COMPRE JUNTO -->
+        <section class="mt-12 space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Aproveite o Mesmo
+                        Frete</span>
+                    <h2 class="text-xl font-extrabold text-zinc-900">Quem viu esta peça também levou</h2>
+                </div>
+                <a href="./categoria.html" class="text-xs font-extrabold text-red-600 hover:underline">
+                    Ver catálogo completo →
+                </a>
+            </div>
+            <div id="grid-relacionados" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
-        <!-- Ficha Técnica Completa (5 colunas) -->
-        <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
-          <div class="border-b border-slate-100 pb-3">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">Padrão de Engenharia</span>
-            <h2 class="text-lg font-extrabold text-zinc-900">Ficha Técnica</h2>
-          </div>
-
-          <div class="overflow-hidden rounded-xl border border-slate-200">
-            <table class="w-full text-xs sm:text-sm">
-              <tbody id="tabela-ficha-tecnica" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-        </section>
-
-      </div>
-
-    </div>
     </main>
 
-<!-- footer todas as pags -->
+    <!-- footer todas as pags -->
     <footer class="bg-zinc-950 text-zinc-400 pt-12 pb-8 border-t border-zinc-800 text-sm">
         <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-zinc-800">
             <div>
@@ -469,10 +498,32 @@
             <div>
                 <h4 class="text-white font-bold mb-4 uppercase text-xs tracking-wider">Atendimento</h4>
                 <ul class="space-y-2 text-xs flex-inline items-center gap 2">
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone preview-icon"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> WhatsApp: (11) 94120-9722</li>
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail preview-icon"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg> vendas@shoppingpecas.com.br</li>
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Seg. a Sex. das 8h às 18h</li>
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-line-dot-top-vertical preview-icon"><path d="M12 9v12"/><circle cx="12" cy="6" r="3"/></svg> Expedição: São Paulo - SP</li>
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-smartphone preview-icon">
+                            <rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
+                            <path d="M12 18h.01" />
+                        </svg> WhatsApp: (11) 94120-9722</li>
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail preview-icon">
+                            <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+                            <rect x="2" y="4" width="20" height="16" rx="2" />
+                        </svg> vendas@shoppingpecas.com.br</li>
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock preview-icon">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                        </svg> Seg. a Sex. das 8h às 18h</li>
+                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-line-dot-top-vertical preview-icon">
+                            <path d="M12 9v12" />
+                            <circle cx="12" cy="6" r="3" />
+                        </svg> Expedição: São Paulo - SP</li>
                 </ul>
             </div>
 
@@ -486,10 +537,10 @@
                             class="bg-zinc-800 hover:bg-meli hover:text-meli-text transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">Mercado
                             Livre</span></a>
 
-                    <a href="#" target="_blank">
+                    <!-- <a href="#" target="_blank">
                         <span
                             class="bg-zinc-800 hover:bg-shopee transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">Shopee</span>
-                    </a>
+                    </a> -->
                 </div>
             </div>
         </div>

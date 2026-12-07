@@ -297,15 +297,15 @@ async function inicializarAplicacao() {
   configurarEnterBusca();
 
   const naHomeComCascata = Boolean(document.getElementById('filtro-montadora'));
+  const temCarrosseisHome = Boolean(document.querySelector('[data-carrossel-home]'));
   const precisaDeProdutosCompletos =
+    temCarrosseisHome ||
     Boolean(document.getElementById('produto-titulo')) ||
     Boolean(document.getElementById('grid-catalogo'));
 
   if (!naHomeComCascata && !precisaDeProdutosCompletos) return;
 
   try {
-    // Na Home: tenta primeiro carregar indice-veiculos.json (ultraleve p/ 21 mil SKUs).
-    // Se ainda não existir, usa automaticamente o catalogo.json normal.
     if (naHomeComCascata && !precisaDeProdutosCompletos) {
       const respIndice = await fetch(ENDPOINT_INDICE_VEICULOS).catch(() => null);
       if (respIndice && respIndice.ok) {
@@ -333,6 +333,7 @@ async function inicializarAplicacao() {
     arvoreVeiculos = construirArvoreDeProdutos(catalogoProdutos);
 
     iniciarFiltroCascataHome();
+    renderizarCarrosseisHome();
     carregarPaginaProduto();
     iniciarPaginaCatalogo();
 
@@ -443,6 +444,144 @@ function executarFiltroVeiculoHome() {
 
   const rotaCategoria = estaEmSubpasta ? './categoria.html' : './pages/categoria.html';
   window.location.href = `${rotaCategoria}?${params.toString()}`;
+}
+
+// ============================================================================
+// 5.1 VITRINES EM CARROSSEL DA HOME (Mais Vendidos, Maiores Descontos, Para Você)
+// ============================================================================
+function criarCardCarrosselHome(item, destacarDesconto = false) {
+  const rotaProduto = estaEmSubpasta
+    ? `./produtos.html?sku=${encodeURIComponent(item.sku)}`
+    : `./pages/produtos.html?sku=${encodeURIComponent(item.sku)}`;
+
+  const valorPix = formatarMoedaBRL((Number(item.precoNumerico) || 0) * 0.95);
+  const corTagDesconto = destacarDesconto ? 'bg-red-600' : 'bg-emerald-600';
+
+  return `
+    <article class="snap-start shrink-0 w-[80%] sm:w-[46%] md:w-[31.5%] lg:w-[calc(25%-15px)] bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:border-red-300 hover:shadow-lg transition group">
+      <div>
+        <a href="${rotaProduto}" class="relative bg-white border border-slate-100 h-44 rounded-xl mb-3.5 flex items-center justify-center overflow-hidden">
+          <span class="absolute top-2 left-2 z-10 bg-zinc-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">
+            ${item.badge || 'OFERTA'}
+          </span>
+          ${item.desconto ? `
+            <span class="absolute top-2 right-2 z-10 ${corTagDesconto} text-white text-[10px] font-extrabold px-2 py-0.5 rounded">
+              ${item.desconto}
+            </span>
+          ` : ''}
+          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}"
+            class="w-full h-full object-contain p-4 group-hover:scale-105 transition duration-300" />
+        </a>
+
+        <span class="text-[11px] text-red-600 font-extrabold uppercase tracking-wide">${item.marca}</span>
+        <a href="${rotaProduto}">
+          <h3 class="font-bold text-sm text-zinc-900 group-hover:text-red-600 mt-1 line-clamp-2 transition">
+            ${item.titulo}
+          </h3>
+        </a>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
+        <div>
+          <p class="text-xs text-zinc-400 line-through">${item.precoAntigo || ''}</p>
+          <div class="flex items-baseline gap-1.5">
+            <p class="text-xl font-black text-zinc-900">${item.precoAtual}</p>
+            <span class="text-[10px] font-bold text-zinc-400">a prazo</span>
+          </div>
+          <p class="text-[11px] font-extrabold text-emerald-700">
+            ou ${valorPix} à vista no PIX (5% OFF)
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a href="${rotaProduto}"
+            class="flex-1 text-center bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition">
+            Comprar
+          </a>
+          <button type="button" onclick="adicionarRapidoAoCarrinho('${item.sku}')" title="Adicionar direto ao carrinho"
+            class="p-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 text-zinc-700 transition cursor-pointer shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderizarCarrosseisHome() {
+  const trilhoMaisVendidos = document.getElementById('trilho-mais-vendidos');
+  const trilhoMaioresDescontos = document.getElementById('trilho-maiores-descontos');
+  const trilhoParaVoce = document.getElementById('trilho-para-voce');
+
+  if (!trilhoMaisVendidos && !trilhoMaioresDescontos && !trilhoParaVoce) return;
+  if (catalogoProdutos.length === 0) return;
+
+  // 1. Kits Prontos & Mais Vendidos (prioriza kits e ordem de prioridade comercial)
+  if (trilhoMaisVendidos) {
+    const listaKits = [...catalogoProdutos]
+      .sort((a, b) => {
+        if (a.tipoVenda === 'kit' && b.tipoVenda !== 'kit') return -1;
+        if (a.tipoVenda !== 'kit' && b.tipoVenda === 'kit') return 1;
+        return (a.prioridade || 99) - (b.prioridade || 99);
+      })
+      .slice(0, 8);
+
+    trilhoMaisVendidos.innerHTML = listaKits.map(item => criarCardCarrosselHome(item, false)).join('');
+  }
+
+  // 2. Maiores Descontos (ordena pelo maior percentual de desconto real)
+  if (trilhoMaioresDescontos) {
+    const listaDescontos = [...catalogoProdutos]
+      .sort((a, b) => (b.descontoNumerico || 0) - (a.descontoNumerico || 0))
+      .slice(0, 8);
+
+    trilhoMaioresDescontos.innerHTML = listaDescontos.map(item => criarCardCarrosselHome(item, true)).join('');
+  }
+
+  // 3. Selecionados Para Você (intercala departamentos diferentes para mostrar variedade)
+  if (trilhoParaVoce) {
+    const ordemSlugs = ['eletrica', 'mangueiras', 'palhetas', 'tampas', 'suspensao', 'grampos'];
+    const curadoria = [];
+
+    ordemSlugs.forEach(slug => {
+      catalogoProdutos
+        .filter(p => p.categoriaSlug === slug)
+        .forEach(p => {
+          if (!curadoria.some(c => c.sku === p.sku)) curadoria.push(p);
+        });
+    });
+
+    trilhoParaVoce.innerHTML = curadoria.slice(0, 8).map(item => criarCardCarrosselHome(item, false)).join('');
+  }
+}
+
+function rolarCarrosselProdutos(idTrilho, direcao) {
+  const trilho = document.getElementById(idTrilho);
+  if (!trilho) return;
+
+  const passo = trilho.clientWidth * 0.82;
+  const limiteFinal = trilho.scrollWidth - trilho.clientWidth;
+
+  if (direcao > 0 && trilho.scrollLeft >= limiteFinal - 12) {
+    trilho.scrollTo({ left: 0, behavior: 'smooth' });
+    return;
+  }
+  if (direcao < 0 && trilho.scrollLeft <= 12) {
+    trilho.scrollTo({ left: limiteFinal, behavior: 'smooth' });
+    return;
+  }
+
+  trilho.scrollBy({ left: direcao * passo, behavior: 'smooth' });
+}
+
+function adicionarRapidoAoCarrinho(sku) {
+  const produto = catalogoProdutos.find(p => p.sku === sku);
+  if (!produto) return;
+  adicionarItemNoStorage(produto, 1);
+  abrirCarrinho();
 }
 
 
@@ -822,6 +961,62 @@ async function simularFrete() {
   }
 }
 
+function obterProdutoAtualPagina() {
+  if (!catalogoProdutos.length) return null;
+
+  const skuBuscado = new URLSearchParams(window.location.search).get('sku');
+  if (!skuBuscado) return catalogoProdutos[0];
+
+  // Encontra o item mesmo se o código tiver sido editado sem o prefixo "APK-" no JSON
+  const limparPrefixo = (cod) => String(cod || '').trim().toUpperCase().replace('');
+
+  return (
+    catalogoProdutos.find(item =>
+      String(item.sku).toUpperCase() === skuBuscado.toUpperCase() ||
+      limparPrefixo(item.sku) === limparPrefixo(skuBuscado)
+    ) || catalogoProdutos[0]
+  );
+}
+
+function alterarQuantidade(delta) {
+  const input = document.getElementById('input-quantidade');
+  if (!input) return;
+
+  const atual = parseInt(input.value, 10) || 1;
+  const novoValor = Math.min(50, Math.max(1, atual + delta));
+  input.value = novoValor;
+}
+
+function adicionarAoCarrinho() {
+  const produto = obterProdutoAtualPagina();
+  if (!produto) return;
+
+  const inputQtd = document.getElementById('input-quantidade');
+  const qtd = Math.min(50, Math.max(1, parseInt(inputQtd?.value, 10) || 1));
+
+  adicionarItemNoStorage(produto, qtd);
+
+  // Reseta o seletor para 1 após adicionar
+  if (inputQtd) inputQtd.value = 1;
+
+  // Feedback visual protegido contra múltiplos cliques rápidos
+  const botao = document.getElementById('btn-adicionar-carrinho');
+  if (botao) {
+    clearTimeout(botao._timerFeedback);
+    botao.textContent = '✓ Adicionado ao Carrinho!';
+    botao.classList.remove('bg-red-600', 'hover:bg-red-700');
+    botao.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+
+    botao._timerFeedback = setTimeout(() => {
+      botao.textContent = 'Adicionar ao Carrinho';
+      botao.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+      botao.classList.add('bg-red-600', 'hover:bg-red-700');
+    }, 1400);
+  }
+
+  abrirCarrinho();
+}
+
 
 // ============================================================================
 // 7. PÁGINA DE CATÁLOGO / CATEGORIAS (Suporte completo a ?marca=, ?cat=, ?q=)
@@ -844,6 +1039,11 @@ function iniciarPaginaCatalogo() {
   const montadoraUrl = params.get('montadora');
   const modeloUrl = params.get('modelo');
   const anoUrl = params.get('ano');
+
+  const ordemUrl = params.get('ordem');
+  if (ordemUrl && document.getElementById('ordenar-por')) {
+    document.getElementById('ordenar-por').value = ordemUrl;
+  }
 
   if (catUrl && dicionarioCategorias[catUrl]) {
     categoriaAtiva = catUrl;
@@ -3190,7 +3390,7 @@ function preencherTelaConfirmacao(pedido) {
   const boxInstrucao = document.getElementById('conf-box-instrucao-pagamento');
 
   if (pedido.pagamento.tipo === 'pix') {
-    const chaveCopiaCola = `00020126580014BR.GOV.BCB.PIX0136shoppingpecas-pedido-${pedido.numeroPedido.toLowerCase()}5204000053039865802BR5925SHOPPING PECAS APK COMERC6009SAO PAULO62070503***6304ABCD`;
+    const chaveCopiaCola = `00020126580014BR.GOV.BCB.PIX0136shoppingpecas-pedido-${pedido.numeroPedido.toLowerCase()}5204000053039865802BR5925SHOPPING PECAS COMERC6009SAO PAULO62070503***6304ABCD`;
     boxInstrucao.innerHTML = `
       <div class="flex flex-col md:flex-row items-center gap-6">
         <div class="w-36 h-36 bg-slate-100 border-2 border-emerald-500 rounded-2xl p-3 shrink-0 flex items-center justify-center">
@@ -3500,7 +3700,7 @@ function renderizarMeusPedidosConta() {
             <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-text preview-icon"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/></svg> Nota Fiscal Eletrônica (NF-e)</span>
               ${nfeLiberada ? `
-                <p class="font-bold text-emerald-700">✓ NF-e Emitida — Shopping Peças APK Comercial LTDA</p>
+                <p class="font-bold text-emerald-700">✓ NF-e Emitida — Shopping Peças Comercial LTDA</p>
                 <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
                   <span class="font-mono text-[11px] text-zinc-600 truncate">${chaveNfe}</span>
                   <button type="button" onclick="copiarTextoRastreio('${chaveNfe}', this)"

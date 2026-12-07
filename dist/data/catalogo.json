@@ -17,29 +17,10 @@
     "precoNumerico": 34.90,
     "desconto": "22% OFF",
     "descontoNumerico": 22,
-    "parcelamento": "ou em até 2x de R$ 17,45 sem juros no cartão",
+    "parcelamento": "ou em até 2x de R$ 17,45 sem juros",
     "imagens": ["images/cards/kit-grampos-gol-voyage-saveiro.jpg.jpg"],
-    "descricao": "Desenvolvido pela Universal Automotive — referência tradicional nas oficinas e autopeças brasileiras desde 1977 —, este kit com 20 grampos de fixação devolve o travamento firme e silencioso ao forro de porta da linha Volkswagen G5, G6 e G7. Injetados em Nylon Poliamida virgem de engenharia (e não plástico reciclado quebradiço), os grampos suportam desmontagens de manutenção elétrica, troca de alto-falantes ou máquinas de vidro mantendo a pressão exata contra a chapa da porta, eliminando trepidações e barulhos internos na cabine.",
-    "beneficios": [
-      "Nylon Poliamida de alta flexibilidade: não resseca facilmente nem quebra no encaixe",
-      "Medidas dimensionais idênticas ao padrão original de montadora (OEM Volkswagen)",
-      "Elimina folgas, vibrações e ruídos de acabamento nas portas em ruas irregulares",
-      "Pacote econômico com 20 unidades: cobre a revisão das portas e deixa peças de reserva"
-    ],
-    "sintomasTroca": [
-      "Forro de porta solto nas bordas inferiores ou afastado da lata",
-      "Barulho de vibração plástica ao passar em paralelepípedos ou fechar a porta",
-      "Pinos originais quebrados após instalação de som, insulfilm ou reparo na fechadura"
-    ],
-    "itensInclusos": [
-      "20x Grampos plásticos de fixação do forro de porta (encaixe duplo padrão VW)",
-      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
-    ],
-    "recomendacoesInstalacao": [
-      "Ao remover o forro de porta, utilize espátula plástica apropriada para não danificar os alojamentos.",
-      "Substitua todos os grampos fatigados ou amassados de uma só vez para distribuir a pressão por igual.",
-      "Confira o modelo do grampo antes da montagem comparando com a peça antiga do veículo."
-    ],
+    "descricao": "Desenvolvido pela Universal Automotive — referência nas oficinas brasileiras desde 1977 —, este kit com 20 grampos em Nylon Poliamida virgem devolve o travamento firme e silencioso ao forro de porta da linha Volkswagen G5, G6 e G7.",
+    "itensInclusos": ["20x Grampos plásticos de fixação do forro de porta (padrão VW)", "Nota Fiscal Eletrônica (NF-e) para CPF ou CNPJ"],
     "aplicacao": [
       { "montadora": "Volkswagen", "modelo": "Gol G5 / G6 / G7", "anos": "2008 a 2022", "posicao": "Forro de Porta Dianteiro e Traseiro" },
       { "montadora": "Volkswagen", "modelo": "Voyage G5 / G6 / G7", "anos": "2008 a 2022", "posicao": "Forro de Porta Dianteiro e Traseiro" },
@@ -47,15 +28,10 @@
     ],
     "fichaTecnica": {
       "Fabricante": "Universal Automotive",
-      "Linha / Divisão": "Universal Ferragens e Fixadores",
-      "Cód.:": "10420",
-      "Padrão de Reposição": "Equivalente ao Original (OEM)",
-      "Material": "Nylon Poliamida Virgem de Alta Resistência",
-      "Cor": "Branco Natural / Padrão Montadora",
-      "Posição / Lado": "Portas Dianteiras e Traseiras (Ambos os Lados)",
+      "Código": "10420",
+      "Material": "Nylon Poliamida Virgem",
       "Unidade de Venda": "Kit com 20 Unidades",
-      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
-      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
+      "Garantia": "90 dias (3 meses)"
     }
   },
   {
@@ -67,54 +43,30 @@
     "tipoVenda": "kit",
     "prioridade": 2,
     "montadoras": ["Fiat"],
-    "badge": "PAR (2 UNID)",
+    "badge": "PAR (2 RODAS)",
     "marca": "Amortex",
     "titulo": "Par Batente e Coifa Amortecedor Dianteiro Fiat Palio / Uno / Siena",
-    "resumoEmbalagem": "Kit para os 2 lados dianteiros (2 Batentes em Poliuretano + 2 Coifas)",
+    "resumoEmbalagem": "Kit para os 2 lados dianteiros (2 Batentes Poliuretano + 2 Coifas)",
     "precoAntigo": "R$ 59,90",
     "precoAtual": "R$ 46,90",
     "precoNumerico": 46.90,
     "desconto": "21% OFF",
     "descontoNumerico": 21,
-    "parcelamento": "ou em até 2x de R$ 23,45 sem juros no cartão",
+    "parcelamento": "ou em até 2x de R$ 23,45 sem juros",
     "imagens": ["images/cards/par-batente-coifa-palio.jpg.jpg"],
-    "descricao": "Fabricado pela Amortex — marca consagrada no segmento de suspensão, direção e absorção de impacto do grupo Universal Soluções Automotivas —, este kit completo protege os dois amortecedores dianteiros da linha Fiat. Os batentes em poliuretano microcelular absorvem os impactos severos de fim de curso em buracos e lombadas, enquanto as coifas guarda-pó sanfonadas blindam a haste cromada contra areia, lama e água, evitando o rompimento precoce do retentor e vazamento de óleo do amortecedor.",
-    "beneficios": [
-      "Atende as 2 rodas dianteiras (Lado Direito + Lado Esquerdo) em uma única compra",
-      "Batentes em poliuretano de alta densidade: não esfarelam prematuramente sob carga",
-      "Coifas flexíveis que bloqueiam abrasivos e prolongam a vida útil dos amortecedores",
-      "Reduz batidas secas na dianteira ao passar por valetas e pisos irregulares"
-    ],
-    "sintomasTroca": [
-      "Batida seca ('pancada' metálica) na suspensão dianteira ao passar em lombadas",
-      "Coifa guarda-pó rasgada ou caída, deixando a haste brilhante do amortecedor exposta",
-      "Troca preventiva obrigatória sempre que substituir os amortecedores dianteiros"
-    ],
-    "itensInclusos": [
-      "02x Batentes da haste do amortecedor dianteiro em poliuretano microcelular",
-      "02x Coifas guarda-pó sanfonadas de proteção dianteira",
-      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
-    ],
-    "recomendacoesInstalacao": [
-      "A substituição exige desmontagem da torre de suspensão com encolhedor de molas por mecânico qualificado.",
-      "Recomenda-se realizar a troca sempre aos pares (direito e esquerdo) e conferir o alinhamento após o serviço.",
-      "Verifique o estado dos coxins superiores aproveitando a mão de obra da desmontagem."
-    ],
+    "descricao": "Fabricado pela Amortex, este kit completo protege os dois amortecedores dianteiros da linha Fiat contra impactos de fim de curso e entrada de terra ou água na haste cromada.",
+    "itensInclusos": ["02x Batentes dianteiros em poliuretano", "02x Coifas guarda-pó sanfonadas", "Nota Fiscal Eletrônica (NF-e)"],
     "aplicacao": [
-      { "montadora": "Fiat", "modelo": "Palio Fire / Economy / Celebration", "anos": "2001 a 2017", "posicao": "Eixo Dianteiro (Direito e Esquerdo)" },
-      { "montadora": "Fiat", "modelo": "Uno Mille / Fire", "anos": "2001 a 2013", "posicao": "Eixo Dianteiro (Direito e Esquerdo)" },
-      { "montadora": "Fiat", "modelo": "Siena / Palio Weekend", "anos": "2001 a 2016", "posicao": "Eixo Dianteiro (Direito e Esquerdo)" }
+      { "montadora": "Fiat", "modelo": "Palio Fire / Economy / Celebration", "anos": "2001 a 2017", "posicao": "Suspensão Dianteira (D/E)" },
+      { "montadora": "Fiat", "modelo": "Uno Mille / Fire", "anos": "2001 a 2013", "posicao": "Suspensão Dianteira (D/E)" },
+      { "montadora": "Fiat", "modelo": "Siena / Palio Weekend", "anos": "2001 a 2016", "posicao": "Suspensão Dianteira (D/E)" }
     ],
     "fichaTecnica": {
       "Fabricante": "Amortex",
-      "Linha / Divisão": "Amortex Suspensão e Direção",
-      "Cód.:": "APKK78511",
-      "Posição": "Suspensão Dianteira (Lado Direito e Esquerdo)",
-      "Material do Batente": "Poliuretano Microcelular de Alta Absorção",
-      "Material da Coifa": "Elastômero Termoplástico Sanfonado",
-      "Unidade de Venda": "Kit Par (4 peças — atende 2 rodas)",
-      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
-      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
+      "Código": "78511",
+      "Posição": "Suspensão Dianteira (Ambos os Lados)",
+      "Unidade de Venda": "Kit Par (4 peças)",
+      "Garantia": "90 dias (3 meses)"
     }
   },
   {
@@ -129,51 +81,26 @@
     "badge": "PAR DIANTEIRO",
     "marca": "Micro / Universal",
     "titulo": "Par Palheta Limpador Para-brisa Silicone Chevrolet Onix / Prisma 2013 a 2019",
-    "resumoEmbalagem": "01 Palheta Lado Motorista (24\") + 01 Palheta Lado Passageiro (14\")",
+    "resumoEmbalagem": "01 Palheta Motorista (24\") + 01 Palheta Passageiro (14\")",
     "precoAntigo": "R$ 49,90",
     "precoAtual": "R$ 39,90",
     "precoNumerico": 39.90,
     "desconto": "20% OFF",
     "descontoNumerico": 20,
-    "parcelamento": "ou em até 2x de R$ 19,95 sem juros no cartão",
+    "parcelamento": "ou em até 2x de R$ 19,95 sem juros",
     "imagens": ["images/cards/par-palheta-onix.jpg.jpg"],
-    "descricao": "Produzido pela linha Micro / Universal — especialista reconhecida no mercado de reposição em sistemas de limpeza de para-brisa, motores e acionamentos —, este par de palhetas dianteiras Flat Blade entrega visibilidade limpa e varredura silenciosa sob chuva intensa. Sua estrutura aerodinâmica sem partes metálicas expostas distribui a pressão de contato uniformemente em toda a curvatura do vidro do Chevrolet Onix e Prisma, evitando faixas d'água e trepidações em velocidade de rodovia.",
-    "beneficios": [
-      "Lâmina em elastômero siliconado tratado com grafite para deslizamento macio e sem ruído",
-      "Design Flat Blade aerodinâmico: não levanta com o vento na estrada e não risca o vidro",
-      "Encaixe específico padrão original GM: instalação plug-and-play em menos de 2 minutos",
-      "Alta resistência contra ressecamento provocado por sol forte, ozônio e poeira"
-    ],
-    "sintomasTroca": [
-      "Palheta deixando rastros, névoa ou faixas de água bem na linha de visão do motorista",
-      "Ruído áspero, apito ou trepidação ('pulando') da borracha sobre o para-brisa",
-      "Borracha cortada nas pontas ou com mais de 12 meses de exposição ao tempo"
-    ],
-    "itensInclusos": [
-      "01x Palheta dianteira lado motorista — 24 polegadas (600 mm)",
-      "01x Palheta dianteira lado passageiro — 14 polegadas (350 mm)",
-      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
-    ],
-    "recomendacoesInstalacao": [
-      "Limpe bem o para-brisa com água e detergente neutro antes de instalar as palhetas novas para remover resíduos de óleo e fuligem.",
-      "Apoie um pano grosso no vidro durante a troca para evitar que o braço metálico bata acidentalmente no para-brisa.",
-      "Nunca acione o limpador com o vidro totalmente seco e coberto de terra."
-    ],
+    "descricao": "Produzido pela linha Micro / Universal, este par de palhetas Flat Blade em silicone grafitado entrega limpeza silenciosa e sem faixas d'água sob chuva intensa.",
+    "itensInclusos": ["01x Palheta motorista 24\"", "01x Palheta passageiro 14\"", "Nota Fiscal Eletrônica (NF-e)"],
     "aplicacao": [
-      { "montadora": "Chevrolet (GM)", "modelo": "Onix Hatch / Joy (1ª Geração)", "anos": "2013 a 2019", "posicao": "Para-brisa Dianteiro (Par)" },
+      { "montadora": "Chevrolet (GM)", "modelo": "Onix Hatch / Joy", "anos": "2013 a 2019", "posicao": "Para-brisa Dianteiro (Par)" },
       { "montadora": "Chevrolet (GM)", "modelo": "Prisma Sedan / Joy", "anos": "2013 a 2019", "posicao": "Para-brisa Dianteiro (Par)" }
     ],
     "fichaTecnica": {
       "Fabricante": "Micro / Universal",
-      "Linha / Divisão": "Micro Visibilidade e Palhetas",
-      "Cód.:": "APKK80336",
-      "Modelo Construtivo": "Soft / Flat Blade Aerodinâmica Flexível",
-      "Medida Motorista": "24 Polegadas (600 mm)",
-      "Medida Passageiro": "14 Polegadas (350 mm)",
-      "Composição": "Borracha Siliconada Grafitada e Polímero de Engenharia",
-      "Unidade de Venda": "01 Par Dianteiro (2 Unidades)",
-      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
-      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
+      "Código": "80336",
+      "Medidas": "24\" e 14\" (Encaixe Específico)",
+      "Unidade de Venda": "01 Par (2 Unidades)",
+      "Garantia": "90 dias (3 meses)"
     }
   },
   {
@@ -185,7 +112,7 @@
     "tipoVenda": "unitario",
     "prioridade": 4,
     "montadoras": ["Hyundai", "Toyota"],
-    "badge": "UNIDADE",
+    "badge": "1.1 BAR",
     "marca": "Unick",
     "titulo": "Tampa Reservatório Expansão / Radiador Hyundai HB20 / Corolla / Hilux",
     "resumoEmbalagem": "01 Tampa metálica pressurizada com válvula calibrada 1.1 Bar",
@@ -196,27 +123,8 @@
     "descontoNumerico": 23,
     "parcelamento": "ou à vista no cartão de crédito",
     "imagens": ["images/cards/tampa-radiador-hb20.jpg.jpg"],
-    "descricao": "Produzida pela Unick — uma das fabricantes mais tradicionais e respeitadas do Brasil em tampas automotivas de precisão —, esta tampa metálica de radiador controla rigorosamente a pressão do sistema de arrefecimento em 1.1 Bar. Sua válvula dupla de alívio e retorno calibrada impede a perda por evaporação do líquido aditivado, eleva o ponto de ebulição da água e protege o motor contra superaquecimento severo e queima de junta do cabeçote nas linhas Hyundai e Toyota.",
-    "beneficios": [
-      "Mola calibrada com precisão de 1.1 Bar: mantém a pressurização exata exigida pelo motor",
-      "Vedação dupla em borracha nitrílica resistente a calor intenso e aditivos (etilenoglicol)",
-      "Corpo em aço estampado com tratamento anticorrosivo de longa durabilidade",
-      "Encaixe baioneta firme no bocal padrão asiático sem vazamentos laterais"
-    ],
-    "sintomasTroca": [
-      "Nível do líquido de arrefecimento baixando com frequência sem vazamento aparente no chão",
-      "Marcas esbranquiçadas ou rosadas de aditivo seco ao redor do bocal do radiador",
-      "Borracha de vedação ressecada, rachada ou mola central sem pressão"
-    ],
-    "itensInclusos": [
-      "01x Tampa metálica pressurizada do radiador Unick (1.1 Bar)",
-      "Nota Fiscal Eletrônica (NF-e) emitida para CPF ou CNPJ"
-    ],
-    "recomendacoesInstalacao": [
-      "ATENÇÃO DE SEGURANÇA: Jamais abra a tampa do radiador com o motor quente — aguarde o resfriamento completo para evitar queimaduras graves por vapor sob pressão.",
-      "Limpe a borda do bocal do radiador com um pano limpo antes de encaixar a tampa nova.",
-      "Confira sempre se a pressão gravada na sua tampa antiga é de 1.1 Bar antes da substituição."
-    ],
+    "descricao": "Produzida pela Unick — referência histórica em tampas automotivas —, controla rigorosamente a pressão do arrefecimento em 1.1 Bar protegendo o motor contra fervura.",
+    "itensInclusos": ["01x Tampa metálica pressurizada Unick 1.1 Bar", "Nota Fiscal Eletrônica (NF-e)"],
     "aplicacao": [
       { "montadora": "Hyundai", "modelo": "HB20 / HB20S 1.0 e 1.6", "anos": "2012 a 2022", "posicao": "Bocal do Radiador (1.1 Bar)" },
       { "montadora": "Toyota", "modelo": "Corolla 1.8 / 2.0", "anos": "2009 a 2019", "posicao": "Bocal do Radiador (1.1 Bar)" },
@@ -224,14 +132,282 @@
     ],
     "fichaTecnica": {
       "Fabricante": "Unick",
-      "Linha / Divisão": "Unick Tampas e Arrefecimento",
-      "Cód.": "55210",
-      "Pressão Nominal Calibrada": "1.1 Bar",
-      "Tipo de Encaixe": "Baioneta Padrão Asiático",
-      "Material": "Aço Estampado Anticorrosivo e Borracha Nitrílica",
+      "Código": "55210",
+      "Pressão Nominal": "1.1 Bar",
       "Unidade de Venda": "01 Unidade",
-      "Nota Fiscal": "100% com NF-e (CPF e CNPJ)",
-      "Garantia": "90 dias (3 meses contra defeito de fabricação)"
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "94100",
+    "ativo": true,
+    "estoque": 22,
+    "categoriaSlug": "grampos",
+    "categoria": "Grampos e Ferragens",
+    "tipoVenda": "kit",
+    "prioridade": 5,
+    "montadoras": ["Volkswagen", "Fiat", "Chevrolet", "Ford"],
+    "badge": "MALETA 100 UNID",
+    "marca": "Universal Automotive",
+    "titulo": "Kit Organizador 100 Presilhas e Grampos Automotivos Sortidos Bancada Oficina",
+    "resumoEmbalagem": "Estojo organizador divisórias c/ 100 grampos multimarcas de alto giro",
+    "precoAntigo": "R$ 98,90",
+    "precoAtual": "R$ 69,90",
+    "precoNumerico": 69.90,
+    "desconto": "29% OFF",
+    "descontoNumerico": 29,
+    "parcelamento": "ou em até 3x de R$ 23,30 sem juros",
+    "imagens": ["images/cards/Kit-Organizador-de-Presilhas-Automotivas.png"],
+    "descricao": "Estojo profissional montado com os modelos de grampos de para-choque, parabarro e forro de porta de maior saída nas oficinas mecânicas e funilarias, produzido pela Universal Automotive.",
+    "itensInclusos": ["100x Grampos automotivos sortidos em nylon", "01x Caixa plástica organizadora com divisórias", "Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Volkswagen", "modelo": "Gol / Fox / Polo / Saveiro", "anos": "2000 a 2024", "posicao": "Para-choque, Parabarro e Forração" },
+      { "montadora": "Chevrolet (GM)", "modelo": "Corsa / Celta / Onix / Montana", "anos": "1998 a 2024", "posicao": "Para-choque, Parabarro e Forração" },
+      { "montadora": "Fiat", "modelo": "Uno / Palio / Strada / Toro", "anos": "2000 a 2024", "posicao": "Para-choque, Parabarro e Forração" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Universal Automotive",
+      "Código": "94100",
+      "Material": "Nylon Poliamida Alta Resistência",
+      "Unidade de Venda": "Maleta com 100 Peças",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "90412",
+    "ativo": true,
+    "estoque": 40,
+    "categoriaSlug": "eletrica",
+    "categoria": "Elétrica e Cabine",
+    "tipoVenda": "kit",
+    "prioridade": 6,
+    "montadoras": ["Chevrolet", "Volkswagen", "Fiat"],
+    "badge": "PAR LED 6000K",
+    "marca": "Carto / Electric-Life",
+    "titulo": "Par Lâmpada Automotiva Super LED H4 6000K Farol Alto e Baixo Corsa / Gol / Palio",
+    "resumoEmbalagem": "02 Lâmpadas LED H4 Branca Fria 6000K Bivolt 12V/24V",
+    "precoAntigo": "R$ 109,90",
+    "precoAtual": "R$ 78,90",
+    "precoNumerico": 78.90,
+    "desconto": "28% OFF",
+    "descontoNumerico": 28,
+    "parcelamento": "ou em até 3x de R$ 26,30 sem juros",
+    "imagens": ["images/cards/par-lampada-automotiva-super-led-h4-6000K-corsa-gol-palio.jpg"],
+    "descricao": "Par de lâmpadas Super LED H4 da linha Carto / Electric-Life com foco preciso, dissipador em alumínio aeronáutico e tonalidade branca 6000K para máxima visibilidade noturna.",
+    "itensInclusos": ["02x Lâmpadas Super LED H4 6000K", "Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Chevrolet (GM)", "modelo": "Corsa Hatch / Sedan / Classic", "anos": "1994 a 2016", "posicao": "Farol Principal H4 (Alto e Baixo)" },
+      { "montadora": "Volkswagen", "modelo": "Gol G3 / G4 / G5", "anos": "2000 a 2013", "posicao": "Farol Principal H4" },
+      { "montadora": "Fiat", "modelo": "Uno / Fiorino", "anos": "2001 a 2021", "posicao": "Farol Principal H4" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Carto / Electric-Life",
+      "Código": "90412",
+      "Encaixe / Soquete": "H4 (Farol Alto e Baixo)",
+      "Tensão": "Bivolt 12V / 24V",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "10520",
+    "ativo": true,
+    "estoque": 29,
+    "categoriaSlug": "tampas",
+    "categoria": "Tampas Automotivas",
+    "tipoVenda": "unitario",
+    "prioridade": 7,
+    "montadoras": ["Renault"],
+    "badge": "1.5 BAR",
+    "marca": "Unick",
+    "titulo": "Tampa Reservatório Água Arrefecimento 1.5 Bar Renault Sandero / Logan / Duster",
+    "resumoEmbalagem": "01 Tampa plástica rosqueável pressurizada 1.5 Bar padrão Renault",
+    "precoAntigo": "R$ 43,90",
+    "precoAtual": "R$ 31,90",
+    "precoNumerico": 31.90,
+    "desconto": "27% OFF",
+    "descontoNumerico": 27,
+    "parcelamento": "ou à vista no cartão de crédito",
+    "imagens": ["images/cards/tampa-reservatorio-agua-arrefecimento-1.5-bar-sandero-logan-duster.jpg"], 
+    "descricao": "Tampa do reservatório de expansão calibrada em 1.5 Bar fabricada pela Unick, garantindo vedação estanque e proteção térmica para motores Renault 1.0, 1.6 e 2.0.",
+    "itensInclusos": ["01x Tampa do reservatório de expansão 1.5 Bar Unick", "Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Renault", "modelo": "Sandero / Stepway", "anos": "2008 a 2023", "posicao": "Reservatório de Expansão" },
+      { "montadora": "Renault", "modelo": "Logan", "anos": "2008 a 2023", "posicao": "Reservatório de Expansão" },
+      { "montadora": "Renault", "modelo": "Duster / Oroch", "anos": "2012 a 2023", "posicao": "Reservatório de Expansão" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Unick",
+      "Código": "10520",
+      "Pressão Nominal": "1.5 Bar",
+      "Unidade de Venda": "01 Unidade",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "37022",
+    "ativo": true,
+    "estoque": 19,
+    "categoriaSlug": "mangueiras",
+    "categoria": "Mangueiras e Borrachas",
+    "tipoVenda": "kit",
+    "prioridade": 8,
+    "montadoras": ["Volkswagen"],
+    "badge": "PAR 2 PORTAS",
+    "marca": "Uniflex",
+    "titulo": "Par Borracha Guarnição de Porta Vedação Antirruído VW Gol / Saveiro / Parati",
+    "resumoEmbalagem": "02 Guarnições completas de borracha EPDM para portas dianteiras",
+    "precoAntigo": "R$ 124,90",
+    "precoAtual": "R$ 92,40",
+    "precoNumerico": 92.40,
+    "desconto": "26% OFF",
+    "descontoNumerico": 26,
+    "parcelamento": "ou em até 3x de R$ 30,80 sem juros",
+    "imagens": ["/images/cards/par-borracha-guarnicao-de-porta-vedacao-gol-saveiro-parati.jpg"],
+    "descricao": "Produzido pela Uniflex em composto elastomérico EPDM de memória elástica superior, elimina infiltrações de chuva, entrada de poeira e ruído de vento na cabine.",
+    "itensInclusos": ["02x Borrachas de vedação de porta (Motorista + Passageiro)", "Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Volkswagen", "modelo": "Gol G2 / G3 / G4", "anos": "1995 a 2014", "posicao": "Contorno das Portas Dianteiras" },
+      { "montadora": "Volkswagen", "modelo": "Saveiro G2 / G3 / G4", "anos": "1998 a 2010", "posicao": "Contorno das Portas Dianteiras" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Uniflex",
+      "Código": "37022",
+      "Material": "Borracha EPDM Esponjosa c/ Alma Flexível",
+      "Unidade de Venda": "Par (2 Portas)",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "61205",
+    "ativo": true,
+    "estoque": 14,
+    "categoriaSlug": "eletrica",
+    "categoria": "Elétrica e Cabine",
+    "tipoVenda": "unitario",
+    "prioridade": 9,
+    "montadoras": ["Chevrolet"],
+    "badge": "PADRÃO MABUCHI",
+    "marca": "Micro / Universal",
+    "titulo": "Máquina de Vidro Elétrico Dianteira Esquerda Chevrolet Corsa / Classic 4 Portas",
+    "resumoEmbalagem": "01 Máquina de elevação dianteira lado motorista (encaixe motor Mabuchi)",
+    "precoAntigo": "R$ 149,90",
+    "precoAtual": "R$ 112,40",
+    "precoNumerico": 112.40,
+    "desconto": "25% OFF",
+    "descontoNumerico": 25,
+    "parcelamento": "ou em até 3x de R$ 37,46 sem juros",
+    "imagens": ["images/cards/maquina-de-vidro-eletrico-dianteira-esquerda-corsa-classic-4-portas.jpg"],
+    "descricao": "Máquina de vidro elétrico fabricada pela Micro / Universal com trilho em aço galvanizado e cabos pré-lubrificados de alta tração, garantindo subida suave sem travamentos.",
+    "itensInclusos": ["01x Máquina de vidro elétrico dianteira esquerda (sem motor)", "Kit de fixação e Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Chevrolet (GM)", "modelo": "Corsa Sedan / Classic 4P", "anos": "1996 a 2016", "posicao": "Porta Dianteira Esquerda (Motorista)" },
+      { "montadora": "Chevrolet (GM)", "modelo": "Corsa Hatch / Wagon 4P", "anos": "1996 a 2002", "posicao": "Porta Dianteira Esquerda (Motorista)" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Micro / Universal",
+      "Código": "61205",
+      "Lado / Posição": "Dianteiro Esquerdo (Motorista)",
+      "Encaixe de Motor": "Padrão Mabuchi 8 Dentes",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "13154",
+    "ativo": true,
+    "estoque": 25,
+    "categoriaSlug": "grampos",
+    "categoria": "Grampos e Ferragens",
+    "tipoVenda": "unitario",
+    "prioridade": 10,
+    "montadoras": ["Citroën", "Ford"],
+    "badge": "REPOSIÇÃO EXATA",
+    "marca": "Universal Automotive",
+    "titulo": "Cabo de Aço Acionamento Maçaneta Interna Dianteira Citroën C3 2003 a 2012",
+    "resumoEmbalagem": "01 Cabo de aço encapado c/ terminais de travamento padrão original",
+    "precoAntigo": "R$ 64,90",
+    "precoAtual": "R$ 49,30",
+    "precoNumerico": 49.30,
+    "desconto": "24% OFF",
+    "descontoNumerico": 24,
+    "parcelamento": "ou em até 2x de R$ 24,65 sem juros",
+    "imagens": ["/images/cards/cabo-de-aco-acionamento-macaneta-citroen-c3-2003-2012.jpg"],
+    "descricao": "Cabo de acionamento interno da fechadura produzido pela Universal Automotive em aço trançado anticorrosivo com conduíte de baixo atrito.",
+    "itensInclusos": ["01x Cabo de acionamento da maçaneta dianteira", "Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Citroën", "modelo": "C3 Hatch 1.4 / 1.6", "anos": "2003 a 2012", "posicao": "Porta Dianteira" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Universal Automotive",
+      "Código": "13154",
+      "Material": "Aço Trançado e Polímero",
+      "Unidade de Venda": "01 Unidade",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "34543",
+    "ativo": true,
+    "estoque": 16,
+    "categoriaSlug": "suspensao",
+    "categoria": "Suspensão e Direção",
+    "tipoVenda": "kit",
+    "prioridade": 11,
+    "montadoras": ["Mercedes-Benz"],
+    "badge": "LINHA UTILITÁRIOS",
+    "marca": "Amortex",
+    "titulo": "Kit Reparo Buchas Barra Estabilizadora Dianteira Mercedes-Benz Sprinter",
+    "resumoEmbalagem": "Conjunto completo de buchas e abraçadeiras da barra estabilizadora",
+    "precoAntigo": "R$ 74,90",
+    "precoAtual": "R$ 59,90",
+    "precoNumerico": 59.90,
+    "desconto": "20% OFF",
+    "descontoNumerico": 20,
+    "parcelamento": "ou em até 2x de R$ 29,95 sem juros",
+    "imagens": ["/images/cards/kit-reparo-buchas-barra-estabilizadora-dianteira-sprinter.jpg"],
+    "descricao": "Kit reforçado da linha Amortex desenvolvido para o regime severo de carga de vans e furgões Mercedes-Benz Sprinter, eliminando folgas e estalos na barra estabilizadora.",
+    "itensInclusos": ["01x Kit completo de buchas da barra estabilizadora dianteira", "Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Mercedes-Benz", "modelo": "Sprinter 311 / 313 / 415 / 515 CDI", "anos": "2002 a 2019", "posicao": "Barra Estabilizadora Dianteira" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Amortex",
+      "Código": "34543",
+      "Aplicação": "Utilitários e Frotas (Linha Pesada)",
+      "Unidade de Venda": "01 Kit Completo",
+      "Garantia": "90 dias (3 meses)"
+    }
+  },
+  {
+    "sku": "67213",
+    "ativo": true,
+    "estoque": 12,
+    "categoriaSlug": "mangueiras",
+    "categoria": "Mangueiras e Borrachas",
+    "tipoVenda": "unitario",
+    "prioridade": 12,
+    "montadoras": ["Honda"],
+    "badge": "BORRACHA REFORÇADA",
+    "marca": "Uniflex",
+    "titulo": "Mangueira Superior Radiador Água Quente Arrefecimento Honda Fit 1.4 / 1.5",
+    "resumoEmbalagem": "01 Mangueira moldada com trama têxtil interna de alta pressão",
+    "precoAntigo": "R$ 118,90",
+    "precoAtual": "R$ 96,30",
+    "precoNumerico": 96.30,
+    "desconto": "19% OFF",
+    "descontoNumerico": 19,
+    "parcelamento": "ou em até 3x de R$ 32,10 sem juros",
+    "imagens": ["/images/cards/mangueira-superior-agua-quente-arrefecimento-fit-1.4-1.5.jpg"],
+    "descricao": "Mangueira de arrefecimento Uniflex vulcanizada com reforço de malha sintética interna para suportar pressão e altas temperaturas contínuas sem estufar ou ressecar.",
+    "itensInclusos": ["01x Mangueira moldada de arrefecimento Uniflex", "Nota Fiscal Eletrônica (NF-e)"],
+    "aplicacao": [
+      { "montadora": "Honda", "modelo": "Fit 1.4 / 1.5 16V", "anos": "2004 a 2014", "posicao": "Circuito de Arrefecimento" }
+    ],
+    "fichaTecnica": {
+      "Fabricante": "Uniflex",
+      "Código": "67213",
+      "Material": "EPDM Vulcanizado c/ Trama Têxtil",
+      "Unidade de Venda": "01 Unidade",
+      "Garantia": "90 dias (3 meses)"
     }
   },
   {

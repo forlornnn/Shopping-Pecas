@@ -179,12 +179,20 @@
 
     <!-- Controles do Carrossel -->
     <button onclick="prevSlide()" aria-label="Anterior"
-      class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition">
-      &#10094;
+      class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="lucide lucide-chevron-left preview-icon">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
     </button>
     <button onclick="nextSlide()" aria-label="Próximo"
-      class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition">
-      &#10095;
+      class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="lucide lucide-chevron-right preview-icon">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
     </button>
   </section>
 
@@ -228,6 +236,76 @@
     </div>
   </section>
 
+  <!-- faixa de pagamentos -->
+
+  <!-- Régua de Benefícios e Confiança (Separador com divisórias internas) -->
+  <section class="max-w-7xl mx-auto px-4 pt-8 pb-2">
+    <div
+      class="w-full bg-white rounded-2xl border border-slate-200 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+
+      <div class="p-4 sm:p-5 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">5% OFF no PIX</p>
+          <p class="text-xs text-zinc-500 mt-0.5">Aprovação e separação imediata</p>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <rect width="20" height="14" x="2" y="5" rx="2" />
+            <line x1="2" x2="22" y1="10" y2="10" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">Até 3x Sem Juros</p>
+          <p class="text-xs text-zinc-500 mt-0.5">Parcelamento facilitado no cartão</p>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-slate-100 text-zinc-800 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M7 8h8" />
+            <path d="M7 12h10" />
+            <path d="M7 16h6" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">NF-e para CPF e CNPJ</p>
+          <p class="text-xs text-zinc-500 mt-0.5">Garantia legal de 90 dias</p>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-slate-100 text-zinc-800 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+            <path d="M15 18H9" />
+            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+            <circle cx="17" cy="18" r="2" />
+            <circle cx="7" cy="18" r="2" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">Expedição em São Paulo</p>
+          <p class="text-xs text-zinc-500 mt-0.5">Entrega rastreada em todo o Brasil</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
   <!-- Departamentos Principais -->
   <section id="departamentos" class="max-w-7xl mx-auto px-4 py-14">
     <div class="flex justify-between items-end mb-8">
@@ -241,8 +319,14 @@
       <a href="./pages/categoria.html?cat=suspensao"
         class="group bg-white p-5 rounded-xl border border-slate-200 hover:border-red-600 hover:shadow-md transition text-center">
         <div
-          class="w-12 h-12 mx-auto mb-3 bg-red-50 text-red-600 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
-          🔧</div>
+          class="w-12 h-12 mx-auto mb-3 bg-red-50 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-wrench preview-icon">
+            <path
+              d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />
+          </svg>
+        </div>
         <h3 class="font-bold text-sm text-zinc-900">Suspensão e Direção</h3>
         <p class="text-xs text-zinc-500 mt-1">Amortecedores, Bieletas e Coxins</p>
       </a>
@@ -250,8 +334,15 @@
       <a href="./pages/categoria.html?cat=palhetas"
         class="group bg-white p-5 rounded-xl border border-slate-200 hover:border-red-600 hover:shadow-md transition text-center">
         <div
-          class="w-12 h-12 mx-auto mb-3 bg-red-50 text-red-600 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
-          🌧️</div>
+          class="w-12 h-12 mx-auto mb-3 bg-red-50 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-waves-horizontal preview-icon">
+            <path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" />
+            <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" />
+            <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" />
+          </svg>
+        </div>
         <h3 class="font-bold text-sm text-zinc-900">Palhetas e Limpadores</h3>
         <p class="text-xs text-zinc-500 mt-1">Linha Leve, Pesada e Braços</p>
       </a>
@@ -259,8 +350,19 @@
       <a href="./pages/categoria.html?cat=grampos"
         class="group bg-white p-5 rounded-xl border border-slate-200 hover:border-red-600 hover:shadow-md transition text-center">
         <div
-          class="w-12 h-12 mx-auto mb-3 bg-red-50 text-red-600 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
-          🔩</div>
+          class="w-12 h-12 mx-auto mb-3 bg-red-50 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-screw preview-icon">
+            <path d="M10 9v10" />
+            <path d="M14 13v2" />
+            <path
+              d="M16.5 10.5 5.706 21.294A2.4 2.4 0 0 1 4.002 22H2.5a.5.5 0 0 1-.5-.5v-1.502a2.4 2.4 0 0 1 .706-1.704L13.5 7.5" />
+            <path
+              d="M20.819 11.575a6 6 0 0 0 .969-5.162.6.6 0 0 0-.981-.219l-.455.454a1.2 1.2 0 0 1-1.704 0l-1.296-1.296a1.2 1.2 0 0 1 0-1.704l.454-.453a.595.595 0 0 0-.219-.98 6 6 0 0 0-5.162.967 2 2 0 0 0-.222 3.019l5.596 5.597a2 2 0 0 0 3.02-.222" />
+            <path d="M6 13v8" />
+          </svg>
+        </div>
         <h3 class="font-bold text-sm text-zinc-900">Grampos e Ferragens</h3>
         <p class="text-xs text-zinc-500 mt-1">Presilhas, Fechaduras e Maçanetas</p>
       </a>
@@ -268,8 +370,16 @@
       <a href="./pages/categoria.html?cat=tampas"
         class="group bg-white p-5 rounded-xl border border-slate-200 hover:border-red-600 hover:shadow-md transition text-center">
         <div
-          class="w-12 h-12 mx-auto mb-3 bg-red-50 text-red-600 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
-          🛢️</div>
+          class="w-12 h-12 mx-auto mb-3 bg-red-50 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-fuel preview-icon">
+            <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5" />
+            <path d="M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16" />
+            <path d="M2 21h13" />
+            <path d="M3 9h11" />
+          </svg>
+        </div>
         <h3 class="font-bold text-sm text-zinc-900">Tampas Automotivas</h3>
         <p class="text-xs text-zinc-500 mt-1">Radiador, Combustível e Óleo</p>
       </a>
@@ -277,8 +387,16 @@
       <a href="./pages/categoria.html?cat=eletrica"
         class="group bg-white p-5 rounded-xl border border-slate-200 hover:border-red-600 hover:shadow-md transition text-center">
         <div
-          class="w-12 h-12 mx-auto mb-3 bg-red-50 text-red-600 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
-          💡</div>
+          class="w-12 h-12 mx-auto mb-3 bg-red-50 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-lightbulb preview-icon">
+            <path
+              d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+          </svg>
+        </div>
         <h3 class="font-bold text-sm text-zinc-900">Elétrica e Cabine</h3>
         <p class="text-xs text-zinc-500 mt-1">Lâmpadas, Botões e Máquinas de Vidro</p>
       </a>
@@ -286,15 +404,21 @@
       <a href="./pages/categoria.html?cat=mangueiras"
         class="group bg-white p-5 rounded-xl border border-slate-200 hover:border-red-600 hover:shadow-md transition text-center">
         <div
-          class="w-12 h-12 mx-auto mb-3 bg-red-50 text-red-600 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
-          ➰</div>
+          class="w-12 h-12 mx-auto mb-3 bg-red-50 rounded-lg flex items-center justify-center font-bold group-hover:bg-red-600 group-hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-shell preview-icon">
+            <path
+              d="M14 11a2 2 0 1 1-4 0 4 4 0 0 1 8 0 6 6 0 0 1-12 0 8 8 0 0 1 16 0 10 10 0 1 1-20 0 11.93 11.93 0 0 1 2.42-7.22 2 2 0 1 1 3.16 2.44" />
+          </svg>
+        </div>
         <h3 class="font-bold text-sm text-zinc-900">Mangueiras e Borrachas</h3>
         <p class="text-xs text-zinc-500 mt-1">Arrefecimento e Guarnições</p>
       </a>
     </div>
   </section>
 
-  <!-- Vitrine de Kits (Checkout Híbrido Seguro) -->
+  <!-- Vitrine de Kits (Checkout Híbrido Seguro) DEIXANDO ESSE DE LADO POREM N VOU APAGAR AINDA CASO DEPOIS QUEIRA VOLTAR
   <section id="ofertas-kits" class="bg-white py-14 border-y border-slate-200">
     <div class="max-w-7xl mx-auto px-4">
       <div class="mb-8">
@@ -306,7 +430,7 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-        <!-- Card Produto 1 -->
+        Card Produto 1
         <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition">
           <div>
             <div
@@ -329,7 +453,7 @@
           </div>
         </div>
 
-        <!-- Card Produto 2 -->
+        Card Produto 2
         <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition">
           <div>
             <div
@@ -352,7 +476,7 @@
           </div>
         </div>
 
-        <!-- Card Produto 3 -->
+        Card Produto 3
         <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition">
           <div>
             <div
@@ -375,7 +499,7 @@
           </div>
         </div>
 
-        <!-- Card Produto 4 -->
+        Card Produto 4
         <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition">
           <div>
             <div
@@ -400,112 +524,465 @@
 
       </div>
     </div>
-  </section>
+  </section> -->
 
-  <!-- Faixa de Fabricantes Parceiros (Separando Loja de Fabricante) -->
-  <section id="marcas" class="max-w-7xl mx-auto px-4 py-12">
-    <p class="text-center text-xs font-bold uppercase tracking-widest text-zinc-400 mb-6">
-      Trabalhamos com os principais fabricantes do mercado de reposição
-    </p>
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4 text-center">
-      <a href="./pages/categoria.html?marca=Universal"
-        class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-lg font-extrabold text-zinc-700 text-sm transition block">
-        UNIVERSAL
-      </a>
-      <a href="./pages/categoria.html?marca=Amortex"
-        class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-lg font-extrabold text-zinc-700 text-sm transition block">
-        AMORTEX
-      </a>
-      <a href="./pages/categoria.html?marca=Unick"
-        class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-lg font-extrabold text-zinc-700 text-sm transition block">
-        UNICK
-      </a>
-      <a href="./pages/categoria.html?marca=Uniflex"
-        class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-lg font-extrabold text-zinc-700 text-sm transition block">
-        UNIFLEX
-      </a>
-      <a href="./pages/categoria.html?marca=Micro"
-        class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-lg font-extrabold text-zinc-700 text-sm transition block">
-        MICRO
-      </a>
-      <a href="./pages/categoria.html?marca=Carto"
-        class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-lg font-extrabold text-zinc-700 text-sm transition block">
-        CARTO
-      </a>
+
+  <!-- ===================================================================== -->
+  <!-- CARROSSEL 1: KITS PRONTOS & MAIS VENDIDOS (Faixa Branca com Borda)     -->
+  <!-- ===================================================================== -->
+  <section id="ofertas-kits" class="bg-white py-12 border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-red-600 font-extrabold text-xs uppercase tracking-wider">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <path
+                d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+            </svg>
+            Campeões de Giro
+          </span>
+          <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Kits Prontos & Mais Vendidos</h2>
+          <p class="text-sm text-zinc-500">Pacotes na medida certa da revisão para economizar no frete e não faltar peça
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a href="./pages/categoria.html?tipo=kit" class="text-xs font-extrabold text-red-600 hover:underline mr-2">
+            Ver todos os kits →
+          </a>
+          <button type="button" onclick="rolarCarrosselProdutos('trilho-mais-vendidos', -1)"
+            aria-label="Voltar produtos"
+            class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button type="button" onclick="rolarCarrosselProdutos('trilho-mais-vendidos', 1)"
+            aria-label="Avançar produtos"
+            class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trilho Horizontal Dinâmico -->
+      <div id="trilho-mais-vendidos" data-carrossel-home="mais-vendidos" style="scrollbar-width: none;"
+        class="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2">
+        <!-- Cards injetados via app.js -->
+      </div>
     </div>
   </section>
 
-<!-- footer todas as pags -->
-    <footer class="bg-zinc-950 text-zinc-400 pt-12 pb-8 border-t border-zinc-800 text-sm">
-        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-zinc-800">
-            <div>
-                <div class="bg-white text-white font-black px-4 py-2 rounded inline-block mb-3">
-                    <a href="./index.html"><img src="./images/logo-shopping-pecas_LtxK.webp" alt="logo_shoppingpecas"
-                            class="justify-center cursor-pointer"></a>
-                </div>
-                <p class="text-xs leading-relaxed">
-                    Distribuição especializada em autopeças de reposição, ferragens, suspensão e acabamento para linha
-                    leve,
-                    utilitários e linha pesada.
-                </p>
-            </div>
+  <!-- ===================================================================== -->
+  <!-- BANNER CENTRAL W-FULL ROUNDED-2XL (Separador de Alto Impacto no Meio)  -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 py-12">
+    <div
+      class="w-full rounded-2xl bg-linear-to-r from-zinc-950 via-zinc-900 to-red-950 border border-zinc-800 p-6 sm:p-10 text-white shadow-lg relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
 
-            <div>
-                <h4 class="text-white font-bold mb-3">Institucional</h4>
-                <ul class="space-y-2 text-xs">
-                    <li><a href="./pages/institucional.html?aba=quem-somos" class="hover:text-white transition">Quem
-                            Somos</a>
-                    </li>
-                    <li><a href="./pages/institucional.html?aba=duvidas" class="hover:text-white transition">Dúvidas
-                            Frequentes</a></li>
-                    <li><a href="./pages/institucional.html?aba=trocas" class="hover:text-white transition">Política de
-                            Trocas e
-                            Devoluções</a></li>
-                    <li><a href="./pages/institucional.html?aba=envio" class="hover:text-white transition">Formas de
-                            Envio e
-                            Prazo</a></li>
-                    <li><a href="./pages/institucional.html?aba=seguranca" class="hover:text-white transition">Compra
-                            Segura</a>
-                    </li>
-                    <li><a href="./pages/institucional.html?aba=privacidade"
-                            class="hover:text-white transition">Privacidade e
-                            LGPD</a></li>
-                </ul>
-            </div>
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              class="bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+              Canal Oficial B2B & Reposição Profissional
+            </span>
+            <span class="bg-white/10 text-zinc-200 text-[11px] font-semibold px-3 py-1 rounded-full">
+              Faturamento para CNPJ e CPF
+            </span>
+          </div>
 
-            <div>
-                <h4 class="text-white font-bold mb-4 uppercase text-xs tracking-wider">Atendimento</h4>
-                <ul class="space-y-2 text-xs flex-inline items-center gap 2">
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone preview-icon"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> WhatsApp: (11) 94120-9722</li>
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail preview-icon"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg> vendas@shoppingpecas.com.br</li>
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Seg. a Sex. das 8h às 18h</li>
-                    <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-line-dot-top-vertical preview-icon"><path d="M12 9v12"/><circle cx="12" cy="6" r="3"/></svg> Expedição: São Paulo - SP</li>
-                </ul>
-            </div>
+          <h2 class="text-2xl sm:text-3xl font-black leading-tight">
+            Tem Oficina Mecânica, Autoelétrica ou Frota? Abasteça sua bancada com Kits de Alto Giro.
+          </h2>
 
-            <div>
-                <h4 class="text-white font-bold mb-3">Canais Oficiais</h4>
-                <p class="text-xs mb-3">Compre também através das nossas lojas oficiais nos marketplaces:</p>
-                <div class="flex gap-2">
-                    <a href="https://www.mercadolivre.com.br/loja/shopping-pecas#origin=search_intervention&tracking_id=58c330ce-82cf-4420-8bfc-8d504c99bf4e"
-                        target="_blank">
-                        <span
-                            class="bg-zinc-800 hover:bg-meli hover:text-meli-text transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">Mercado
-                            Livre</span></a>
+          <p class="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
+            Cadastre seu CNPJ para emissão direta de Nota Fiscal Eletrônica, acompanhe entregas em 6 etapas ou envie sua
+            lista de peças para cotação rápida em lote com nossa equipe técnica.
+          </p>
 
-                    <a href="#" target="_blank">
+          <div class="flex flex-wrap items-center gap-4 pt-1 text-xs text-zinc-300 font-semibold">
+            <span class="inline-flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-400">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              Linha Leve, Utilitários e Pesada
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-400">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              Marcas Tradicionais de Montadora
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-400">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              Desconto no PIX à Vista
+            </span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
+          <a href="./pages/conta.html?aba=cadastro"
+            class="w-full text-center bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wide py-3.5 px-6 rounded-xl shadow-sm transition">
+            Criar Conta Oficina / CNPJ
+          </a>
+          <a href="https://wa.me/5511941209722?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20uma%20cota%C3%A7%C3%A3o%20de%20pe%C3%A7as%20pelo%20portal%20Shopping%20Pe%C3%A7as."
+            target="_blank"
+            class="w-full text-center bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs sm:text-sm py-3.5 px-6 rounded-xl transition">
+            Cotar Lista no WhatsApp
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CARROSSEL 2: MAIORES DESCONTOS DA SEMANA                              -->
+  <!-- ===================================================================== -->
+  <section id="maiores-descontos" class="bg-white py-12 border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+        <div>
+          <span
+            class="inline-flex items-center gap-1.5 text-emerald-700 font-extrabold text-xs uppercase tracking-wider">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <line x1="19" x2="5" y1="5" y2="19" />
+              <circle cx="6.5" cy="6.5" r="2.5" />
+              <circle cx="17.5" cy="17.5" r="2.5" />
+            </svg>
+            Economia Real na Manutenção
+          </span>
+          <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Maiores Descontos</h2>
+          <p class="text-sm text-zinc-500">Peças e kits selecionados com as melhores reduções de preço + 5% OFF extra no
+            PIX</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a href="./pages/categoria.html?ordem=maior-desconto"
+            class="text-xs font-extrabold text-red-600 hover:underline mr-2">
+            Ver todas as ofertas →
+          </a>
+          <button type="button" onclick="rolarCarrosselProdutos('trilho-maiores-descontos', -1)"
+            aria-label="Voltar descontos"
+            class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button type="button" onclick="rolarCarrosselProdutos('trilho-maiores-descontos', 1)"
+            aria-label="Avançar descontos"
+            class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="trilho-maiores-descontos" data-carrossel-home="maiores-descontos" style="scrollbar-width: none;"
+        class="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2">
+        <!-- Cards injetados via app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- BANNERS DUPLOS 50/50 ARREDONDADOS (Divisor Visual entre Carrosséis)    -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Card 1: Undercar, Suspensão e Linha Pesada -->
+      <a href="./pages/categoria.html?cat=suspensao"
+        class="group w-full rounded-2xl bg-zinc-900 hover:bg-zinc-950 border border-zinc-800 p-6 sm:p-8 text-white flex flex-col justify-between gap-5 shadow-sm transition">
+        <div class="space-y-2.5">
+          <span
+            class="inline-block bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded">
+            Linha Amortex • Leve & Pesada
+          </span>
+          <h3 class="text-xl sm:text-2xl font-black group-hover:text-red-400 transition">
+            Suspensão, Direção & Absorção de Impacto
+          </h3>
+          <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            Batentes, coifas, buchas estabilizadoras, coxins e reparos projetados para suportar as vias brasileiras.
+          </p>
+        </div>
+        <span
+          class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-red-400 group-hover:translate-x-1 transition">
+          Conferir peças de suspensão →
+        </span>
+      </a>
+
+      <!-- Card 2: Elétrica, Visibilidade e Vedação -->
+      <a href="./pages/categoria.html?cat=eletrica"
+        class="group w-full rounded-2xl bg-white hover:border-red-600 border border-slate-200 p-6 sm:p-8 text-zinc-900 flex flex-col justify-between gap-5 shadow-2xs hover:shadow-md transition">
+        <div class="space-y-2.5">
+          <span
+            class="inline-block bg-zinc-900 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded">
+            Micro • Carto • Uniflex
+          </span>
+          <h3 class="text-xl sm:text-2xl font-black group-hover:text-red-600 transition">
+            Elétrica, Máquinas de Vidro & Vedação
+          </h3>
+          <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            Lâmpadas Super LED, máquinas de vidro, palhetas de silicone e borrachas antirruído de instalação rápida.
+          </p>
+        </div>
+        <span
+          class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-red-600 group-hover:translate-x-1 transition">
+          Explorar elétrica e cabine →
+        </span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Pílulas rápidas estilo Mercado Livre / Loja do Mecânico -->
+  <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4 max-w-7xl mx-auto px-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">
+        Busca Rápida por Veículos Líderes de Frota
+      </h3>
+      <a href="./pages/categoria.html" class="text-xs font-bold text-red-600 hover:underline">Ver todas as
+        aplicações</a>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="./pages/categoria.html?q=Gol"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">VW
+        Gol / Voyage</a>
+      <a href="./pages/categoria.html?q=Palio"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">Fiat
+        Palio / Siena</a>
+      <a href="./pages/categoria.html?q=Onix"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">Chevrolet
+        Onix / Prisma</a>
+      <a href="./pages/categoria.html?q=Corsa"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">Chevrolet
+        Corsa / Classic</a>
+      <a href="./pages/categoria.html?q=Uno"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">Fiat
+        Uno</a>
+      <a href="./pages/categoria.html?q=HB20"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">Hyundai
+        HB20</a>
+      <a href="./pages/categoria.html?q=Hilux"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">Toyota
+        Hilux / Corolla</a>
+      <a href="./pages/categoria.html?q=Sprinter"
+        class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-slate-200 text-xs font-bold text-zinc-700 transition">MB
+        Sprinter (Utilitários)</a>
+    </div>
+  </div>
+
+  <!-- separador (bloco vazio) -->
+
+  <section>
+
+    <div class="bg-slate-50 py-9"></div>
+
+  </section>
+
+  <!-- Seção Branca: Selecionados Para Você -->
+  <section id="para-voce" class="bg-white py-12 border-y border-slate-200">
+
+    <!-- ===================================================================== -->
+    <!-- CARROSSEL 3: SELECIONADOS PARA VOCÊ (Curadoria Multidepartamento)     -->
+    <!-- ===================================================================== -->
+    <section id="para-voce" class="bg-white py-12 border-y border-slate-200">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-red-600 font-extrabold text-xs uppercase tracking-wider">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                <path
+                  d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+              </svg>
+              Sugestões de Manutenção Preventiva
+            </span>
+            <h2 class="text-2xl font-extrabold text-zinc-900 mt-1">Selecionados Para Você</h2>
+            <p class="text-sm text-zinc-500">Itens essenciais de reposição rápida para os veículos mais rodados do
+              Brasil
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a href="./pages/categoria.html" class="text-xs font-extrabold text-red-600 hover:underline mr-2">
+              Catálogo completo →
+            </a>
+            <button type="button" onclick="rolarCarrosselProdutos('trilho-para-voce', -1)"
+              aria-label="Voltar recomendados"
+              class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <button type="button" onclick="rolarCarrosselProdutos('trilho-para-voce', 1)"
+              aria-label="Avançar recomendados"
+              class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="trilho-para-voce" data-carrossel-home="para-voce" style="scrollbar-width: none;"
+          class="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2">
+          <!-- Cards injetados via app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ATALHOS DE VEÍCULOS MAIS BUSCADOS + FABRICANTES PARCEIROS             -->
+    <!-- ===================================================================== -->
+    <section id="marcas" class="max-w-7xl mx-auto px-4 py-14 space-y-12">
+
+
+
+      <!-- Fabricantes Parceiros -->
+      <div>
+        <p class="text-center text-xs font-extrabold uppercase tracking-widest text-zinc-400 mb-6">
+          Trabalhamos com os principais fabricantes do mercado de reposição
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4 text-center">
+          <a href="./pages/categoria.html?marca=Universal"
+            class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-xl font-extrabold text-zinc-700 text-sm transition block">
+            UNIVERSAL
+          </a>
+          <a href="./pages/categoria.html?marca=Amortex"
+            class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-xl font-extrabold text-zinc-700 text-sm transition block">
+            AMORTEX
+          </a>
+          <a href="./pages/categoria.html?marca=Unick"
+            class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-xl font-extrabold text-zinc-700 text-sm transition block">
+            UNICK
+          </a>
+          <a href="./pages/categoria.html?marca=Uniflex"
+            class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-xl font-extrabold text-zinc-700 text-sm transition block">
+            UNIFLEX
+          </a>
+          <a href="./pages/categoria.html?marca=Micro"
+            class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-xl font-extrabold text-zinc-700 text-sm transition block">
+            MICRO
+          </a>
+          <a href="./pages/categoria.html?marca=Carto"
+            class="bg-white border border-slate-200 hover:border-red-600 hover:text-red-600 hover:shadow-md py-4 px-3 rounded-xl font-extrabold text-zinc-700 text-sm transition block">
+            CARTO
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- footer todas as pags -->
+    <footer class="bg-zinc-950 text-zinc-400 pt-12 pb-8 border-t border-zinc-800 text-sm ">
+      <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-zinc-800">
+        <div>
+          <div class="bg-white text-white font-black px-4 py-2 rounded inline-block mb-3">
+            <a href="./index.html"><img src="./images/logo-shopping-pecas_LtxK.webp" alt="logo_shoppingpecas"
+                class="justify-center cursor-pointer"></a>
+          </div>
+          <p class="text-xs leading-relaxed">
+            Distribuição especializada em autopeças de reposição, ferragens, suspensão e acabamento para linha
+            leve,
+            utilitários e linha pesada.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold mb-3">Institucional</h4>
+          <ul class="space-y-2 text-xs">
+            <li><a href="./pages/institucional.html?aba=quem-somos" class="hover:text-white transition">Quem
+                Somos</a>
+            </li>
+            <li><a href="./pages/institucional.html?aba=duvidas" class="hover:text-white transition">Dúvidas
+                Frequentes</a></li>
+            <li><a href="./pages/institucional.html?aba=trocas" class="hover:text-white transition">Política de
+                Trocas e
+                Devoluções</a></li>
+            <li><a href="./pages/institucional.html?aba=envio" class="hover:text-white transition">Formas de
+                Envio e
+                Prazo</a></li>
+            <li><a href="./pages/institucional.html?aba=seguranca" class="hover:text-white transition">Compra
+                Segura</a>
+            </li>
+            <li><a href="./pages/institucional.html?aba=privacidade" class="hover:text-white transition">Privacidade e
+                LGPD</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold mb-4 uppercase text-xs tracking-wider">Atendimento</h4>
+          <ul class="space-y-2 text-xs flex-inline items-center gap 2">
+            <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" class="lucide lucide-smartphone preview-icon">
+                <rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
+                <path d="M12 18h.01" />
+              </svg> WhatsApp: (11) 94120-9722</li>
+            <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" class="lucide lucide-mail preview-icon">
+                <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+              </svg> vendas@shoppingpecas.com.br</li>
+            <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" class="lucide lucide-clock preview-icon">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg> Seg. a Sex. das 8h às 18h</li>
+            <li class="flex items-center gap-1"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" class="lucide lucide-line-dot-top-vertical preview-icon">
+                <path d="M12 9v12" />
+                <circle cx="12" cy="6" r="3" />
+              </svg> Expedição: São Paulo - SP</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold mb-3">Canais Oficiais</h4>
+          <p class="text-xs mb-3">Compre também através das nossas lojas oficiais nos marketplaces:</p>
+          <div class="flex gap-2">
+            <a href="https://www.mercadolivre.com.br/loja/shopping-pecas#origin=search_intervention&tracking_id=58c330ce-82cf-4420-8bfc-8d504c99bf4e"
+              target="_blank">
+              <span
+                class="bg-zinc-800 hover:bg-meli hover:text-meli-text transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">Mercado
+                Livre</span></a>
+
+            <!-- <a href="#" target="_blank">
                         <span
                             class="bg-zinc-800 hover:bg-shopee transition text-zinc-200 text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">Shopee</span>
-                    </a>
-                </div>
-            </div>
+                    </a> -->
+          </div>
         </div>
+      </div>
 
-        <div
-            class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
-            <p>© 2026 Shopping Peças Comercial LTDA — CNPJ: 65.573.385/0001-21. Todos os direitos reservados.</p>
-            <p>Expedição em São Paulo - SP • Envio para todo o Brasil</p>
-        </div>
+      <div
+        class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-zinc-500 gap-2">
+        <p>© 2026 Shopping Peças Comercial LTDA — CNPJ: 65.573.385/0001-21. Todos os direitos reservados.</p>
+        <p>Expedição em São Paulo - SP • Envio para todo o Brasil</p>
+      </div>
     </footer>
 </body>
 
