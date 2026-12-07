@@ -220,8 +220,17 @@ function configurarEnterBusca() {
 
 
 // ============================================================================
-// 4. ÁRVORE DE VEÍCULOS O(1) + CARREGAMENTO DE HOMOLOGAÇÃO
+// 4. ADAPTER PRÉ-API, TRAVAS DE HOMOLOGAÇÃO, SKELETONS E TESTE DE CARGA
 // ============================================================================
+const CONFIG_HOMOLOGACAO_API = {
+  filialPadrao: 1,
+  estoqueMinimoApi: 3,
+  pisoPrecoMinimo: 15.00,
+  tetoCheckoutVarejo: 1500.00
+};
+
+const REGEX_MATERIAL_PROMOCIONAL = /\b(DISPLAY|CATALOGO|CATÁLOGO|MOSTRUARIO|MOSTRUÁRIO|BANNER|ADESIVO\s+LOJA)\b/i;
+
 const dicionarioCategorias = {
   todos: {
     nome: "Catálogo Completo",
@@ -254,7 +263,157 @@ const dicionarioCategorias = {
 };
 
 let catalogoProdutos = [];
-let arvoreVeiculos = {}; // { chaveMontadora: { nome, grupo, modelos: { nomeModelo: [anos...] } } }
+let arvoreVeiculos = {};
+
+function limparCodigoApk(valor) {
+  return String(valor ?? '').replace(/APK[-\s]*/gi, '').trim();
+}
+
+function escaparHtml(texto) {
+  return String(texto ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function extrairMultiplicadorKit(itemBruto) {
+  if (Number(itemBruto.qtdNoKit) > 0) return Number(itemBruto.qtdNoKit);
+  if (itemBruto.tipoVenda !== 'kit') return 1;
+
+  const texto = `${itemBruto.badge || ''} ${itemBruto.titulo || ''}`;
+  const matchNumero = texto.match(/\b(?:KIT|MALETA|PACOTE|CAIXA|CONJ\.?)\s*(?:COM\s*)?(\d{1,3})\b/i)
+    || texto.match(/\b(\d{1,3})\s*(?:PEÇAS|PECAS|UNID|UNIDADES|GRAMPOS|PRESILHAS)\b/i);
+
+  if (matchNumero) return Math.max(1, parseInt(matchNumero[1], 10));
+  if (/\bPAR\b/i.test(texto)) return 2;
+  return 1;
+}
+
+function inferirCategoriaSlugApi(itemBruto) {
+  if (itemBruto.categoriaSlug && dicionarioCategorias[itemBruto.categoriaSlug]) {
+    return itemBruto.categoriaSlug;
+  }
+  const base = `${itemBruto.grupo || ''} ${itemBruto.unidadeNegocio?.descricao || ''} ${itemBruto.titulo || itemBruto.descricao || ''}`.toLowerCase();
+  if (/amort|susp|coxim|batente|coifa|bieleta|piv[oô]|terminal|axial|bucha|dire[cç]/.test(base)) return 'suspensao';
+  if (/palheta|limpador/.test(base)) return 'palhetas';
+  if (/tampa|radiador|reservat[oó]rio/.test(base)) return 'tampas';
+  if (/mangueira|borracha|guarni[cç]/.test(base)) return 'mangueiras';
+  if (/l[aâ]mpada|led|el[eé]tric|vidro|interruptor|rel[eé]|motor|chave/.test(base)) return 'eletrica';
+  return 'grampos';
+}
+
+function normalizarProdutoCatalogo(itemBruto, indice = 0) {
+  const veioDaApiBruta = itemBruto.codprod !== undefined || Array.isArray(itemBruto.empresas);
+  const skuLimpo = limparCodigoApk(itemBruto.sku ?? itemBruto.codprod ?? `ITEM-${indice}`);
+  const tituloBruto = String(itemBruto.titulo || itemBruto.descricao || '').trim();
+  const unidadeMedida = String(itemBruto.unidade || 'PC').trim().toUpperCase();
+  const multiplicadorKit = extrairMultiplicadorKit(itemBruto);
+
+  let estoqueCalculado = 0;
+  if (veioDaApiBruta) {
+    const listaEmpresas = Array.isArray(itemBruto.empresas) ? itemBruto.empresas : [];
+    const filial = listaEmpresas.find(e => e.empresa === CONFIG_HOMOLOGACAO_API.filialPadrao) || listaEmpresas[0];
+    const saldoUnitario = Number(filial?.disponivel) || 0;
+    const saldoSeguro = saldoUnitario < CONFIG_HOMOLOGACAO_API.estoqueMinimoApi ? 0 : saldoUnitario;
+    estoqueCalculado = Math.floor(saldoSeguro / multiplicadorKit);
+  } else if (itemBruto.estoqueUnitarioApi !== undefined) {
+    const saldoUnitario = Number(itemBruto.estoqueUnitarioApi) || 0;
+    const saldoSeguro = saldoUnitario < CONFIG_HOMOLOGACAO_API.estoqueMinimoApi ? 0 : saldoUnitario;
+    estoqueCalculado = Math.floor(saldoSeguro / multiplicadorKit);
+  } else {
+    estoqueCalculado = Number(itemBruto.estoque) || 0;
+  }
+
+  const precoNum = Number(itemBruto.precoNumerico ?? itemBruto.empresas?.[0]?.preco ?? 0);
+  const slugCat = inferirCategoriaSlugApi(itemBruto);
+
+  const fichaLimpa = {};
+  Object.entries(itemBruto.fichaTecnica || {}).forEach(([chave, valor]) => {
+    const chaveLimpa = chave.replace(/\s*\/?\s*APK/gi, '').replace(/\s*SKU/gi, '').trim() || 'Código';
+    fichaLimpa[chaveLimpa] = typeof valor === 'string' ? limparCodigoApk(valor) : valor;
+  });
+
+  return {
+    ...itemBruto,
+    sku: skuLimpo,
+    ativo: itemBruto.ativo !== undefined ? Boolean(itemBruto.ativo) : true,
+    unidadeMedida,
+    qtdNoKit: multiplicadorKit,
+    estoque: estoqueCalculado,
+    categoriaSlug: slugCat,
+    categoria: itemBruto.categoria || dicionarioCategorias[slugCat]?.nome || 'Autopeças',
+    tipoVenda: itemBruto.tipoVenda || (multiplicadorKit > 1 ? 'kit' : 'unitario'),
+    prioridade: Number(itemBruto.prioridade) || (indice + 1),
+    badge: itemBruto.badge || (multiplicadorKit > 1 ? `KIT ${multiplicadorKit} UNID` : 'REPOSIÇÃO'),
+    marca: String(itemBruto.marca || 'Universal Automotive').trim(),
+    titulo: tituloBruto,
+    precoNumerico: precoNum,
+    precoAtual: itemBruto.precoAtual || formatarMoedaBRL(precoNum),
+    precoAntigo: itemBruto.precoAntigo || '',
+    desconto: itemBruto.desconto || '',
+    descontoNumerico: Number(itemBruto.descontoNumerico) || 0,
+    sobConsultaB2B: Boolean(itemBruto.sobConsultaB2B || precoNum >= CONFIG_HOMOLOGACAO_API.tetoCheckoutVarejo),
+    imagens: Array.isArray(itemBruto.imagens) ? itemBruto.imagens : [],
+    aplicacao: Array.isArray(itemBruto.aplicacao) ? itemBruto.aplicacao : [],
+    fichaTecnica: fichaLimpa
+  };
+}
+
+function processarLoteCatalogo(payloadBruto) {
+  const listaBruta = Array.isArray(payloadBruto)
+    ? payloadBruto
+    : (Array.isArray(payloadBruto?.data?.itens) ? payloadBruto.data.itens : []);
+
+  const estatisticas = { aprovados: 0, inativos: 0, promocionais: 0, roloMetro: 0, semEstoque: 0, precoAnomalo: 0 };
+  let avisosIndividuais = 0;
+  const aprovados = [];
+
+  listaBruta.forEach((bruto, idx) => {
+    const item = normalizarProdutoCatalogo(bruto, idx);
+    let motivoBloqueio = null;
+
+    if (!item.ativo) {
+      estatisticas.inativos++;
+      motivoBloqueio = 'Item inativo';
+    } else if (REGEX_MATERIAL_PROMOCIONAL.test(item.titulo)) {
+      estatisticas.promocionais++;
+      motivoBloqueio = 'Material promocional / mostruário';
+    } else if (item.unidadeMedida === 'MT' && /\b(RL|ROLO)\b/i.test(item.titulo) && !bruto.precoValidadoRolo) {
+      estatisticas.roloMetro++;
+      motivoBloqueio = 'Unidade MT com ROLO pendente de validação de preço';
+    } else if (item.estoque <= 0) {
+      estatisticas.semEstoque++;
+      motivoBloqueio = 'Estoque zerado ou insuficiente para montar o kit';
+    } else if (item.precoNumerico < CONFIG_HOMOLOGACAO_API.pisoPrecoMinimo) {
+      estatisticas.precoAnomalo++;
+      motivoBloqueio = `Preço abaixo do piso de segurança (${formatarMoedaBRL(item.precoNumerico)})`;
+    }
+
+    if (motivoBloqueio) {
+      if (avisosIndividuais < 8) {
+        console.warn(`[HOMOLOGAÇÃO] SKU ${item.sku} barrado: ${motivoBloqueio}`);
+        avisosIndividuais++;
+      }
+      return;
+    }
+
+    estatisticas.aprovados++;
+    aprovados.push(item);
+  });
+
+  const totalBarrados = listaBruta.length - aprovados.length;
+  if (totalBarrados > 0) {
+    console.info(
+      `[AUDITORIA CATÁLOGO] ${aprovados.length} aprovados | ${totalBarrados} barrados ` +
+      `(Sem estoque: ${estatisticas.semEstoque}, Preço abaixo de R$15: ${estatisticas.precoAnomalo}, ` +
+      `Promocional: ${estatisticas.promocionais}, Rolo/MT: ${estatisticas.roloMetro}, Inativos: ${estatisticas.inativos})`
+    );
+  }
+
+  return aprovados;
+}
 
 function construirArvoreDeProdutos(produtos) {
   const arvore = {};
@@ -283,7 +442,6 @@ function construirArvoreDeProdutos(produtos) {
     });
   });
 
-  // Converte Sets em Arrays ordenados do ano mais novo para o mais antigo
   Object.values(arvore).forEach(dadosMont => {
     Object.keys(dadosMont.modelos).forEach(mod => {
       dadosMont.modelos[mod] = [...dadosMont.modelos[mod]].sort((a, b) => b - a);
@@ -291,6 +449,57 @@ function construirArvoreDeProdutos(produtos) {
   });
 
   return arvore;
+}
+
+function exibirSkeletonCarregamento() {
+  const cardSkeleton = `
+    <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-4 animate-pulse">
+      <div class="bg-slate-200/80 h-44 rounded-lg"></div>
+      <div class="space-y-2">
+        <div class="h-3 bg-slate-200 rounded w-1/3"></div>
+        <div class="h-4 bg-slate-200 rounded w-full"></div>
+        <div class="h-4 bg-slate-200 rounded w-4/5"></div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 space-y-2">
+        <div class="h-6 bg-slate-200 rounded w-1/2"></div>
+        <div class="h-9 bg-slate-200 rounded-lg w-full"></div>
+      </div>
+    </div>
+  `;
+
+  const gridCat = document.getElementById('grid-catalogo');
+  if (gridCat) gridCat.innerHTML = cardSkeleton.repeat(6);
+
+  document.querySelectorAll('[data-carrossel-home]').forEach(trilho => {
+    trilho.innerHTML = `<div class="w-64 shrink-0">${cardSkeleton}</div>`.repeat(4);
+  });
+}
+
+function exibirErroContingenciaApi() {
+  const contador = document.getElementById('contador-resultados');
+  if (contador) contador.textContent = 'Catálogo em sincronização';
+
+  const htmlContingencia = `
+    <div class="col-span-full bg-white border border-red-200 rounded-2xl p-8 text-center space-y-4">
+      <p class="text-base font-extrabold text-zinc-900">Não foi possível sincronizar o catálogo neste instante.</p>
+      <p class="text-xs text-zinc-600 max-w-md mx-auto">
+        Verifique sua conexão e tente novamente, ou consulte disponibilidade imediata pelo nosso balcão WhatsApp.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="inicializarAplicacao()"
+          class="bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl cursor-pointer transition">
+          ↻ Tentar Novamente
+        </button>
+        <a href="https://wa.me/5511941209722" target="_blank"
+          class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl transition">
+          Atendimento WhatsApp
+        </a>
+      </div>
+    </div>
+  `;
+
+  const gridCat = document.getElementById('grid-catalogo');
+  if (gridCat) gridCat.innerHTML = htmlContingencia;
 }
 
 async function inicializarAplicacao() {
@@ -304,6 +513,8 @@ async function inicializarAplicacao() {
     Boolean(document.getElementById('grid-catalogo'));
 
   if (!naHomeComCascata && !precisaDeProdutosCompletos) return;
+
+  exibirSkeletonCarregamento();
 
   try {
     if (naHomeComCascata && !precisaDeProdutosCompletos) {
@@ -321,28 +532,58 @@ async function inicializarAplicacao() {
     }
 
     const dadosBrutos = await resposta.json();
-
-    catalogoProdutos = dadosBrutos.filter(item => {
-      const valido = item.ativo && item.estoque > 0 && item.precoNumerico >= 15.00;
-      if (!valido) {
-        console.warn(`[HOMOLOGAÇÃO] Item barrado na vitrine: ${item.sku} (Preço: R$ ${item.precoNumerico})`);
-      }
-      return valido;
-    });
-
+    catalogoProdutos = processarLoteCatalogo(dadosBrutos);
     arvoreVeiculos = construirArvoreDeProdutos(catalogoProdutos);
 
     iniciarFiltroCascataHome();
-    renderizarCarrosseisHome();
+    if (typeof renderizarCarrosseisHome === 'function') renderizarCarrosseisHome();
     carregarPaginaProduto();
     iniciarPaginaCatalogo();
 
   } catch (erro) {
     console.error('[ERRO DE API]:', erro);
-    const contador = document.getElementById('contador-resultados');
-    if (contador) contador.textContent = 'Erro ao carregar catálogo.';
+    exibirErroContingenciaApi();
   }
 }
+
+window.simularCargaHomologacao = function (totalDesejado = 2500) {
+  if (catalogoProdutos.length === 0) {
+    console.warn('Carregue a página de catálogo antes de iniciar o teste de estresse.');
+    return;
+  }
+
+  const t0 = performance.now();
+  const base = [...catalogoProdutos];
+  const loteSimulado = [];
+
+  for (let i = 1; i <= totalDesejado; i++) {
+    const molde = base[(i - 1) % base.length];
+    const variacaoPreco = Number((molde.precoNumerico + (i % 17) * 1.5).toFixed(2));
+    loteSimulado.push({
+      ...molde,
+      sku: `${molde.sku}-${i}`,
+      prioridade: i,
+      precoNumerico: variacaoPreco,
+      precoAtual: formatarMoedaBRL(variacaoPreco)
+    });
+  }
+
+  loteSimulado.push(
+    { codprod: 99001, descricao: 'DISPLAY DE CHAO ELECTRIC-LIFE', marca: 'CARTO', empresas: [{ empresa: 1, disponivel: 10, preco: 473.69 }] },
+    { codprod: 99002, descricao: 'BORRACHA PORTA ROLO C/25MTS GOL', unidade: 'MT', marca: 'UNIFLEX', empresas: [{ empresa: 1, disponivel: 15, preco: 18.32 }] },
+    { sku: '99003', titulo: 'Kit 20 Grampos c/ Estoque Unitário Insuficiente', tipoVenda: 'kit', qtdNoKit: 20, estoqueUnitarioApi: 14, precoNumerico: 34.90 },
+    { codprod: 99004, descricao: 'EIXO DIFERENCIAL ONIBUS LINHA PESADA', marca: 'AMORTEX', empresas: [{ empresa: 1, disponivel: 5, preco: 2890.00 }] }
+  );
+
+  catalogoProdutos = processarLoteCatalogo(loteSimulado);
+  arvoreVeiculos = construirArvoreDeProdutos(catalogoProdutos);
+  renderizarFiltrosLateraisDinamicos();
+  renderizarMenuCategorias();
+  aplicarFiltrosCatalogo(true);
+
+  const ms = (performance.now() - t0).toFixed(1);
+  console.info(`[TESTE DE ESTRESSE CONCLUÍDO] ${catalogoProdutos.length} SKUs ativos processados e paginados em ${ms} ms.`);
+};
 
 
 // ============================================================================
@@ -585,8 +826,9 @@ function adicionarRapidoAoCarrinho(sku) {
 }
 
 
+
 // ============================================================================
-// 6. PÁGINA DE PRODUTO (produtos.html)
+// 6. PÁGINA DE PRODUTO (produtos.html) — Homologado para JSON e API
 // ============================================================================
 // ============================================================================
 // DICIONÁRIO OFICIAL DE AUTORIDADE DOS FABRICANTES (Pronto para JSON e API)
@@ -638,6 +880,22 @@ const DICIONARIO_FABRICANTES = {
   }
 };
 
+// Helpers locais compatíveis com o Bloco 4 (funcionam mesmo se o Bloco 4 ainda não tiver sido atualizado)
+const limparCodigoProduto = (valor) =>
+  typeof limparCodigoApk === 'function'
+    ? limparCodigoApk(valor)
+    : String(valor ?? '').replace(/^apk[-\s]*/i, '').trim();
+
+const escaparTextoProduto = (texto) =>
+  typeof escaparHtml === 'function'
+    ? escaparHtml(texto)
+    : String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
 function obterDadosFabricante(nomeMarcaBruto) {
   const texto = (nomeMarcaBruto || '').toLowerCase();
   if (texto.includes('amortex')) return DICIONARIO_FABRICANTES.amortex;
@@ -656,81 +914,256 @@ function obterDadosFabricante(nomeMarcaBruto) {
   };
 }
 
+function obterProdutoAtualPagina() {
+  if (!catalogoProdutos.length) return null;
+
+  const skuBuscado = new URLSearchParams(window.location.search).get('sku');
+  // Se abrir produtos.html puro sem "?sku=" na URL, exibe o 1º item como vitrine padrão
+  if (!skuBuscado) return catalogoProdutos[0];
+
+  const codigoAlvo = limparCodigoProduto(skuBuscado).toUpperCase();
+
+  return (
+    catalogoProdutos.find(item =>
+      String(item.sku || '').trim().toUpperCase() === skuBuscado.trim().toUpperCase() ||
+      limparCodigoProduto(item.sku).toUpperCase() === codigoAlvo
+    ) || null
+  );
+}
+
+function renderizarCardsRelacionadosProduto(skuExcluir = null) {
+  const gridRelacionados = document.getElementById('grid-relacionados');
+  if (!gridRelacionados) return;
+
+  const relacionados = catalogoProdutos
+    .filter(item => !skuExcluir || limparCodigoProduto(item.sku) !== limparCodigoProduto(skuExcluir))
+    .slice(0, 3);
+
+  gridRelacionados.innerHTML = relacionados.map(item => `
+    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
+      <div>
+        <div class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center">
+          <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+            ${escaparTextoProduto(item.badge || 'OFERTA')}
+          </span>
+          <img src="${resolverCaminho(item.imagens?.[0] || '')}" alt="${escaparTextoProduto(item.titulo)}"
+            loading="lazy" decoding="async" onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG"
+            class="w-full h-full object-contain p-4" />
+        </div>
+        <span class="text-xs text-red-600 font-bold">${escaparTextoProduto(item.marca)}</span>
+        <h3 class="font-bold text-sm text-zinc-900 mt-1 line-clamp-2">${escaparTextoProduto(item.titulo)}</h3>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100">
+        <p class="text-xs text-zinc-400 line-through">${escaparTextoProduto(item.precoAntigo || '')}</p>
+        <p class="text-xl font-extrabold text-zinc-900">${escaparTextoProduto(item.sobConsultaB2B ? 'Sob Consulta' : item.precoAtual)}</p>
+        <a href="./produtos.html?sku=${encodeURIComponent(item.sku)}"
+          class="mt-3 block w-full text-center bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2.5 rounded-lg transition">
+          Ver Detalhes
+        </a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderizarEstadoProdutoIndisponivel(skuTentado) {
+  const mainEl = document.querySelector('main');
+  if (!mainEl) return;
+
+  const codigoLimpo = escaparTextoProduto(limparCodigoProduto(skuTentado) || 'Consultado');
+  document.title = `Peça Indisponível (Cód. ${codigoLimpo}) | Shopping Peças`;
+
+  const elTitle = document.getElementById('page-title');
+  if (elTitle) elTitle.textContent = document.title;
+
+  const crumbProd = document.getElementById('breadcrumb-produto');
+  if (crumbProd) crumbProd.textContent = `Cód. ${codigoLimpo} (Indisponível)`;
+
+  // Oculta os blocos de compra e descrição, mantendo apenas a vitrine de sugestões abaixo
+  [...mainEl.children].forEach(filho => {
+    if (filho.id !== 'box-produto-indisponivel' && !filho.querySelector?.('#grid-relacionados')) {
+      filho.classList.add('hidden');
+    }
+  });
+
+  let box = document.getElementById('box-produto-indisponivel');
+  if (!box) {
+    box = document.createElement('section');
+    box.id = 'box-produto-indisponivel';
+    mainEl.prepend(box);
+  }
+
+  const msgWhats = encodeURIComponent(
+    `Olá! Procurei a peça Cód. ${codigoLimpo} no site e apareceu indisponível. Vocês têm previsão ou peça equivalente?`
+  );
+
+  box.className = 'bg-white rounded-2xl border border-slate-200 p-8 md:p-12 text-center shadow-sm space-y-4 mb-10';
+  box.innerHTML = `
+    <span class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+      Estoque Esgotado ou Código Inativo
+    </span>
+    <h1 class="text-2xl sm:text-3xl font-black text-zinc-900">
+      A peça Cód. ${codigoLimpo} não está disponível no momento
+    </h1>
+    <p class="text-sm text-zinc-600 max-w-xl mx-auto leading-relaxed">
+      Este item pode ter esgotado recentemente na expedição. Evitamos carregar outra peça no lugar para garantir 100% de segurança na aplicação do seu veículo.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="./categoria.html"
+        class="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs sm:text-sm px-6 py-3.5 rounded-xl transition">
+        Buscar Peças Similares no Catálogo
+      </a>
+      <a href="https://wa.me/5511941209722?text=${msgWhats}" target="_blank"
+        class="bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl transition">
+        Consultar Equivalente no WhatsApp
+      </a>
+    </div>
+  `;
+
+  renderizarCardsRelacionadosProduto(null);
+}
+
 function carregarPaginaProduto() {
   const elementoTituloProduto = document.getElementById('produto-titulo');
   if (!elementoTituloProduto || catalogoProdutos.length === 0) return;
 
-  const parametrosUrl = new URLSearchParams(window.location.search);
-  const skuBuscado = parametrosUrl.get('sku');
-  const produto = catalogoProdutos.find(item => item.sku === skuBuscado) || catalogoProdutos[0];
+  const skuUrl = new URLSearchParams(window.location.search).get('sku');
+  const produto = obterProdutoAtualPagina();
+
+  // Se o código passado na URL não existir ou estiver sem estoque, mostra aviso claro
+  if (!produto) {
+    renderizarEstadoProdutoIndisponivel(skuUrl);
+    return;
+  }
+
+  // Garante visibilidade normal caso tenha havido estado indisponível anterior
+  const boxIndisponivel = document.getElementById('box-produto-indisponivel');
+  if (boxIndisponivel) boxIndisponivel.classList.add('hidden');
+
+  const codigoLimpo = limparCodigoProduto(produto.sku);
   const infoFabricante = obterDadosFabricante(produto.marca);
 
   // Títulos e Breadcrumb
+  document.title = `${produto.titulo} | Shopping Peças`;
   const elTitle = document.getElementById('page-title');
-  if (elTitle) elTitle.textContent = `${produto.titulo} | Shopping Peças`;
-  else document.title = `${produto.titulo} | Shopping Peças`;
+  if (elTitle) elTitle.textContent = document.title;
 
   const elBreadCat = document.getElementById('breadcrumb-categoria');
   if (elBreadCat) {
-    elBreadCat.textContent = produto.categoria;
+    elBreadCat.textContent = produto.categoria || 'Catálogo';
     if (elBreadCat.tagName === 'A' && produto.categoriaSlug) {
-      elBreadCat.href = `./categoria.html?cat=${produto.categoriaSlug}`;
+      elBreadCat.href = `./categoria.html?cat=${encodeURIComponent(produto.categoriaSlug)}`;
     }
   }
+
   const elBreadProd = document.getElementById('breadcrumb-produto');
   if (elBreadProd) elBreadProd.textContent = produto.titulo;
 
-  // Buy Box: Selos, Marca Clicável com Autoridade e SKU
-  document.getElementById('produto-badge').textContent = produto.badge || 'PRONTA ENTREGA';
+  // Buy Box: Selo, Fabricante, Código (opcional se existir no HTML) e Resumo
+  const elBadge = document.getElementById('produto-badge');
+  if (elBadge) elBadge.textContent = produto.badge || 'PRONTA ENTREGA';
+
   const elMarca = document.getElementById('produto-marca');
   if (elMarca) {
     elMarca.innerHTML = `
       <a href="./categoria.html?marca=${encodeURIComponent(produto.marca)}"
         class="inline-flex items-center gap-1.5 text-red-600 hover:underline font-extrabold">
-        <span>✓ ${produto.marca}</span>
+        <span>✓ ${escaparTextoProduto(produto.marca)}</span>
       </a>
     `;
   }
-  document.getElementById('produto-sku').textContent = produto.sku;
+
+  const elSku = document.getElementById('produto-sku');
+  if (elSku) elSku.textContent = codigoLimpo;
+
   elementoTituloProduto.textContent = produto.titulo;
-  document.getElementById('produto-resumo-embalagem').textContent = produto.resumoEmbalagem || '';
 
-  // Preços
-  document.getElementById('produto-preco-antigo').textContent = produto.precoAntigo || '';
-  document.getElementById('produto-preco-atual').textContent = produto.precoAtual;
-  document.getElementById('produto-desconto-tag').textContent = produto.desconto || '';
-  document.getElementById('produto-parcelamento').textContent = produto.parcelamento || '';
+  const elResumoEmb = document.getElementById('produto-resumo-embalagem');
+  if (elResumoEmb) {
+    elResumoEmb.textContent = produto.resumoEmbalagem || `01x ${produto.titulo} com Nota Fiscal (NF-e)`;
+  }
 
-  // Galeria de Imagens (usando resolverCaminho para funcionar sem ../ fixo no JSON)
-  const listaImagens = Array.isArray(produto.imagens) && produto.imagens.length > 0
-    ? produto.imagens
-    : ['images/logo-shopping-pecas_LtxK.webp'];
+  // Preços e tratamento de itens pesados "Sob Consulta B2B"
+  const modoB2B = Boolean(produto.sobConsultaB2B);
+  const elPrecoAntigo = document.getElementById('produto-preco-antigo');
+  if (elPrecoAntigo) {
+    const textoAntigo = modoB2B ? '' : (produto.precoAntigo || '');
+    elPrecoAntigo.textContent = textoAntigo;
+    elPrecoAntigo.classList.toggle('hidden', !textoAntigo);
+  }
 
+  const elDescontoTag = document.getElementById('produto-desconto-tag');
+  if (elDescontoTag) {
+    const textoDesconto = modoB2B ? 'COTAÇÃO B2B' : (produto.desconto || '');
+    elDescontoTag.textContent = textoDesconto;
+    elDescontoTag.classList.toggle('hidden', !textoDesconto);
+  }
+
+  const elPrecoAtual = document.getElementById('produto-preco-atual');
+  if (elPrecoAtual) {
+    elPrecoAtual.textContent = modoB2B ? 'Sob Consulta' : produto.precoAtual;
+  }
+
+  const elParcelamento = document.getElementById('produto-parcelamento');
+  if (elParcelamento) {
+    elParcelamento.textContent = modoB2B
+      ? 'Item técnico / linha pesada com atendimento dedicado pelo nosso balcão B2B'
+      : (produto.parcelamento || 'ou em até 3x sem juros no cartão de crédito');
+  }
+
+  const btnAdd = document.getElementById('btn-adicionar-carrinho');
+  if (btnAdd) {
+    if (modoB2B) {
+      btnAdd.textContent = 'Solicitar Cotação B2B no WhatsApp';
+      btnAdd.classList.remove('bg-red-600', 'hover:bg-red-700');
+      btnAdd.classList.add('bg-zinc-900', 'hover:bg-zinc-800');
+    } else {
+      btnAdd.textContent = 'Adicionar ao Carrinho';
+      btnAdd.classList.remove('bg-zinc-900', 'hover:bg-zinc-800');
+      btnAdd.classList.add('bg-red-600', 'hover:bg-red-700');
+    }
+  }
+
+  // Galeria de Imagens com fallback seguro para o SVG padrão
+  const imagensValidas = Array.isArray(produto.imagens) ? produto.imagens.filter(Boolean) : [];
   const imgPrincipal = document.getElementById('produto-imagem-principal');
-  imgPrincipal.src = resolverCaminho(listaImagens[0]);
-  imgPrincipal.alt = produto.titulo;
+  if (imgPrincipal) {
+    imgPrincipal.src = imagensValidas.length > 0 ? resolverCaminho(imagensValidas[0]) : IMAGEM_PLACEHOLDER_SVG;
+    imgPrincipal.alt = produto.titulo;
+    imgPrincipal.onerror = () => {
+      imgPrincipal.onerror = null;
+      imgPrincipal.src = IMAGEM_PLACEHOLDER_SVG;
+    };
+  }
 
   const containerMiniaturas = document.getElementById('produto-miniaturas');
   if (containerMiniaturas) {
-    containerMiniaturas.innerHTML = listaImagens.map((imgUrl, idx) => {
+    containerMiniaturas.classList.toggle('hidden', imagensValidas.length === 0);
+    containerMiniaturas.innerHTML = imagensValidas.map((imgUrl, idx) => {
       const urlResolvida = resolverCaminho(imgUrl);
       return `
-        <button type="button" onclick="trocarImagemGaleria('${urlResolvida}', this)"
+        <button type="button" data-url="${escaparTextoProduto(urlResolvida)}"
+          onclick="trocarImagemGaleria(this.dataset.url, this)"
           class="miniatura-galeria w-18 h-18 rounded-lg border-2 ${idx === 0 ? 'border-red-600' : 'border-slate-200 hover:border-zinc-400'} bg-white p-1.5 shrink-0 cursor-pointer transition">
-          <img src="${urlResolvida}" alt="Miniatura ${idx + 1}" class="w-full h-full object-contain" />
+          <img src="${escaparTextoProduto(urlResolvida)}" alt="Miniatura ${idx + 1}"
+            onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG" class="w-full h-full object-contain" />
         </button>
       `;
     }).join('');
   }
 
-  // Botão WhatsApp Técnico com SKU e Marca
+  // Links externos (Mercado Livre específico da peça, se houver, e WhatsApp Técnico)
+  const linkMeli = document.getElementById('link-meli-produto');
+  if (linkMeli && produto.linkMeli) {
+    linkMeli.href = produto.linkMeli;
+  }
+
   const msgWhats = encodeURIComponent(
-    `Olá! Gostaria de confirmar a aplicação da peça: ${produto.titulo} — Fabricante: ${produto.marca} (SKU: ${produto.sku}).`
+    `Olá! Gostaria de confirmar a aplicação da peça: ${produto.titulo} — Fabricante: ${produto.marca} (Cód. ${codigoLimpo}).`
   );
   const linkWhats = document.getElementById('link-whatsapp-produto');
   if (linkWhats) linkWhats.href = `https://wa.me/5511941209722?text=${msgWhats}`;
 
-  // 1. Card de Autoridade do Fabricante (Automático para JSON atual e futura API)
+  // 1. Card de Autoridade do Fabricante
   const blocoFabricante = document.getElementById('bloco-autoridade-fabricante');
   if (blocoFabricante) {
     blocoFabricante.innerHTML = `
@@ -741,17 +1174,17 @@ function carregarPaginaProduto() {
               Fabricante Oficial
             </span>
             <span class="bg-zinc-800 text-zinc-300 text-[11px] font-bold px-2.5 py-1 rounded">
-              ${infoFabricante.seloTradicao}
+              ${escaparTextoProduto(infoFabricante.seloTradicao)}
             </span>
           </div>
           <h2 class="text-xl sm:text-2xl font-black text-white">
-            Qualidade Garantida ${infoFabricante.nomeExibicao}
+            Qualidade Garantida ${escaparTextoProduto(infoFabricante.nomeExibicao)}
           </h2>
           <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            ${infoFabricante.historia}
+            ${escaparTextoProduto(infoFabricante.historia)}
           </p>
           <p class="text-xs text-zinc-400">
-            <strong class="text-zinc-200">Especialidade da linha:</strong> ${infoFabricante.especialidade}.
+            <strong class="text-zinc-200">Especialidade da linha:</strong> ${escaparTextoProduto(infoFabricante.especialidade)}.
           </p>
         </div>
 
@@ -762,17 +1195,19 @@ function carregarPaginaProduto() {
           </div>
           <a href="./categoria.html?marca=${encodeURIComponent(produto.marca)}"
             class="text-center bg-white hover:bg-red-600 text-zinc-950 hover:text-white font-extrabold text-xs uppercase tracking-wider px-5 py-3 rounded-xl transition">
-            Ver linha ${produto.marca} →
+            Ver linha ${escaparTextoProduto(produto.marca)} →
           </a>
         </div>
       </div>
     `;
   }
 
-  // 2. Descrição Completa + Benefícios + Quando Substituir + Embalagem + Instalação
-  // (Inclui fallbacks automáticos caso um item futuro da API venha sem arrays extras)
-  const textoDescricaoPadrao = `${produto.titulo}, fabricado pela ${infoFabricante.nomeExibicao} seguindo rigoroso padrão dimensional de reposição automotiva. Produto novo, lacrado e enviado com Nota Fiscal Eletrônica para CPF ou CNPJ.`;
-  document.getElementById('produto-descricao').textContent = produto.descricao || textoDescricaoPadrao;
+  // 2. Descrição Técnica, Benefícios, Sinais de Troca, Embalagem e Instalação
+  const elDescricao = document.getElementById('produto-descricao');
+  if (elDescricao) {
+    const textoPadrao = `${produto.titulo}, fabricado pela ${infoFabricante.nomeExibicao} seguindo rigoroso padrão dimensional de reposição automotiva. Produto novo, lacrado e enviado com Nota Fiscal Eletrônica para CPF ou CNPJ.`;
+    elDescricao.textContent = produto.descricao || textoPadrao;
+  }
 
   const beneficios = Array.isArray(produto.beneficios) && produto.beneficios.length > 0
     ? produto.beneficios
@@ -787,7 +1222,7 @@ function carregarPaginaProduto() {
     elBeneficios.innerHTML = beneficios.map(b => `
       <li class="flex items-start gap-2">
         <span class="text-emerald-600 font-black mt-0.5">•</span>
-        <span>${b}</span>
+        <span>${escaparTextoProduto(b)}</span>
       </li>
     `).join('');
   }
@@ -804,7 +1239,7 @@ function carregarPaginaProduto() {
     elSintomas.innerHTML = sintomas.map(s => `
       <li class="flex items-start gap-2">
         <span class="text-red-600 font-black mt-0.5">•</span>
-        <span>${s}</span>
+        <span>${escaparTextoProduto(s)}</span>
       </li>
     `).join('');
   }
@@ -813,87 +1248,76 @@ function carregarPaginaProduto() {
     ? produto.itensInclusos
     : [`01x ${produto.titulo}`, 'Nota Fiscal Eletrônica (NF-e)'];
 
-  document.getElementById('produto-itens-inclusos').innerHTML = itensInclusos
-    .map(item => `<li>${item}</li>`)
-    .join('');
+  const elInclusos = document.getElementById('produto-itens-inclusos');
+  if (elInclusos) {
+    elInclusos.innerHTML = itensInclusos.map(item => `<li>${escaparTextoProduto(item)}</li>`).join('');
+  }
 
   const recomendacoes = Array.isArray(produto.recomendacoesInstalacao) && produto.recomendacoesInstalacao.length > 0
     ? produto.recomendacoesInstalacao
     : [
         'Recomendamos que a instalação seja realizada por um profissional especializado.',
-        'Confira a peça, o código SKU e a aplicação do seu veículo antes da montagem (peças com marcas de instalação perdem o direito de devolução por arrependimento).'
+        'Confira a peça, o código e a aplicação do seu veículo antes da montagem (peças com marcas de instalação perdem o direito de devolução por arrependimento).'
       ];
 
   const elRecomendacoes = document.getElementById('produto-recomendacoes-instalacao');
   if (elRecomendacoes) {
-    elRecomendacoes.innerHTML = recomendacoes.map(r => `<li>${r}</li>`).join('');
+    elRecomendacoes.innerHTML = recomendacoes.map(r => `<li>${escaparTextoProduto(r)}</li>`).join('');
   }
 
   // 3. Tabela de Aplicação Veicular
   const corpoAplicacao = document.getElementById('tabela-aplicacao-corpo');
   if (corpoAplicacao) {
     const listaAplicacao = Array.isArray(produto.aplicacao) ? produto.aplicacao : [];
-    corpoAplicacao.innerHTML = listaAplicacao.map(linha => `
-      <tr class="even:bg-slate-50 hover:bg-red-50/40 transition">
-        <td class="py-3 px-4 font-bold text-zinc-900">${linha.montadora}</td>
-        <td class="py-3 px-4 text-zinc-800 font-semibold">${linha.modelo}</td>
-        <td class="py-3 px-4 text-zinc-600 font-medium">${linha.anos}</td>
-        <td class="py-3 px-4 text-zinc-600">${linha.posicao}</td>
-      </tr>
-    `).join('');
+    corpoAplicacao.innerHTML = listaAplicacao.length > 0
+      ? listaAplicacao.map(linha => `
+          <tr class="even:bg-slate-50 hover:bg-red-50/40 transition">
+            <td class="py-3 px-4 font-bold text-zinc-900">${escaparTextoProduto(linha.montadora)}</td>
+            <td class="py-3 px-4 text-zinc-800 font-semibold">${escaparTextoProduto(linha.modelo)}</td>
+            <td class="py-3 px-4 text-zinc-600 font-medium">${escaparTextoProduto(linha.anos)}</td>
+            <td class="py-3 px-4 text-zinc-600">${escaparTextoProduto(linha.posicao)}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="4" class="py-4 px-4 text-zinc-500 text-xs">Consulte aplicação detalhada na descrição ou com nosso suporte técnico.</td></tr>`;
   }
 
-  // 4. Ficha Técnica (Garante exibição do Fabricante mesmo em payloads crus da API)
+  // 4. Ficha Técnica Padronizada (Sem siglas internas APK/SKU)
   const corpoFicha = document.getElementById('tabela-ficha-tecnica');
   if (corpoFicha) {
-    const ficha = produto.fichaTecnica && Object.keys(produto.fichaTecnica).length > 0
+    const fichaBruta = produto.fichaTecnica && Object.keys(produto.fichaTecnica).length > 0
       ? produto.fichaTecnica
       : {
           'Fabricante': infoFabricante.nomeExibicao,
-          'Cód.:': produto.sku,
+          'Código': codigoLimpo,
           'Categoria': produto.categoria || 'Autopeças',
           'Condição': 'Novo Lacrado c/ NF-e',
           'Garantia': '90 dias (3 meses)'
         };
 
-    corpoFicha.innerHTML = Object.entries(ficha).map(([chave, valor]) => `
-      <tr class="even:bg-slate-50">
-        <th class="py-3 px-4 text-left text-xs font-extrabold uppercase tracking-wide text-zinc-500 w-2/5">${chave}</th>
-        <td class="py-3 px-4 text-zinc-900 font-semibold">${valor}</td>
-      </tr>
-    `).join('');
+    corpoFicha.innerHTML = Object.entries(fichaBruta).map(([chave, valor]) => {
+      const rotuloLimpo = chave
+        .replace(/\s*\/?\s*APK/gi, '')
+        .replace(/\s*SKU/gi, '')
+        .replace(/^C[oó]d\.?:?$/i, 'Código')
+        .trim() || 'Código';
+      const valorLimpo = typeof valor === 'string' ? limparCodigoProduto(valor) : valor;
+
+      return `
+        <tr class="even:bg-slate-50">
+          <th class="py-3 px-4 text-left text-xs font-extrabold uppercase tracking-wide text-zinc-500 w-2/5">${escaparTextoProduto(rotuloLimpo)}</th>
+          <td class="py-3 px-4 text-zinc-900 font-semibold">${escaparTextoProduto(valorLimpo)}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
   // 5. Produtos Relacionados
-  const relacionados = catalogoProdutos.filter(item => item.sku !== produto.sku).slice(0, 3);
-  const gridRelacionados = document.getElementById('grid-relacionados');
-  if (gridRelacionados) {
-    gridRelacionados.innerHTML = relacionados.map(item => `
-      <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
-        <div>
-          <div class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center">
-            <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">${item.badge}</span>
-            <img src="${resolverCaminho(item.imagens?.[0] || '')}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
-          </div>
-          <span class="text-xs text-red-600 font-bold">${item.marca}</span>
-          <h3 class="font-bold text-sm text-zinc-900 mt-1 line-clamp-2">${item.titulo}</h3>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100">
-          <p class="text-xs text-zinc-400 line-through">${item.precoAntigo || ''}</p>
-          <p class="text-xl font-extrabold text-zinc-900">${item.precoAtual}</p>
-          <a href="./produtos.html?sku=${item.sku}"
-            class="mt-3 block w-full text-center bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2.5 rounded-lg transition">
-            Ver Detalhes
-          </a>
-        </div>
-      </div>
-    `).join('');
-  }
+  renderizarCardsRelacionadosProduto(produto.sku);
 }
 
 function trocarImagemGaleria(novaUrl, botaoClicado) {
   const imgPrincipal = document.getElementById('produto-imagem-principal');
-  if (imgPrincipal) imgPrincipal.src = novaUrl;
+  if (imgPrincipal && novaUrl) imgPrincipal.src = novaUrl;
 
   if (botaoClicado) {
     document.querySelectorAll('.miniatura-galeria').forEach(btn => {
@@ -923,7 +1347,7 @@ async function simularFrete() {
   try {
     const dados = await consultarEnderecoPorCep(cepLimpo);
     if (dados.naoEncontrado) {
-      boxResultado.innerHTML = `<p class="text-red-600 font-semibold text-xs">❌ CEP não encontrado. Confira os dígitos.</p>`;
+      boxResultado.innerHTML = `<p class="text-red-600 font-semibold text-xs">CEP não encontrado. Confira os dígitos informados.</p>`;
       return;
     }
 
@@ -938,19 +1362,22 @@ async function simularFrete() {
     }
 
     boxResultado.innerHTML = `
-      <p class="text-[11px] font-bold text-emerald-700 pb-2 mb-2 border-b border-slate-200">
-        📍 ${dados.localidade}/${dados.uf} ${dados.bairro ? `— ${dados.bairro}` : ''}
+      <p class="text-[11px] font-bold text-emerald-700 pb-2 mb-2 border-b border-slate-200 flex items-center gap-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0">
+          <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>${escaparTextoProduto(dados.localidade)}/${escaparTextoProduto(dados.uf)}${dados.bairro ? ` — ${escaparTextoProduto(dados.bairro)}` : ''}</span>
       </p>
       <div class="flex justify-between items-center pb-2 border-b border-slate-100 text-xs">
         <div>
-          <p class="font-bold text-zinc-900">⚡ Entrega Rápida (SEDEX)</p>
+          <p class="font-bold text-zinc-900">Entrega Rápida (SEDEX / Transportadora)</p>
           <p class="text-zinc-500">${pSedex}</p>
         </div>
         <span class="font-extrabold text-zinc-900">${formatarMoedaBRL(sedex)}</span>
       </div>
       <div class="flex justify-between items-center pt-2 text-xs">
         <div>
-          <p class="font-bold text-zinc-900">📦 Econômico (PAC)</p>
+          <p class="font-bold text-zinc-900">Econômico (PAC)</p>
           <p class="text-zinc-500">${pPac}</p>
         </div>
         <span class="font-extrabold text-zinc-900">${formatarMoedaBRL(pac)}</span>
@@ -961,45 +1388,33 @@ async function simularFrete() {
   }
 }
 
-function obterProdutoAtualPagina() {
-  if (!catalogoProdutos.length) return null;
-
-  const skuBuscado = new URLSearchParams(window.location.search).get('sku');
-  if (!skuBuscado) return catalogoProdutos[0];
-
-  // Encontra o item mesmo se o código tiver sido editado sem o prefixo "APK-" no JSON
-  const limparPrefixo = (cod) => String(cod || '').trim().toUpperCase().replace('');
-
-  return (
-    catalogoProdutos.find(item =>
-      String(item.sku).toUpperCase() === skuBuscado.toUpperCase() ||
-      limparPrefixo(item.sku) === limparPrefixo(skuBuscado)
-    ) || catalogoProdutos[0]
-  );
-}
-
 function alterarQuantidade(delta) {
   const input = document.getElementById('input-quantidade');
   if (!input) return;
 
   const atual = parseInt(input.value, 10) || 1;
-  const novoValor = Math.min(50, Math.max(1, atual + delta));
-  input.value = novoValor;
+  input.value = Math.min(50, Math.max(1, atual + delta));
 }
 
 function adicionarAoCarrinho() {
   const produto = obterProdutoAtualPagina();
   if (!produto) return;
 
+  // Itens pesados de alto ticket direcionam para cotação B2B assistida
+  if (produto.sobConsultaB2B) {
+    const msgB2B = encodeURIComponent(
+      `Olá! Quero cotação B2B para o item: ${produto.titulo} (Cód. ${limparCodigoProduto(produto.sku)}).`
+    );
+    window.open(`https://wa.me/5511941209722?text=${msgB2B}`, '_blank');
+    return;
+  }
+
   const inputQtd = document.getElementById('input-quantidade');
   const qtd = Math.min(50, Math.max(1, parseInt(inputQtd?.value, 10) || 1));
 
   adicionarItemNoStorage(produto, qtd);
-
-  // Reseta o seletor para 1 após adicionar
   if (inputQtd) inputQtd.value = 1;
 
-  // Feedback visual protegido contra múltiplos cliques rápidos
   const botao = document.getElementById('btn-adicionar-carrinho');
   if (botao) {
     clearTimeout(botao._timerFeedback);
@@ -1017,14 +1432,15 @@ function adicionarAoCarrinho() {
   abrirCarrinho();
 }
 
-
 // ============================================================================
-// 7. PÁGINA DE CATÁLOGO / CATEGORIAS (Suporte completo a ?marca=, ?cat=, ?q=)
+// 7. PÁGINA DE CATÁLOGO / CATEGORIAS (Paginação de Alta Escala + Filtros)
 // ============================================================================
 const gridCatalogo = document.getElementById('grid-catalogo');
 let categoriaAtiva = 'todos';
 let marcaUrlAtiva = '';
 let veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
+let paginaAtualCatalogo = 1;
+let itensPorPaginaCatalogo = 24;
 
 function iniciarPaginaCatalogo() {
   if (!gridCatalogo) return;
@@ -1039,15 +1455,11 @@ function iniciarPaginaCatalogo() {
   const montadoraUrl = params.get('montadora');
   const modeloUrl = params.get('modelo');
   const anoUrl = params.get('ano');
-
   const ordemUrl = params.get('ordem');
-  if (ordemUrl && document.getElementById('ordenar-por')) {
-    document.getElementById('ordenar-por').value = ordemUrl;
-  }
+  const paginaUrl = parseInt(params.get('pagina'), 10);
+  const limiteUrl = parseInt(params.get('limite'), 10);
 
-  if (catUrl && dicionarioCategorias[catUrl]) {
-    categoriaAtiva = catUrl;
-  }
+  if (catUrl && dicionarioCategorias[catUrl]) categoriaAtiva = catUrl;
 
   if (tipoUrl) {
     const checkTipo = document.querySelector(`.filtro-tipo[value="${tipoUrl}"]`);
@@ -1062,10 +1474,7 @@ function iniciarPaginaCatalogo() {
         encontrouCheckbox = true;
       }
     });
-    // Se a marca clicada ainda não tiver SKU no JSON atual, mantém o filtro ativo
-    if (!encontrouCheckbox) {
-      marcaUrlAtiva = marcaUrl;
-    }
+    if (!encontrouCheckbox) marcaUrlAtiva = marcaUrl;
   }
 
   if (montadoraUrl) {
@@ -1074,22 +1483,122 @@ function iniciarPaginaCatalogo() {
       modelo: modeloUrl || '',
       ano: anoUrl || ''
     };
-
     document.querySelectorAll('.filtro-montadora').forEach(chk => {
-      if (chk.value === normalizarMontadora(montadoraUrl)) {
-        chk.checked = true;
-      }
+      if (chk.value === normalizarMontadora(montadoraUrl)) chk.checked = true;
     });
   }
+
+  if (ordemUrl && document.getElementById('ordenar-por')) {
+    document.getElementById('ordenar-por').value = ordemUrl;
+  }
+
+  const selectPorPagina = document.getElementById('itens-por-pagina');
+  if ([6, 12, 24, 48].includes(limiteUrl)) {
+    itensPorPaginaCatalogo = limiteUrl;
+    if (selectPorPagina) selectPorPagina.value = String(limiteUrl);
+  } else if (selectPorPagina) {
+    itensPorPaginaCatalogo = parseInt(selectPorPagina.value, 10) || 24;
+  }
+
+  if (paginaUrl > 0) paginaAtualCatalogo = paginaUrl;
 
   const inputBusca = document.getElementById('busca-catalogo');
   if (inputBusca) {
     if (termoUrl) inputBusca.value = termoUrl;
-    inputBusca.addEventListener('input', aplicarFiltrosCatalogo);
+    if (!inputBusca.dataset.listenerCatalogo) {
+      inputBusca.addEventListener('input', () => aplicarFiltrosCatalogo(true));
+      inputBusca.dataset.listenerCatalogo = 'true';
+    }
   }
 
   renderizarMenuCategorias();
-  aplicarFiltrosCatalogo();
+  // false preserva a página caso o usuário tenha aberto um link ?pagina=2
+  aplicarFiltrosCatalogo(false);
+}
+
+function alterarItensPorPaginaCatalogo(novoValor) {
+  itensPorPaginaCatalogo = parseInt(novoValor, 10) || 24;
+  aplicarFiltrosCatalogo(true);
+}
+
+function irParaPaginaCatalogo(novaPagina) {
+  paginaAtualCatalogo = Math.max(1, parseInt(novaPagina, 10) || 1);
+  aplicarFiltrosCatalogo(false);
+
+  const topoCatalogo = document.getElementById('catalogo-titulo');
+  if (topoCatalogo) {
+    topoCatalogo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// Gera no máximo 7 botões com reticências (ex: 1 ... 8 9 10 ... 1450) para suportar 35 mil SKUs
+function calcularJanelaPaginas(atual, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  if (atual <= 4) return [1, 2, 3, 4, 5, '...', total];
+  if (atual >= total - 3) return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+  return [1, '...', atual - 1, atual, atual + 1, '...', total];
+}
+
+function renderizarPaginacaoCatalogo(totalFiltrados, totalPaginas, inicio, fim) {
+  const nav = document.getElementById('paginacao-catalogo');
+  if (!nav) return;
+
+  if (totalFiltrados === 0) {
+    nav.classList.add('hidden');
+    nav.classList.remove('flex');
+    return;
+  }
+
+  nav.classList.remove('hidden');
+  nav.classList.add('flex');
+
+  const paginas = calcularJanelaPaginas(paginaAtualCatalogo, totalPaginas);
+
+  const botoesHtml = paginas.map(p => {
+    if (p === '...') {
+      return `<span class="px-2 text-xs font-bold text-zinc-400 select-none">…</span>`;
+    }
+    const ativa = p === paginaAtualCatalogo;
+    return `
+      <button type="button" onclick="irParaPaginaCatalogo(${p})"
+        aria-current="${ativa ? 'page' : 'false'}"
+        class="min-w-9 h-9 px-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+          ativa
+            ? 'bg-red-600 text-white shadow-2xs'
+            : 'bg-slate-50 hover:bg-zinc-900 text-zinc-700 hover:text-white border border-slate-200'
+        }">
+        ${p.toLocaleString('pt-BR')}
+      </button>
+    `;
+  }).join('');
+
+  const desabilitarAnt = paginaAtualCatalogo <= 1;
+  const desabilitarProx = paginaAtualCatalogo >= totalPaginas;
+
+  nav.innerHTML = `
+    <p class="text-xs text-zinc-600">
+      Mostrando <strong class="text-zinc-900">${(inicio + 1).toLocaleString('pt-BR')}–${fim.toLocaleString('pt-BR')}</strong>
+      de <strong class="text-zinc-900">${totalFiltrados.toLocaleString('pt-BR')}</strong>
+      ${totalFiltrados === 1 ? 'produto' : 'produtos'}
+      <span class="text-zinc-400 ml-1">(Pág. ${paginaAtualCatalogo.toLocaleString('pt-BR')} de ${totalPaginas.toLocaleString('pt-BR')})</span>
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-1.5">
+      <button type="button" onclick="irParaPaginaCatalogo(${paginaAtualCatalogo - 1})"
+        ${desabilitarAnt ? 'disabled' : ''}
+        class="h-9 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-100 text-zinc-700 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer">
+        ← Anterior
+      </button>
+
+      ${botoesHtml}
+
+      <button type="button" onclick="irParaPaginaCatalogo(${paginaAtualCatalogo + 1})"
+        ${desabilitarProx ? 'disabled' : ''}
+        class="h-9 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-100 text-zinc-700 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer">
+        Próxima →
+      </button>
+    </div>
+  `;
 }
 
 function renderizarFiltrosLateraisDinamicos() {
@@ -1100,21 +1609,20 @@ function renderizarFiltrosLateraisDinamicos() {
     const contagemMontadoras = new Map();
 
     catalogoProdutos.forEach(item => {
-      const chavesDoProduto = new Set();
+      const chavesDoProduto = new Map();
       (item.montadoras || []).forEach(m => {
         const info = obterDadosMontadora(m);
-        if (info) chavesDoProduto.add(JSON.stringify(info));
+        if (info) chavesDoProduto.set(info.chave, info.nome);
       });
       (item.aplicacao || []).forEach(ap => {
         const info = obterDadosMontadora(ap.montadora);
-        if (info) chavesDoProduto.add(JSON.stringify(info));
+        if (info) chavesDoProduto.set(info.chave, info.nome);
       });
 
-      chavesDoProduto.forEach(jsonInfo => {
-        const info = JSON.parse(jsonInfo);
-        const atual = contagemMontadoras.get(info.chave) || { nome: info.nome, qtd: 0 };
+      chavesDoProduto.forEach((nome, chave) => {
+        const atual = contagemMontadoras.get(chave) || { nome, qtd: 0 };
         atual.qtd += 1;
-        contagemMontadoras.set(info.chave, atual);
+        contagemMontadoras.set(chave, atual);
       });
     });
 
@@ -1124,10 +1632,10 @@ function renderizarFiltrosLateraisDinamicos() {
     containerMontadoras.innerHTML = listaOrdenada.map(([chave, dados]) => `
       <label class="flex items-center justify-between gap-2 cursor-pointer hover:text-zinc-950">
         <span class="flex items-center gap-2.5">
-          <input type="checkbox" value="${chave}" onchange="aoAlterarCheckboxMontadora()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
-          <span>${dados.nome}</span>
+          <input type="checkbox" value="${escaparHtml(chave)}" onchange="aoAlterarCheckboxMontadora()" class="filtro-montadora accent-red-600 w-4 h-4 rounded">
+          <span>${escaparHtml(dados.nome)}</span>
         </span>
-        <span class="text-xs text-zinc-400 font-semibold">(${dados.qtd})</span>
+        <span class="text-xs text-zinc-400 font-semibold">(${dados.qtd.toLocaleString('pt-BR')})</span>
       </label>
     `).join('');
   }
@@ -1143,10 +1651,10 @@ function renderizarFiltrosLateraisDinamicos() {
     containerMarcas.innerHTML = marcasOrdenadas.map(([marca, qtd]) => `
       <label class="flex items-center justify-between gap-2 cursor-pointer hover:text-zinc-950">
         <span class="flex items-center gap-2.5">
-          <input type="checkbox" value="${marca}" onchange="marcaUrlAtiva = ''; aplicarFiltrosCatalogo()" class="filtro-marca accent-red-600 w-4 h-4 rounded">
-          <span>${marca}</span>
+          <input type="checkbox" value="${escaparHtml(marca)}" onchange="marcaUrlAtiva = ''; aplicarFiltrosCatalogo(true)" class="filtro-marca accent-red-600 w-4 h-4 rounded">
+          <span>${escaparHtml(marca)}</span>
         </span>
-        <span class="text-xs text-zinc-400 font-semibold">(${qtd})</span>
+        <span class="text-xs text-zinc-400 font-semibold">(${qtd.toLocaleString('pt-BR')})</span>
       </label>
     `).join('');
   }
@@ -1167,15 +1675,14 @@ function aoAlterarCheckboxMontadora() {
       .some(el => el.value === chaveAtiva);
     if (!aindaMarcada) {
       veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
-      window.history.replaceState({}, '', window.location.pathname);
     }
   }
-  aplicarFiltrosCatalogo();
+  aplicarFiltrosCatalogo(true);
 }
 
 function renderizarMenuCategorias() {
   const lista = document.getElementById('lista-filtro-categorias');
-  if (!lista) return; // Trava de segurança: nunca mais derruba o script se o elemento faltar
+  if (!lista) return;
 
   lista.innerHTML = Object.entries(dicionarioCategorias).map(([slug, dados]) => {
     const ativo = slug === categoriaAtiva && !marcaUrlAtiva;
@@ -1186,12 +1693,11 @@ function renderizarMenuCategorias() {
     return `
       <li>
         <button type="button" onclick="selecionarCategoria('${slug}')"
-          class="w-full flex items-center justify-between text-left px-3 py-2 rounded-lg transition cursor-pointer ${ativo
-        ? 'bg-red-50 text-red-700 font-bold'
-        : 'text-zinc-700 hover:bg-slate-100'
-      }">
+          class="w-full flex items-center justify-between text-left px-3 py-2 rounded-lg transition cursor-pointer ${
+            ativo ? 'bg-red-50 text-red-700 font-bold' : 'text-zinc-700 hover:bg-slate-100'
+          }">
           <span>${dados.nome}</span>
-          <span class="text-xs ${ativo ? 'text-red-600' : 'text-zinc-400'} font-semibold">(${qtd})</span>
+          <span class="text-xs ${ativo ? 'text-red-600' : 'text-zinc-400'} font-semibold">(${qtd.toLocaleString('pt-BR')})</span>
         </button>
       </li>
     `;
@@ -1199,16 +1705,14 @@ function renderizarMenuCategorias() {
 }
 
 function selecionarCategoria(slug) {
-  // Se o cliente clicar em "Catálogo Completo", limpa marcas/veículos presos e mostra todos os produtos
   if (slug === 'todos') {
     limparFiltrosCatalogo();
     return;
   }
-
   categoriaAtiva = slug;
   marcaUrlAtiva = '';
   renderizarMenuCategorias();
-  aplicarFiltrosCatalogo();
+  aplicarFiltrosCatalogo(true);
 }
 
 function atualizarBarraVeiculoAtivo() {
@@ -1233,13 +1737,34 @@ function atualizarBarraVeiculoAtivo() {
 
 function removerFiltroVeiculo() {
   veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
-  document.querySelectorAll('.filtro-montadora').forEach(el => el.checked = false);
-  window.history.replaceState({}, '', window.location.pathname);
-  aplicarFiltrosCatalogo();
+  document.querySelectorAll('.filtro-montadora').forEach(el => { el.checked = false; });
+  aplicarFiltrosCatalogo(true);
 }
 
-function aplicarFiltrosCatalogo() {
+function sincronizarUrlCatalogo() {
+  const params = new URLSearchParams();
+  if (categoriaAtiva !== 'todos') params.set('cat', categoriaAtiva);
+  if (marcaUrlAtiva) params.set('marca', marcaUrlAtiva);
+  if (veiculoFiltroAtivo.montadora) {
+    params.set('montadora', veiculoFiltroAtivo.montadora);
+    if (veiculoFiltroAtivo.modelo) params.set('modelo', veiculoFiltroAtivo.modelo);
+    if (veiculoFiltroAtivo.ano) params.set('ano', veiculoFiltroAtivo.ano);
+  }
+  const termo = (document.getElementById('busca-catalogo')?.value || '').trim();
+  if (termo) params.set('q', termo);
+  if (paginaAtualCatalogo > 1) params.set('pagina', String(paginaAtualCatalogo));
+
+  const query = params.toString();
+  const novaUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+  window.history.replaceState({}, '', novaUrl);
+}
+
+function aplicarFiltrosCatalogo(resetarPagina = true) {
   if (!gridCatalogo) return;
+
+  if (resetarPagina !== false) {
+    paginaAtualCatalogo = 1;
+  }
 
   atualizarBarraVeiculoAtivo();
 
@@ -1265,9 +1790,9 @@ function aplicarFiltrosCatalogo() {
   const montadorasMarcadas = [...document.querySelectorAll('.filtro-montadora:checked')].map(el => el.value);
   const marcasMarcadas = [...document.querySelectorAll('.filtro-marca:checked')].map(el => el.value);
   const tiposMarcados = [...document.querySelectorAll('.filtro-tipo:checked')].map(el => el.value);
-  const ordenacao = document.getElementById('ordenar-por').value;
+  const ordenacao = document.getElementById('ordenar-por')?.value || 'relevancia';
 
-  let filtrados = catalogoProdutos.filter(item => {
+  const filtrados = catalogoProdutos.filter(item => {
     const passaCategoria = categoriaAtiva === 'todos' || item.categoriaSlug === categoriaAtiva;
 
     const passaBusca = !termoBusca ||
@@ -1275,8 +1800,8 @@ function aplicarFiltrosCatalogo() {
       item.sku.toLowerCase().includes(termoBusca) ||
       item.marca.toLowerCase().includes(termoBusca) ||
       (item.aplicacao || []).some(ap =>
-        ap.modelo.toLowerCase().includes(termoBusca) ||
-        ap.montadora.toLowerCase().includes(termoBusca)
+        (ap.modelo || '').toLowerCase().includes(termoBusca) ||
+        (ap.montadora || '').toLowerCase().includes(termoBusca)
       );
 
     const passaMontadora = montadorasMarcadas.length === 0 ||
@@ -1308,55 +1833,93 @@ function aplicarFiltrosCatalogo() {
     return a.prioridade - b.prioridade;
   });
 
+  const totalFiltrados = filtrados.length;
   const contador = document.getElementById('contador-resultados');
-  contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
+  contador.textContent = `${totalFiltrados.toLocaleString('pt-BR')} ${totalFiltrados === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
 
   const estadoVazio = document.getElementById('estado-vazio');
-  if (filtrados.length === 0) {
+  if (totalFiltrados === 0) {
     gridCatalogo.innerHTML = '';
     estadoVazio.classList.remove('hidden');
+    renderizarPaginacaoCatalogo(0, 1, 0, 0);
+    sincronizarUrlCatalogo();
     return;
   }
 
   estadoVazio.classList.add('hidden');
-  gridCatalogo.innerHTML = filtrados.map(item => `
-    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-lg transition">
-      <div>
-        <div class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center">
-          <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">${item.badge}</span>
-          <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">${item.desconto}</span>
-          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}" class="w-full h-full object-contain p-4" />
+
+  // FATIAMENTO DE ALTA PERFORMANCE: Só monta no HTML os cards da página atual
+  const totalPaginas = Math.max(1, Math.ceil(totalFiltrados / itensPorPaginaCatalogo));
+  if (paginaAtualCatalogo > totalPaginas) paginaAtualCatalogo = totalPaginas;
+
+  const inicio = (paginaAtualCatalogo - 1) * itensPorPaginaCatalogo;
+  const fim = Math.min(inicio + itensPorPaginaCatalogo, totalFiltrados);
+  const itensDaPagina = filtrados.slice(inicio, fim);
+
+  gridCatalogo.innerHTML = itensDaPagina.map(item => {
+    const valorPix = formatarMoedaBRL((Number(item.precoNumerico) || 0) * 0.95);
+    const linkProd = `./produtos.html?sku=${encodeURIComponent(item.sku)}`;
+
+    return `
+      <article class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:border-red-300 hover:shadow-lg transition">
+        <div>
+          <a href="${linkProd}" class="relative bg-white border border-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+            <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">${escaparHtml(item.badge)}</span>
+            ${item.desconto ? `<span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">${escaparHtml(item.desconto)}</span>` : ''}
+            <img src="${resolverCaminho(item.imagens?.[0])}" alt="${escaparHtml(item.titulo)}"
+              loading="lazy" decoding="async" onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG"
+              class="w-full h-full object-contain p-4" />
+          </a>
+          <span class="text-xs text-red-600 font-bold">${escaparHtml(item.marca)}</span>
+          <a href="${linkProd}">
+            <h3 class="font-bold text-sm text-zinc-900 hover:text-red-600 mt-1 line-clamp-2 transition">${escaparHtml(item.titulo)}</h3>
+          </a>
         </div>
-        <span class="text-xs text-zinc-500 font-medium">${item.marca}</span>
-        <h3 class="font-bold text-sm text-zinc-900 mt-1 line-clamp-2">${item.titulo}</h3>
-      </div>
-      <div class="mt-4 pt-3 border-t border-slate-100">
-        <p class="text-xs text-zinc-400 line-through">${item.precoAntigo}</p>
-        <p class="text-xl font-extrabold text-zinc-900">${item.precoAtual}</p>
-        <a href="./produtos.html?sku=${item.sku}"
-          class="mt-3 block w-full text-center bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2.5 rounded-lg transition">
-          Comprar
-        </a>
-      </div>
-    </div>
-  `).join('');
+
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          ${item.sobConsultaB2B ? `
+            <span class="text-[11px] font-bold uppercase text-amber-700">Linha Pesada / Industrial</span>
+            <p class="text-lg font-black text-zinc-900">Sob Consulta B2B</p>
+            <a href="${linkProd}"
+              class="mt-3 block w-full text-center bg-zinc-900 hover:bg-red-600 text-white font-bold text-xs py-2.5 rounded-lg transition">
+              Cotar com Especialista
+            </a>
+          ` : `
+            <p class="text-xs text-zinc-400 line-through">${escaparHtml(item.precoAntigo)}</p>
+            <p class="text-xl font-extrabold text-zinc-900">${escaparHtml(item.precoAtual)}</p>
+            <p class="text-[11px] font-bold text-emerald-700">ou ${valorPix} no PIX (5% OFF)</p>
+            <a href="${linkProd}"
+              class="mt-3 block w-full text-center bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2.5 rounded-lg transition">
+              Comprar
+            </a>
+          `}
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  renderizarPaginacaoCatalogo(totalFiltrados, totalPaginas, inicio, fim);
+  sincronizarUrlCatalogo();
 }
 
 function limparFiltrosCatalogo() {
   categoriaAtiva = 'todos';
   marcaUrlAtiva = '';
   veiculoFiltroAtivo = { montadora: '', modelo: '', ano: '' };
+  paginaAtualCatalogo = 1;
+
   const inputBusca = document.getElementById('busca-catalogo');
   if (inputBusca) inputBusca.value = '';
   const buscaMont = document.getElementById('busca-filtro-montadora');
   if (buscaMont) buscaMont.value = '';
   filtrarListaMontadorasLateral();
 
-  document.querySelectorAll('.filtro-montadora, .filtro-marca, .filtro-tipo').forEach(el => el.checked = false);
-  document.getElementById('ordenar-por').value = 'relevancia';
-  window.history.replaceState({}, '', window.location.pathname);
+  document.querySelectorAll('.filtro-montadora, .filtro-marca, .filtro-tipo').forEach(el => { el.checked = false; });
+  const selectOrdem = document.getElementById('ordenar-por');
+  if (selectOrdem) selectOrdem.value = 'relevancia';
+
   renderizarMenuCategorias();
-  aplicarFiltrosCatalogo();
+  aplicarFiltrosCatalogo(true);
 }
 
 function alternarFiltrosMobile() {
@@ -1367,7 +1930,6 @@ function alternarFiltrosMobile() {
     painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
-
 
 // ============================================================================
 // 8. MENU HAMBÚRGUER MOBILE / TABLET (Gaveta Off-Canvas Global nas 3 páginas)
