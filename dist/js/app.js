@@ -219,14 +219,29 @@ function configurarEnterBusca() {
 }
 
 // ============================================================================
-// 3.1 AUTOCOMPLETE INSTANTÂNEO NA BARRA DE BUSCA (#busca-catalogo)
+// 3.1 AUTOCOMPLETE INSTANTÂNEO COM MINIATURAS (#busca-catalogo)
 // ============================================================================
 let indiceSugestaoAtiva = -1;
 let sugestoesBuscaAtuais = [];
 let timerDebounceBusca = null;
 
+function limparCodigoBusca(valor) {
+  return String(valor ?? '').replace(/APK[-\s]*/gi, '').trim();
+}
+
+function escaparTextoBusca(texto) {
+  return String(texto ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 async function garantirCatalogoParaBusca() {
-  if (catalogoProdutos.length > 0) return catalogoProdutos;
+  if (Array.isArray(catalogoProdutos) && catalogoProdutos.length > 0) {
+    return catalogoProdutos;
+  }
 
   try {
     const resposta = await fetch(ENDPOINT_CATALOGO);
@@ -234,44 +249,39 @@ async function garantirCatalogoParaBusca() {
     const dadosBrutos = await resposta.json();
     catalogoProdutos = typeof processarLoteCatalogo === 'function'
       ? processarLoteCatalogo(dadosBrutos)
-      : dadosBrutos;
+      : dadosBrutos.filter(i => i.ativo !== false && Number(i.precoNumerico) >= 15);
     return catalogoProdutos;
-  } catch {
+  } catch (erro) {
+    console.error('[AUTOCOMPLETE] Erro ao carregar catálogo para busca:', erro);
     return [];
   }
 }
 
 function obterOuCriarCaixaAutocomplete(inputBusca) {
-  let wrapper = inputBusca.closest('[data-autocomplete-wrapper]');
-  if (!wrapper) {
-    wrapper = document.createElement('div');
-    wrapper.dataset.autocompleteWrapper = 'true';
-    wrapper.className = 'relative w-full';
-    inputBusca.parentNode.insertBefore(wrapper, inputBusca);
-    wrapper.appendChild(inputBusca);
-  }
+  // Aproveita a div pai que já envolve o input e o botão Buscar em todas as páginas
+  const containerPai = inputBusca.parentElement;
+  containerPai.style.position = 'relative';
 
-  let dropdown = wrapper.querySelector('[data-autocomplete-dropdown]');
+  let dropdown = containerPai.querySelector('[data-autocomplete-dropdown]');
   if (!dropdown) {
     dropdown = document.createElement('div');
     dropdown.dataset.autocompleteDropdown = 'true';
-    dropdown.className =
-      'hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl z-[80] overflow-hidden text-left';
-    wrapper.appendChild(dropdown);
+    dropdown.className = 'hidden absolute bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden text-left';
+    dropdown.style.top = 'calc(100% + 6px)';
+    dropdown.style.left = '0';
+    dropdown.style.right = '0';
+    dropdown.style.zIndex = '999';
+    containerPai.appendChild(dropdown);
   }
 
   return dropdown;
 }
 
-function fecharAutocompleteBusca(inputBusca = null) {
+function fecharAutocompleteBusca() {
   indiceSugestaoAtiva = -1;
   sugestoesBuscaAtuais = [];
 
-  const alvos = inputBusca
-    ? [inputBusca.closest('[data-autocomplete-wrapper]')?.querySelector('[data-autocomplete-dropdown]')].filter(Boolean)
-    : [...document.querySelectorAll('[data-autocomplete-dropdown]')];
-
-  alvos.forEach(dd => {
+  document.querySelectorAll('[data-autocomplete-dropdown]').forEach(dd => {
     dd.classList.add('hidden');
     dd.innerHTML = '';
   });
@@ -285,7 +295,7 @@ function buscarProdutosSugeridos(termoBruto, listaBase) {
 
   return listaBase
     .map(item => {
-      const skuTexto = limparCodigoApk(item.sku).toLowerCase();
+      const skuTexto = limparCodigoBusca(item.sku).toLowerCase();
       const tituloTexto = String(item.titulo || '').toLowerCase();
       const marcaTexto = String(item.marca || '').toLowerCase();
       const appTexto = (item.aplicacao || [])
@@ -294,42 +304,36 @@ function buscarProdutosSugeridos(termoBruto, listaBase) {
         .toLowerCase();
 
       const blocoBusca = `${skuTexto} ${tituloTexto} ${marcaTexto} ${appTexto}`;
-      const bateTodosTokens = tokens.every(tk => blocoBusca.includes(tk));
-      if (!bateTodosTokens) return null;
+      if (!tokens.every(tk => blocoBusca.includes(tk))) return null;
 
       let score = 0;
       if (skuTexto === termo || skuTexto.startsWith(termo)) score += 100;
       if (tituloTexto.startsWith(termo)) score += 60;
       if (tituloTexto.includes(termo)) score += 35;
       if (marcaTexto.includes(termo)) score += 20;
-      score -= (item.prioridade || 99) * 0.1;
+      score -= (Number(item.prioridade) || 99) * 0.1;
 
       return { item, score };
     })
     .filter(Boolean)
     .sort((a, b) => b.score - a.score)
     .slice(0, 6)
-    .map(entry => entry.item);
+    .map(registro => registro.item);
 }
 
 function destacarSugestaoTeclado(dropdown) {
   const opcoes = [...dropdown.querySelectorAll('[data-sugestao-idx]')];
   opcoes.forEach((el, idx) => {
-    const selecionada = idx === indiceSugestaoAtiva;
-    el.classList.toggle('bg-red-50/80', selecionada);
-    el.classList.toggle('bg-white', !selecionada);
+    const ativa = idx === indiceSugestaoAtiva;
+    el.classList.toggle('bg-red-50', ativa);
+    el.classList.toggle('bg-white', !ativa);
   });
 }
 
-function abrirSugestaoAutocomplete(sku) {
-  const rotaProduto = estaEmSubpasta ? './produtos.html' : './pages/produtos.html';
-  window.location.href = `${rotaProduto}?sku=${encodeURIComponent(sku)}`;
-}
-
-function verTodosResultadosAutocomplete(termo) {
-  fecharAutocompleteBusca();
+function verTodosResultadosAutocomplete() {
   const inputBusca = document.getElementById('busca-catalogo');
-  if (inputBusca && termo) inputBusca.value = termo;
+  const termo = (inputBusca?.value || '').trim();
+  fecharAutocompleteBusca();
 
   if (document.getElementById('grid-catalogo') && typeof aplicarFiltrosCatalogo === 'function') {
     aplicarFiltrosCatalogo(true);
@@ -347,19 +351,18 @@ async function atualizarAutocompleteBusca(inputBusca) {
   const dropdown = obterOuCriarCaixaAutocomplete(inputBusca);
 
   if (termo.length < 2) {
-    fecharAutocompleteBusca(inputBusca);
+    fecharAutocompleteBusca();
     return;
   }
 
   dropdown.classList.remove('hidden');
   dropdown.innerHTML = `
     <div class="px-4 py-3 text-xs font-semibold text-zinc-500">
-      Buscando peças e aplicações...
+      Buscando peças compatíveis...
     </div>
   `;
 
   const baseProdutos = await garantirCatalogoParaBusca();
-  // Se o usuário apagou ou mudou o texto enquanto carregava, evita exibir resultado defasado
   if ((inputBusca.value || '').trim() !== termo) return;
 
   const encontrados = buscarProdutosSugeridos(termo, baseProdutos);
@@ -369,10 +372,10 @@ async function atualizarAutocompleteBusca(inputBusca) {
   if (encontrados.length === 0) {
     dropdown.innerHTML = `
       <div class="p-4 text-center space-y-2.5">
-        <p class="text-xs font-bold text-zinc-800">Nenhuma sugestão rápida para "${escaparHtml(termo)}".</p>
-        <button type="button" onclick="verTodosResultadosAutocomplete(${JSON.stringify(termo)})"
+        <p class="text-xs font-bold text-zinc-800">Nenhuma peça encontrada para "${escaparTextoBusca(termo)}".</p>
+        <button type="button" onclick="verTodosResultadosAutocomplete()"
           class="inline-block bg-zinc-900 hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-lg transition cursor-pointer">
-          Buscar no Catálogo Completo
+          Ver Catálogo Completo
         </button>
       </div>
     `;
@@ -382,31 +385,31 @@ async function atualizarAutocompleteBusca(inputBusca) {
   const rotaProdutoBase = estaEmSubpasta ? './produtos.html' : './pages/produtos.html';
 
   const itensHtml = encontrados.map((item, idx) => {
-    const codLimpo = limparCodigoApk(item.sku);
-    const precoExibido = item.sobConsultaB2B
-      ? 'Sob Consulta B2B'
+    const codLimpo = limparCodigoBusca(item.sku);
+    const precoPix = item.sobConsultaB2B
+      ? 'Sob Consulta'
       : formatarMoedaBRL((Number(item.precoNumerico) || 0) * 0.95);
-    const legendaPreco = item.sobConsultaB2B ? '' : 'no PIX';
     const urlItem = `${rotaProdutoBase}?sku=${encodeURIComponent(item.sku)}`;
+    const imgSrc = item.imagens?.[0] ? resolverCaminho(item.imagens[0]) : IMAGEM_PLACEHOLDER_SVG;
 
     return `
       <a href="${urlItem}" data-sugestao-idx="${idx}"
-        class="flex items-center gap-3 px-4 py-2.5 hover:bg-red-50/80 transition border-b border-slate-100 last:border-b-0">
+        class="bg-white flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 transition border-b border-slate-100">
         <div class="w-12 h-12 rounded-lg border border-slate-200 bg-white p-1 shrink-0 flex items-center justify-center">
-          <img src="${resolverCaminho(item.imagens?.[0] || '')}" alt="${escaparHtml(item.titulo)}"
-            loading="lazy" decoding="async" onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG"
+          <img src="${imgSrc}" alt="${escaparTextoBusca(item.titulo)}"
+            onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG"
             class="w-full h-full object-contain" />
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wide text-zinc-400">
-            <span class="text-red-600">${escaparHtml(item.marca)}</span>
-            ${codLimpo ? `<span>• Cód. ${escaparHtml(codLimpo)}</span>` : ''}
+            <span class="text-red-600">${escaparTextoBusca(item.marca)}</span>
+            ${codLimpo ? `<span>• Cód. ${escaparTextoBusca(codLimpo)}</span>` : ''}
           </div>
-          <p class="text-xs font-bold text-zinc-900 truncate">${escaparHtml(item.titulo)}</p>
+          <p class="text-xs font-bold text-zinc-900 truncate">${escaparTextoBusca(item.titulo)}</p>
         </div>
         <div class="text-right shrink-0">
-          <strong class="text-xs sm:text-sm font-black text-emerald-700 block">${escaparHtml(precoExibido)}</strong>
-          ${legendaPreco ? `<span class="text-[10px] font-semibold text-zinc-400">${legendaPreco}</span>` : ''}
+          <strong class="text-xs sm:text-sm font-black text-emerald-700 block">${escaparTextoBusca(precoPix)}</strong>
+          ${!item.sobConsultaB2B ? `<span class="text-[10px] font-semibold text-zinc-400">no PIX</span>` : ''}
         </div>
       </a>
     `;
@@ -414,71 +417,85 @@ async function atualizarAutocompleteBusca(inputBusca) {
 
   dropdown.innerHTML = `
     <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">
-      <span>Sugestões de Peças</span>
-      <span>${encontrados.length} ${encontrados.length === 1 ? 'item' : 'itens'}</span>
+      <span>Sugestões Rápidas</span>
+      <span>${encontrados.length} ${encontrados.length === 1 ? 'peça' : 'peças'}</span>
     </div>
-    <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+    <div style="max-height: 310px; overflow-y: auto;">
       ${itensHtml}
     </div>
-    <button type="button" onclick="verTodosResultadosAutocomplete(${JSON.stringify(termo)})"
-      class="w-full px-4 py-2.5 bg-slate-50 hover:bg-red-600 text-zinc-800 hover:text-white text-xs font-extrabold flex items-center justify-between transition cursor-pointer border-t border-slate-200">
-      <span>Ver todos os resultados para "${escaparHtml(termo)}"</span>
+    <button type="button" onclick="verTodosResultadosAutocomplete()"
+      class="w-full px-4 py-2.5 bg-slate-100 hover:bg-red-600 text-zinc-800 hover:text-white text-xs font-extrabold flex items-center justify-between transition cursor-pointer border-t border-slate-200">
+      <span>Ver todos os resultados para "${escaparTextoBusca(termo)}"</span>
       <span>→</span>
     </button>
   `;
 }
 
 function configurarAutocompleteBusca() {
-  const inputBusca = document.getElementById('busca-catalogo');
-  if (!inputBusca || inputBusca.dataset.autocompleteLigado) return;
+  const inputsBusca = document.querySelectorAll('#busca-catalogo');
+  if (inputsBusca.length === 0) return;
 
-  inputBusca.dataset.autocompleteLigado = 'true';
-  obterOuCriarCaixaAutocomplete(inputBusca);
+  inputsBusca.forEach(inputBusca => {
+    if (inputBusca.dataset.autocompleteLigado) return;
+    inputBusca.dataset.autocompleteLigado = 'true';
+    inputBusca.setAttribute('autocomplete', 'off');
 
-  inputBusca.addEventListener('input', () => {
-    clearTimeout(timerDebounceBusca);
-    timerDebounceBusca = setTimeout(() => atualizarAutocompleteBusca(inputBusca), 120);
+    obterOuCriarCaixaAutocomplete(inputBusca);
+
+    inputBusca.addEventListener('input', () => {
+      clearTimeout(timerDebounceBusca);
+      timerDebounceBusca = setTimeout(() => atualizarAutocompleteBusca(inputBusca), 100);
+    });
+
+    inputBusca.addEventListener('focus', () => {
+      if ((inputBusca.value || '').trim().length >= 2) {
+        atualizarAutocompleteBusca(inputBusca);
+      }
+    });
+
+    inputBusca.addEventListener('keydown', (evento) => {
+      const dropdown = inputBusca.parentElement?.querySelector('[data-autocomplete-dropdown]');
+      const aberto = dropdown && !dropdown.classList.contains('hidden');
+
+      if (evento.key === 'Escape') {
+        fecharAutocompleteBusca();
+        return;
+      }
+
+      if (!aberto || sugestoesBuscaAtuais.length === 0) return;
+
+      if (evento.key === 'ArrowDown') {
+        evento.preventDefault();
+        indiceSugestaoAtiva = (indiceSugestaoAtiva + 1) % sugestoesBuscaAtuais.length;
+        destacarSugestaoTeclado(dropdown);
+      } else if (evento.key === 'ArrowUp') {
+        evento.preventDefault();
+        indiceSugestaoAtiva = (indiceSugestaoAtiva - 1 + sugestoesBuscaAtuais.length) % sugestoesBuscaAtuais.length;
+        destacarSugestaoTeclado(dropdown);
+      } else if (evento.key === 'Enter' && indiceSugestaoAtiva >= 0) {
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+        const escolhido = sugestoesBuscaAtuais[indiceSugestaoAtiva];
+        if (escolhido) {
+          const rotaProd = estaEmSubpasta ? './produtos.html' : './pages/produtos.html';
+          window.location.href = `${rotaProd}?sku=${encodeURIComponent(escolhido.sku)}`;
+        }
+      }
+    });
   });
 
-  inputBusca.addEventListener('focus', () => {
-    if ((inputBusca.value || '').trim().length >= 2) {
-      atualizarAutocompleteBusca(inputBusca);
-    }
-  });
-
-  inputBusca.addEventListener('keydown', (evento) => {
-    const dropdown = inputBusca.closest('[data-autocomplete-wrapper]')?.querySelector('[data-autocomplete-dropdown]');
-    const aberto = dropdown && !dropdown.classList.contains('hidden');
-
-    if (evento.key === 'Escape') {
-      fecharAutocompleteBusca(inputBusca);
-      return;
-    }
-
-    if (!aberto || sugestoesBuscaAtuais.length === 0) return;
-
-    if (evento.key === 'ArrowDown') {
-      evento.preventDefault();
-      indiceSugestaoAtiva = (indiceSugestaoAtiva + 1) % sugestoesBuscaAtuais.length;
-      destacarSugestaoTeclado(dropdown);
-    } else if (evento.key === 'ArrowUp') {
-      evento.preventDefault();
-      indiceSugestaoAtiva = (indiceSugestaoAtiva - 1 + sugestoesBuscaAtuais.length) % sugestoesBuscaAtuais.length;
-      destacarSugestaoTeclado(dropdown);
-    } else if (evento.key === 'Enter' && indiceSugestaoAtiva >= 0) {
-      evento.preventDefault();
-      const escolhido = sugestoesBuscaAtuais[indiceSugestaoAtiva];
-      if (escolhido) abrirSugestaoAutocomplete(escolhido.sku);
-    }
-  });
-
-  document.addEventListener('click', (evento) => {
-    const wrapper = inputBusca.closest('[data-autocomplete-wrapper]');
-    if (wrapper && !wrapper.contains(evento.target)) {
-      fecharAutocompleteBusca(inputBusca);
-    }
-  });
+  if (!document.body.dataset.cliqueForaAutocomplete) {
+    document.body.dataset.cliqueForaAutocomplete = 'true';
+    document.addEventListener('click', (evento) => {
+      if (!evento.target.closest('#busca-catalogo') && !evento.target.closest('[data-autocomplete-dropdown]')) {
+        fecharAutocompleteBusca();
+      }
+    });
+  }
 }
+
+// Ativa automaticamente em qualquer página que tenha a barra de busca
+configurarAutocompleteBusca();
 
 // ============================================================================
 // 4. ADAPTER PRÉ-API, TRAVAS DE HOMOLOGAÇÃO, SKELETONS E TESTE DE CARGA
@@ -1305,6 +1322,10 @@ function carregarPaginaProduto() {
 
   // Títulos e Breadcrumb
   document.title = `${produto.titulo} | Shopping Peças`;
+  const resumoSeo = `${produto.titulo} (${produto.marca}) a pronta entrega na Shopping Peças. ${produto.precoAtual} com 5% OFF no PIX, garantia de 90 dias e NF-e para CPF e CNPJ.`;
+  document.getElementById('meta-description')?.setAttribute('content', resumoSeo);
+  document.getElementById('og-title')?.setAttribute('content', `${produto.titulo} | Shopping Peças`);
+  document.getElementById('og-description')?.setAttribute('content', resumoSeo);
   const elTitle = document.getElementById('page-title');
   if (elTitle) elTitle.textContent = document.title;
 
@@ -4675,3 +4696,121 @@ atualizarInterfaceCarrinho();
 renderizarPaginaConta();
 iniciarPaginaInstitucional();
 iniciarPaginaCheckout();
+
+// ============================================================================
+// 16. BANNER LGPD MINIMALISTA + WHATSAPP FLUTUANTE INTELIGENTE (ANTI-POLUIÇÃO)
+// ============================================================================
+const CHAVE_STORAGE_LGPD = 'shopping_pecas_lgpd_aceito';
+
+function iniciarBannerLgpdMinimalista() {
+  // Se o cliente já aceitou uma vez, não cria nenhum elemento na tela
+  if (localStorage.getItem(CHAVE_STORAGE_LGPD) === 'sim') return false;
+  if (document.getElementById('banner-lgpd-portal')) return true;
+
+  const rotaPrivacidade = estaEmSubpasta
+    ? './institucional.html?aba=privacidade'
+    : './pages/institucional.html?aba=privacidade';
+
+  const banner = document.createElement('aside');
+  banner.id = 'banner-lgpd-portal';
+  banner.setAttribute('aria-label', 'Aviso de Cookies e Privacidade');
+  banner.className =
+    'fixed bg-zinc-950 text-zinc-300 border border-zinc-800 rounded-2xl shadow-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs';
+
+  // Posicionamento blindado (z-index 45 fica abaixo da gaveta do carrinho e menus z-60/70)
+  banner.style.left = '16px';
+  banner.style.right = '';
+  banner.style.bottom = '16px';
+  banner.style.maxWidth = '680px';
+  banner.style.margin = '0 auto';
+  banner.style.zIndex = '45';
+
+  banner.innerHTML = `
+    <p class="leading-relaxed">
+      Usamos cookies essenciais e armazenamento local para manter seu carrinho, sessão e segurança em conformidade com a
+      <a href="${rotaPrivacidade}" class="text-white font-bold underline hover:text-red-400 transition">
+        Política de Privacidade e LGPD
+      </a>.
+    </p>
+    <button type="button" onclick="aceitarCookiesLgpdPortal()"
+      class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+      Entendi e Aceitar
+    </button>
+  `;
+
+  document.body.appendChild(banner);
+  return true;
+}
+
+function aceitarCookiesLgpdPortal() {
+  localStorage.setItem(CHAVE_STORAGE_LGPD, 'sim');
+
+  const banner = document.getElementById('banner-lgpd-portal');
+  if (banner) banner.remove();
+
+  // Desce suavemente o botão de WhatsApp para o canto padrão após fechar o aviso
+  const btnWhats = document.getElementById('whatsapp-flutuante-portal');
+  if (btnWhats) btnWhats.style.bottom = '20px';
+}
+
+function abrirAtendimentoContextualWhatsApp() {
+  let textoMensagem = 'Olá! Estou navegando no site da Shopping Peças e gostaria de atendimento.';
+
+  const tituloProduto = document.getElementById('produto-titulo')?.textContent?.trim();
+  const boxIndisponivel = document.getElementById('box-produto-indisponivel');
+
+  if (tituloProduto && tituloProduto !== 'Carregando produto...' && (!boxIndisponivel || boxIndisponivel.classList.contains('hidden'))) {
+    const skuUrl = new URLSearchParams(window.location.search).get('sku');
+    const codLimpo = skuUrl ? ` (Cód. ${String(skuUrl).replace(/APK[-\s]*/gi, '').trim()})` : '';
+    textoMensagem = `Olá! Estou vendo o item "${tituloProduto}"${codLimpo} no site Shopping Peças e tenho uma dúvida técnica.`;
+  } else if (document.getElementById('grid-catalogo')) {
+    const tituloCat = document.getElementById('catalogo-titulo')?.textContent?.trim() || 'Catálogo';
+    textoMensagem = `Olá! Estou consultando "${tituloCat}" no site da Shopping Peças e preciso de ajuda com uma peça.`;
+  }
+
+  window.open(`https://wa.me/5511941209722?text=${encodeURIComponent(textoMensagem)}`, '_blank', 'noopener,noreferrer');
+}
+
+function iniciarWhatsAppFlutuanteDiscreto(lgpdVisivelAgora) {
+  // Regra Anti-Poluição: Nunca exibe no Carrinho nem no Checkout para não distrair o fechamento
+  const emFunilDePagamento =
+    Boolean(document.getElementById('pagina-carrinho-raiz')) ||
+    Boolean(document.getElementById('pagina-checkout-raiz'));
+
+  if (emFunilDePagamento || document.getElementById('whatsapp-flutuante-portal')) return;
+
+  const botao = document.createElement('button');
+  botao.id = 'whatsapp-flutuante-portal';
+  botao.type = 'button';
+  botao.title = 'Dúvida na aplicação ou Cotação B2B? Fale no WhatsApp';
+  botao.setAttribute('aria-label', 'Atendimento técnico via WhatsApp');
+  botao.onclick = abrirAtendimentoContextualWhatsApp;
+
+  botao.className =
+    'group fixed bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg flex items-center justify-center gap-2 transition cursor-pointer';
+
+  // z-index 40: fica sempre atrás da gaveta do carrinho, menu mobile e autocomplete
+  botao.style.right = '2rem';
+  botao.style.bottom = lgpdVisivelAgora ? '65px' : '20px';
+  botao.style.height = '3rem';
+  botao.style.padding = '1rem 1.5rem';
+  botao.style.zIndex = '40';
+  botao.style.transition = 'bottom 0.25s ease, background-color 0.2s ease, transform 0.2s ease';
+
+  botao.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 shrink-0">
+      <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+      <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+    </svg>
+    <span class="hidden md:inline text-xs font-extrabold tracking-wide pr-0.5">
+      Dúvida Técnica?
+    </span>
+  `;
+
+  document.body.appendChild(botao);
+}
+
+// Inicializa os dois recursos leves sem bloquear a renderização da vitrine
+const bannerLgpdAtivo = iniciarBannerLgpdMinimalista();
+iniciarWhatsAppFlutuanteDiscreto(bannerLgpdAtivo);
