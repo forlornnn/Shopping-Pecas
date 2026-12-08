@@ -157,21 +157,47 @@ function converterAnoCurtoPara4Digitos(valor) {
 
 
 // ============================================================================
-// 3. CARROSSEL DO BANNER (HOME) + BUSCA GLOBAL
+// 3. CARROSSEL DO BANNER (HOME: Swipe Mobile + Dots + Pausa inteligente)
 // ============================================================================
 const slides = document.querySelectorAll('.carousel-slide');
 let currentSlide = 0;
+let timerCarrosselHero = null;
+
+function atualizarDotsCarrossel() {
+  const containerDots = document.getElementById('carousel-dots');
+  if (!containerDots || slides.length <= 1) return;
+
+  containerDots.innerHTML = [...slides].map((_, idx) => {
+    const ativo = idx === currentSlide;
+    return `
+      <button type="button" onclick="irParaSlideHero(${idx})" aria-label="Ir para banner ${idx + 1}"
+        class="h-2 rounded-full transition-all cursor-pointer ${ativo ? 'w-7 bg-red-600' : 'w-2 bg-white/40 hover:bg-white/75'}">
+      </button>
+    `;
+  }).join('');
+}
 
 function showSlide(index) {
   slides.forEach((slide, i) => {
-    if (i === index) {
-      slide.classList.remove('opacity-0', 'pointer-events-none');
-      slide.classList.add('opacity-100');
-    } else {
-      slide.classList.remove('opacity-100');
-      slide.classList.add('opacity-0', 'pointer-events-none');
-    }
+    const ativo = i === index;
+    slide.classList.toggle('opacity-100', ativo);
+    slide.classList.toggle('opacity-0', !ativo);
+    slide.classList.toggle('pointer-events-none', !ativo);
   });
+  atualizarDotsCarrossel();
+}
+
+function reiniciarTimerHero() {
+  if (slides.length <= 1) return;
+  clearInterval(timerCarrosselHero);
+  timerCarrosselHero = setInterval(nextSlide, 5500);
+}
+
+function irParaSlideHero(index) {
+  if (slides.length === 0) return;
+  currentSlide = (index + slides.length) % slides.length;
+  showSlide(currentSlide);
+  reiniciarTimerHero();
 }
 
 function nextSlide() {
@@ -186,9 +212,41 @@ function prevSlide() {
   showSlide(currentSlide);
 }
 
-if (slides.length > 0) {
-  setInterval(nextSlide, 5000);
+function iniciarInteracaoCarrosselHero() {
+  if (slides.length === 0) return;
+  atualizarDotsCarrossel();
+  reiniciarTimerHero();
+
+  const palco = document.getElementById('hero-carousel-raiz') || document.getElementById('carousel-slides');
+  if (!palco) return;
+
+  // Pausa o giro automático enquanto o cliente lê ou aponta o botão
+  palco.addEventListener('mouseenter', () => clearInterval(timerCarrosselHero));
+  palco.addEventListener('mouseleave', reiniciarTimerHero);
+
+  // Gesto nativo de arrastar pro lado no celular (Touch Swipe)
+  let toqueInicioX = 0;
+  let toqueInicioY = 0;
+
+  palco.addEventListener('touchstart', (e) => {
+    toqueInicioX = e.changedTouches[0].screenX;
+    toqueInicioY = e.changedTouches[0].screenY;
+  }, { passive: true });
+
+  palco.addEventListener('touchend', (e) => {
+    const deltaX = e.changedTouches[0].screenX - toqueInicioX;
+    const deltaY = e.changedTouches[0].screenY - toqueInicioY;
+
+    // Só troca o banner se o movimento horizontal for maior que a rolagem vertical
+    if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) nextSlide();
+      else prevSlide();
+      reiniciarTimerHero();
+    }
+  }, { passive: true });
 }
+
+iniciarInteracaoCarrosselHero();
 
 function executarBuscaGlobal() {
   const inputBusca = document.getElementById('busca-catalogo');
@@ -3493,8 +3551,8 @@ function selecionarAbaInstitucional(abaId, atualizarHistorico = true) {
   document.querySelectorAll('.btn-aba-inst').forEach(btn => {
     const ativo = btn.dataset.abaBtn === chaveValida;
     btn.className = ativo
-      ? 'btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-red-50 text-red-700'
-      : 'btn-aba-inst w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer';
+      ? 'btn-aba-inst shrink-0 lg:w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-red-50 text-red-700'
+      : 'btn-aba-inst shrink-0 lg:w-full flex items-center justify-between text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-slate-100 transition cursor-pointer';
   });
 
   const nomeAba = TITULOS_ABAS_INSTITUCIONAL[chaveValida];
@@ -4814,3 +4872,143 @@ function iniciarWhatsAppFlutuanteDiscreto(lgpdVisivelAgora) {
 // Inicializa os dois recursos leves sem bloquear a renderização da vitrine
 const bannerLgpdAtivo = iniciarBannerLgpdMinimalista();
 iniciarWhatsAppFlutuanteDiscreto(bannerLgpdAtivo);
+
+// ============================================================================
+// 17. MENU MOBILE MINIMALISTA (+ / -) NO RODAPÉ
+// ============================================================================
+// Se quiser aplicar o mesmo estilo também na coluna de categorias do rodapé,
+// basta incluir 'categorias' ou 'departamentos' nesta lista:
+const COLUNAS_ACORDEAO_FOOTER = ['institucional'];
+
+function injetarEstiloAcordeaoFooter() {
+  if (document.getElementById('estilo-acordeao-footer')) return;
+
+  const style = document.createElement('style');
+  style.id = 'estilo-acordeao-footer';
+  style.textContent = `
+    @media (max-width: 767px) {
+      .footer-acordeao-bloco {
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .footer-acordeao-bloco + .footer-acordeao-bloco {
+        border-top: 0;
+      }
+      .footer-acordeao-gatilho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 18px 0;
+        margin-bottom: 0 !important;
+        color: #ef4444 !important; /* Cor de destaque Shopping Peças (troque por #ffffff se preferir branco) */
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        user-select: none;
+      }
+      .footer-acordeao-corpo {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows 0.26s ease, opacity 0.2s ease;
+      }
+      .footer-acordeao-corpo.aberto {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .footer-acordeao-interno {
+        overflow: hidden;
+      }
+      .footer-acordeao-interno ul {
+        padding: 4px 0 18px 0;
+      }
+      .footer-acordeao-interno li + li {
+        margin-top: 0 !important;
+      }
+      .footer-acordeao-interno a {
+        display: block;
+        padding: 9px 0;
+        font-size: 0.875rem;
+        color: #e4e4e7;
+      }
+      .footer-icone-vertical {
+        transform-origin: center;
+        transition: transform 0.22s ease, opacity 0.2s ease;
+      }
+      .footer-acordeao-gatilho[aria-expanded="true"] .footer-icone-vertical {
+        transform: scaleY(0);
+        opacity: 0;
+      }
+    }
+    @media (min-width: 768px) {
+      .footer-acordeao-icone {
+        display: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function iniciarAcordeaoInstitucionalFooter() {
+  const titulosFooter = [...document.querySelectorAll('footer h4')];
+  const alvos = titulosFooter.filter(h4 =>
+    COLUNAS_ACORDEAO_FOOTER.includes(h4.textContent.trim().toLowerCase())
+  );
+
+  if (alvos.length === 0) return;
+  injetarEstiloAcordeaoFooter();
+
+  alvos.forEach(titulo => {
+    const colunaPai = titulo.parentElement;
+    const listaLinks = colunaPai?.querySelector('ul');
+    if (!colunaPai || !listaLinks || titulo.dataset.acordeaoAtivo) return;
+
+    titulo.dataset.acordeaoAtivo = 'true';
+    colunaPai.classList.add('footer-acordeao-bloco');
+
+    const wrapperCorpo = document.createElement('div');
+    wrapperCorpo.className = 'footer-acordeao-corpo';
+
+    const wrapperInterno = document.createElement('div');
+    wrapperInterno.className = 'footer-acordeao-interno';
+
+    listaLinks.parentNode.insertBefore(wrapperCorpo, listaLinks);
+    wrapperInterno.appendChild(listaLinks);
+    wrapperCorpo.appendChild(wrapperInterno);
+
+    const textoOriginal = titulo.textContent.trim();
+    titulo.classList.add('footer-acordeao-gatilho');
+    titulo.setAttribute('role', 'button');
+    titulo.setAttribute('tabindex', '0');
+    titulo.setAttribute('aria-expanded', 'false');
+
+    // Ícone fino "+" que recolhe o traço vertical para virar "−" ao abrir
+    titulo.innerHTML = `
+      <span>${textoOriginal}</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+        class="footer-acordeao-icone w-4 h-4 text-zinc-300 shrink-0">
+        <line x1="5" y1="12" x2="19" y2="12" />
+        <line class="footer-icone-vertical" x1="12" y1="5" x2="12" y2="19" />
+      </svg>
+    `;
+
+    const alternarMenu = () => {
+      if (window.innerWidth >= 768) return;
+      const vaiAbrir = !wrapperCorpo.classList.contains('aberto');
+      wrapperCorpo.classList.toggle('aberto', vaiAbrir);
+      titulo.setAttribute('aria-expanded', String(vaiAbrir));
+    };
+
+    titulo.addEventListener('click', alternarMenu);
+    titulo.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        alternarMenu();
+      }
+    });
+  });
+}
+
+iniciarAcordeaoInstitucionalFooter();

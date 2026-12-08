@@ -1,0 +1,16 @@
+# Dependências do Node / Tailwind / Sharp
+node_modules/
+
+# SEGURANÇA DA API (Nunca subir tokens, senhas ou chaves para o GitHub)
+.env
+.env.*
+*.pem
+*.key
+
+# Backups pesados gerados pelo conversor WebP
+_backup_imagens_originais/
+
+# Arquivos temporários de sistema e logs
+npm-debug.log*
+Thumbs.db
+.DS_Store

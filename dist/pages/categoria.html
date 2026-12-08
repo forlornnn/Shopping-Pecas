@@ -7,14 +7,16 @@
   <title id="catalogo-page-title">Catálogo de Peças | Shopping Peças</title>
 
   <link rel="apple-touch-icon" href="../images/logo-pracolocarnohead-removebg-preview.png" />
-  <meta id="meta-description" name="description" content="Confira peças de reposição automotiva e kits prontos com Nota Fiscal (CPF e CNPJ), garantia de 90 dias e 5% OFF no PIX na Shopping Peças." />
+  <meta id="meta-description" name="description"
+    content="Confira peças de reposição automotiva e kits prontos com Nota Fiscal (CPF e CNPJ), garantia de 90 dias e 5% OFF no PIX na Shopping Peças." />
   <meta name="theme-color" content="#09090b" />
 
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:type" content="product" />
   <meta property="og:site_name" content="Shopping Peças" />
   <meta id="og-title" property="og:title" content="Catálogo Oficial de Autopeças e Kits | Shopping Peças" />
-  <meta id="og-description" property="og:description" content="Peças novas das marcas Universal, Amortex, Unick, Micro, Uniflex e Carto com envio rápido e NF-e." />
+  <meta id="og-description" property="og:description"
+    content="Peças novas das marcas Universal, Amortex, Unick, Micro, Uniflex e Carto com envio rápido e NF-e." />
   <meta id="og-image" property="og:image" content="https://forlornnn.github.io/Shopping-Pecas/dist/index.html" />
 
   <link rel="icon" type="image/png" href="../images/logo-pracolocarnohead-removebg-preview.png">
@@ -117,12 +119,12 @@
   </nav>
 
   <!-- CONTEÚDO PRINCIPAL DO CATÁLOGO -->
- <!-- CONTEÚDO PRINCIPAL DO CATÁLOGO -->
+  <!-- CONTEÚDO PRINCIPAL DO CATÁLOGO -->
   <main class="max-w-7xl mx-auto px-4 pb-16">
 
     <!-- Cabeçalho da Categoria + Itens por Página + Ordenação -->
     <div
-      class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+      class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 mb-6 flex flex-col flex-cols-3 lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
       <div>
         <h1 id="catalogo-titulo" class="text-2xl sm:text-3xl font-extrabold text-zinc-900">
           Catálogo Completo
@@ -141,11 +143,17 @@
         <!-- Botão para abrir filtros no celular (SVG Lucide) -->
         <button type="button" onclick="alternarFiltrosMobile()"
           class="lg:hidden inline-flex items-center gap-1.5 bg-zinc-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-            <line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/>
-            <line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/>
-            <line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/>
-            <line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+            <line x1="21" x2="14" y1="4" y2="4" />
+            <line x1="10" x2="3" y1="4" y2="4" />
+            <line x1="21" x2="12" y1="12" y2="12" />
+            <line x1="8" x2="3" y1="12" y2="12" />
+            <line x1="21" x2="16" y1="20" y2="20" />
+            <line x1="12" x2="3" y1="20" y2="20" />
+            <line x1="14" x2="14" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="10" y2="14" />
+            <line x1="16" x2="16" y1="18" y2="22" />
           </svg>
           <span>Filtros</span>
         </button>
@@ -229,6 +237,11 @@
           </div>
         </div>
 
+        <button type="button" onclick="alternarFiltrosMobile()"
+          class="lg:hidden w-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs uppercase tracking-wider py-3 rounded-xl shadow-2xs transition cursor-pointer">
+          Ver Produtos Filtrados
+        </button>
+
       </aside>
 
       <!-- GRADE DE PRODUTOS + BARRA DE PAGINAÇÃO -->
@@ -238,7 +251,8 @@
         <div id="barra-veiculo-ativo"
           class="hidden mb-5 bg-zinc-900 text-white rounded-xl px-4 py-3 flex-wrap items-center justify-between gap-3 shadow-sm">
           <div class="flex items-center gap-2 text-xs sm:text-sm">
-            <span class="bg-red-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Meu Veículo</span>
+            <span class="bg-red-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Meu
+              Veículo</span>
             <span id="texto-veiculo-ativo" class="font-bold">---</span>
           </div>
           <button type="button" onclick="removerFiltroVeiculo()"
@@ -258,13 +272,16 @@
         <!-- Estado Vazio -->
         <div id="estado-vazio" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
           <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-zinc-500 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
             </svg>
           </div>
           <h3 class="text-lg font-extrabold text-zinc-900">Nenhuma peça encontrada com esses filtros</h3>
           <p class="text-sm text-zinc-600 max-w-md mx-auto">
-            Tente remover algum filtro ou fale direto com nossa equipe técnica no WhatsApp para consultar o estoque completo.
+            Tente remover algum filtro ou fale direto com nossa equipe técnica no WhatsApp para consultar o estoque
+            completo.
           </p>
           <div class="flex flex-wrap justify-center gap-3 pt-2">
             <button type="button" onclick="limparFiltrosCatalogo()"
@@ -283,7 +300,7 @@
   </main>
 
   <!-- ESPAÇAMENTO -->
-<div class="bg-slate-50 h-20"></div>
+  <div class="bg-slate-50 h-20"></div>
 
   <!-- footer todas as pags -->
   <footer class="bg-zinc-950 text-zinc-400 pt-12 pb-8 border-t border-zinc-800 text-sm">

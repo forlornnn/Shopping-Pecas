@@ -116,42 +116,42 @@
 
 
   <!-- Hero Carrossel -->
-  <section class="relative bg-zinc-900 text-white overflow-hidden">
-    <div id="carousel-slides" class="relative h-95 md:h-110">
+  <!-- Hero Carrossel Responsivo (Com área segura inferior p/ Filtro e suporte a Swipe) -->
+  <section id="hero-carousel-raiz" class="relative bg-zinc-900 text-white overflow-hidden select-none">
+    <div id="carousel-slides" class="relative h-[430px] sm:h-[400px] md:h-110 touch-pan-y">
 
       <!-- Slide 1 -->
       <div
-        class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-100 flex items-center bg-linear-to-r from-zinc-950 via-zinc-900 to-red-950">
-        <div class="max-w-7xl mx-auto px-6 w-full grid md:grid-cols-2 gap-8 items-center">
-          <div class="space-y-4">
+        class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-100 flex items-start md:items-center pt-7 pb-16 md:py-0 bg-linear-to-r from-zinc-950 via-zinc-900 to-red-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-3.5 sm:space-y-4">
             <span
-              class="inline-block bg-red-600/20 border border-red-500 text-red-400 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+              class="inline-block bg-red-600/20 border border-red-500 text-red-400 text-[11px] sm:text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
               ESTOQUE REAL • ENVIO IMEDIATO
             </span>
-            <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">
+            <h1 class="text-2xl sm:text-3xl md:text-5xl font-extrabold leading-tight">
               A peça certa para o seu carro sem perder tempo.
             </h1>
-            <p class="text-zinc-300 text-sm md:text-base max-w-lg">
-              Mais de 20 mil itens entre suspensão, acabamento, grampos, palhetas e ferragens com envio imediato e
-              compra 100% protegida.
+            <p class="text-zinc-300 text-xs sm:text-sm md:text-base max-w-lg leading-relaxed">
+              Mais de 20 mil itens entre suspensão, acabamento, grampos, palhetas e ferragens com envio imediato e compra 100% protegida.
             </p>
-            <div class="pt-2 flex flex-wrap gap-3">
+            <div class="pt-1.5 flex flex-wrap sm:flex-nowrap gap-2.5 sm:gap-3">
               <a href="#ofertas-kits"
-                class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg transition">
+                class="flex-1 sm:flex-none text-center bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold px-4 sm:px-6 py-3 rounded-xl transition">
                 Ver Kits em Oferta
               </a>
               <a href="./pages/categoria.html"
-                class="bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-lg transition">
+                class="flex-1 sm:flex-none text-center bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-4 sm:px-6 py-3 rounded-xl transition">
                 Explorar Categorias
               </a>
             </div>
           </div>
-          <!-- Espaço para imagem limpa do produto/carro -->
+
           <div class="hidden md:flex justify-center">
             <div class="w-150 h-90 flex items-center justify-center p-6">
-              <img src="./images/cards/banner-com-gradiente-to-r.png"
+              <img src="./images/cards/banner-com-gradiente-to-r.webp"
                 alt="Carro com kit de peças automotivas Shopping Peças"
-                class="w-full max-w-lg h-auto object-contain drop-shadow-2xl rounded-2xl cursor-pointer opacity-90" />
+                class="w-full max-w-lg h-auto object-contain drop-shadow-2xl rounded-2xl opacity-90" />
             </div>
           </div>
         </div>
@@ -159,31 +159,32 @@
 
       <!-- Slide 2 -->
       <div
-        class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex items-center bg-linear-to-r from-zinc-950 via-zinc-900 to-zinc-800">
-        <div class="max-w-7xl mx-auto px-6 w-full grid md:grid-cols-2 gap-8 items-center">
-          <div class="space-y-4">
+        class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex items-start md:items-center pt-7 pb-16 md:py-0 bg-linear-to-r from-zinc-950 via-zinc-900 to-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-3.5 sm:space-y-4">
             <span
-              class="inline-block bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+              class="inline-block bg-amber-500/20 border border-amber-400 text-amber-300 text-[11px] sm:text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
               Kits Estratégicos de Oficina
             </span>
-            <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">
+            <h2 class="text-2xl sm:text-3xl md:text-5xl font-extrabold leading-tight">
               Kits de Grampos, Batentes e Lâmpadas a partir de R$ 29,90
             </h2>
-            <p class="text-zinc-300 text-sm md:text-base max-w-lg">
+            <p class="text-zinc-300 text-xs sm:text-sm md:text-base max-w-lg leading-relaxed">
               Pacotes fechados na medida exata da sua manutenção para economizar no frete e garantir peças de reserva.
             </p>
-            <div class="pt-2">
+            <div class="pt-1.5 flex">
               <a href="#ofertas-kits"
-                class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg transition">
+                class="w-full sm:w-auto text-center bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl transition">
                 Conferir Kits Prontos
               </a>
             </div>
           </div>
+
           <div class="hidden md:flex justify-center">
             <div class="w-150 h-90 flex items-center justify-center p-6 mb-8 opacity-80">
-              <img src="./images/cards/Kit-Organizador-de-Presilhas-Automotivas.png"
+              <img src="./images/cards/Kit-Organizador-de-Presilhas-Automotivas.webp"
                 alt="Kits de Grampos, Batentes e Lâmpadas Shopping Peças"
-                class="w-full max-w-lg h-auto object-contain drop-shadow-2xl rounded-2xl cursor-pointer opacity-90" />
+                class="w-full max-w-lg h-auto object-contain drop-shadow-2xl rounded-2xl opacity-90" />
             </div>
           </div>
         </div>
@@ -191,133 +192,20 @@
 
     </div>
 
-    <!-- Controles do Carrossel -->
-    <button onclick="prevSlide()" aria-label="Anterior"
-      class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        class="lucide lucide-chevron-left preview-icon">
-        <path d="m15 18-6-6 6-6" />
-      </svg>
-    </button>
-    <button onclick="nextSlide()" aria-label="Próximo"
-      class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        class="lucide lucide-chevron-right preview-icon">
-        <path d="m9 18 6-6-6-6" />
-      </svg>
-    </button>
-  </section>
-
-  <!-- Filtro Rápido por Veículo (Cascata Dinâmica ligada ao Catálogo) -->
-  <section class="max-w-7xl mx-auto px-4 -mt-7 relative z-20">
-    <div class="bg-white p-5 rounded-xl shadow-lg border border-slate-200">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <p class="text-xs font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car preview-icon"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg> Encontre peças compatíveis com seu veículo:
-        </p>
-        <span id="aviso-filtro-veiculo" class="hidden text-xs font-semibold text-red-600">
-          Selecione pelo menos a montadora para filtrar.
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <!-- Passo 1: Montadora -->
-        <select id="filtro-montadora" onchange="aoSelecionarMontadoraHome()" autocomplete="off"
-          class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-800 focus:border-red-600 focus:bg-white focus:outline-none cursor-pointer transition">
-          <option value="" disabled selected>1. Selecione a Montadora</option>
-        </select>
-
-        <!-- Passo 2: Modelo (Destrava após escolher a Montadora) -->
-        <select id="filtro-modelo" onchange="aoSelecionarModeloHome()" autocomplete="off" disabled
-          class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-800 focus:border-red-600 focus:bg-white focus:outline-none cursor-pointer transition disabled:bg-slate-100 disabled:text-zinc-400 disabled:cursor-not-allowed">
-          <option value="" disabled selected>2. Selecione o Modelo</option>
-        </select>
-
-        <!-- Passo 3: Ano (Destrava após escolher o Modelo) -->
-        <select id="filtro-ano" autocomplete="off" disabled
-          class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-800 focus:border-red-600 focus:bg-white focus:outline-none cursor-pointer transition disabled:bg-slate-100 disabled:text-zinc-400 disabled:cursor-not-allowed">
-          <option value="" disabled selected>3. Ano do Veículo</option>
-        </select>
-
-        <!-- Botão de Ação -->
-        <button id="btn-filtrar-veiculo" type="button" onclick="executarFiltroVeiculoHome()"
-          class="w-full bg-zinc-900 hover:bg-red-600 text-white font-bold rounded-lg px-4 py-2.5 text-sm transition cursor-pointer">
-          Filtrar Peças Compatíveis
-        </button>
-      </div>
+    <!-- Indicadores de Slide (Dots posicionados acima da margem do filtro) -->
+    <div id="carousel-dots"
+      class="absolute bottom-10 md:bottom-11 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
     </div>
-  </section>
 
-  <!-- faixa de pagamentos -->
-
-  <!-- Régua de Benefícios e Confiança (Separador com divisórias internas) -->
-  <section class="max-w-7xl mx-auto px-4 pt-8 pb-2">
-    <div
-      class="w-full bg-white rounded-2xl border border-slate-200 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-
-      <div class="p-4 sm:p-5 flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-          </svg>
-        </div>
-        <div>
-          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">5% OFF no PIX</p>
-          <p class="text-xs text-zinc-500 mt-0.5">Aprovação e separação imediata</p>
-        </div>
-      </div>
-
-      <div class="p-4 sm:p-5 flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-            <rect width="20" height="14" x="2" y="5" rx="2" />
-            <line x1="2" x2="22" y1="10" y2="10" />
-          </svg>
-        </div>
-        <div>
-          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">Até 3x Sem Juros</p>
-          <p class="text-xs text-zinc-500 mt-0.5">Parcelamento facilitado no cartão</p>
-        </div>
-      </div>
-
-      <div class="p-4 sm:p-5 flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-slate-100 text-zinc-800 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-            <rect width="18" height="18" x="3" y="3" rx="2" />
-            <path d="M7 8h8" />
-            <path d="M7 12h10" />
-            <path d="M7 16h6" />
-          </svg>
-        </div>
-        <div>
-          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">NF-e para CPF e CNPJ</p>
-          <p class="text-xs text-zinc-500 mt-0.5">Garantia legal de 90 dias</p>
-        </div>
-      </div>
-
-      <div class="p-4 sm:p-5 flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-slate-100 text-zinc-800 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
-            <path d="M15 18H9" />
-            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
-            <circle cx="17" cy="18" r="2" />
-            <circle cx="7" cy="18" r="2" />
-          </svg>
-        </div>
-        <div>
-          <p class="text-xs font-extrabold uppercase tracking-wide text-zinc-900">Expedição em São Paulo</p>
-          <p class="text-xs text-zinc-500 mt-0.5">Entrega rastreada em todo o Brasil</p>
-        </div>
-      </div>
-
-    </div>
+    <!-- Setas Laterais Lucide (Ocultas no celular onde o cliente usa swipe) -->
+    <button type="button" onclick="prevSlide()" aria-label="Slide anterior"
+      class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full items-center justify-center transition cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <button type="button" onclick="nextSlide()" aria-label="Próximo slide"
+      class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-red-600 text-white w-10 h-10 rounded-full items-center justify-center transition cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
   </section>
 
   <!-- Departamentos Principais -->
@@ -451,7 +339,7 @@
               class="relative bg-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center text-zinc-400 text-xs">
               <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">KIT
                 20 PEÇAS</span>
-              <img src="./images/cards/kit-grampos-gol-voyage-saveiro.jpg.jpg" alt="Kit Grampos Universal"
+              <img src="./images/cards/kit-grampos-gol-voyage-saveiro.webp" alt="Kit Grampos Universal"
                 class="w-full h-full object-contain p-4 bg-white">
             </div>
             <span class="text-xs text-zinc-500 font-medium">Universal Automotive</span>
@@ -474,7 +362,7 @@
               class="relative bg-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center text-zinc-400 text-xs">
               <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">PAR
                 (2 UNID)</span>
-              <img src="./images/cards/par-batente-coifa-palio.jpg.jpg" alt="Par Batente Amortecedor"
+              <img src="./images/cards/par-batente-coifa-palio.webp" alt="Par Batente Amortecedor"
                 class="w-full h-full object-contain p-4 bg-white">
             </div>
             <span class="text-xs text-zinc-500 font-medium">Amortex</span>
@@ -497,7 +385,7 @@
               class="relative bg-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center text-zinc-400 text-xs">
               <span class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">PAR
                 DIANTEIRO</span>
-              <img src="./images/cards/par-palheta-onix.jpg.jpg" alt="Par Palheta Limpador"
+              <img src="./images/cards/par-palheta-onix.webp" alt="Par Palheta Limpador"
                 class="w-full h-full object-contain p-4 bg-white">
             </div>
             <span class="text-xs text-zinc-500 font-medium">Micro / Universal</span>
@@ -520,7 +408,7 @@
               class="relative bg-slate-100 h-44 rounded-lg mb-4 flex items-center justify-center text-zinc-400 text-xs">
               <span
                 class="absolute top-2 left-2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded">UNIDADE</span>
-              <img src="./images/cards/tampa-radiador-hb20.jpg.jpg" alt="Tampa Reservatório Radiador"
+              <img src="./images/cards/tampa-radiador-hb20.webp" alt="Tampa Reservatório Radiador"
                 class="w-full h-full object-contain p-4 bg-white">
             </div>
             <span class="text-xs text-zinc-500 font-medium">Unick</span>
@@ -833,7 +721,7 @@
 
           <div class="flex items-center gap-2">
             <a href="./pages/categoria.html" class="text-xs font-extrabold text-red-600 hover:underline mr-2">
-              Catálogo completo →
+              Catálogo completo 
             </a>
             <button type="button" onclick="rolarCarrosselProdutos('trilho-para-voce', -1)"
               aria-label="Voltar recomendados"
