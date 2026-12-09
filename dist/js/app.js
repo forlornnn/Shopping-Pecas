@@ -98,12 +98,6 @@ function normalizarMontadora(nomeBruto) {
   return obterDadosMontadora(nomeBruto)?.chave || '';
 }
 
-function converterAnoCurtoPara4Digitos(valor) {
-  const n = parseInt(valor, 10);
-  if (Number.isNaN(n)) return null;
-  if (n >= 100) return n;
-  return n <= 30 ? 2000 + n : 1900 + n; // Ex: 16 -> 2016 | 91 -> 1991
-}
 
 // Suporta "2008 a 2022", "1997-2012", "91A16", "96 A 05", "AP05", "AP16", "2014"
 function extrairAnosDoIntervalo(textoAnos) {
@@ -1046,7 +1040,7 @@ function criarCardCarrosselHome(item, destacarDesconto = false) {
               ${item.desconto}
             </span>
           ` : ''}
-          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}"
+          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG""
             class="w-full h-full object-contain p-4 group-hover:scale-105 transition duration-300" />
         </a>
 
@@ -2613,7 +2607,7 @@ function criarGavetaCarrinhoGlobal() {
       class="fixed inset-0 z-60 bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
     <aside id="carrinho-drawer" aria-label="Meu Carrinho"
-      class="fixed top-0 right-0 bottom-0 z-70 w-full sm:w-420px lg:w-[28vw] lg:min-w-390px lg:max-w-460px bg-white shadow-2xl translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-slate-200">
+      class="fixed top-0 right-0 bottom-0 z-70 w-full sm:w-[420px] lg:w-[28vw] lg:min-w-[390px] lg:max-w-[460px] bg-white shadow-2xl translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-slate-200">
 
       <div class="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between border-b border-zinc-800 shrink-0">
         <div class="flex items-center gap-2.5">
@@ -3057,7 +3051,7 @@ function renderizarPaginaCarrinho() {
             </button>
           </div>
 
-          <div class="text-right min-w-110px">
+          <div class="text-right min-w-[110px]">
             <span class="text-[10px] font-bold uppercase text-zinc-400 block">Preço à vista no PIX</span>
             <strong class="text-lg font-black text-emerald-700">${formatarMoedaBRL(pixLinha)}</strong>
             <span class="block text-[11px] text-zinc-500">ou ${formatarMoedaBRL(subtotalLinha)} a prazo</span>

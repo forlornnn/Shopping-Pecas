@@ -11,7 +11,8 @@
         "importar:onda1": "node scripts/importar-onda1-kits.mjs",
         "importar:onda1:gravar": "node scripts/importar-onda1-kits.mjs --gravar",
         "fotos:onda1": "node scripts/baixar-imagens-onda1.mjs",
-        "fotos:otimizar": "node scripts/otimizar-imagens.mjs"
+        "fotos:otimizar": "node scripts/otimizar-imagens.mjs",
+        "enriquecer:filtro": "node scripts/enriquecer-aplicacoes-wake.mjs"
     },
     "keywords": [],
     "author": "",
