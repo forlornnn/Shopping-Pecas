@@ -4,7 +4,14 @@
     "description": "",
     "main": "index.js",
     "scripts": {
-        "build": "npx @tailwindcss/cli -i ./src/input.css -o ./dist/css/styles.css --watch"
+        "build": "npx @tailwindcss/cli -i ./src/input.css -o ./dist/css/styles.css --watch",
+        "sync": "node scripts/sincronizar-estoque-lote.mjs",
+        "sync:cache": "node scripts/sincronizar-estoque-lote.mjs --usar-cache",
+        "sync:gravar": "node scripts/sincronizar-estoque-lote.mjs --gravar",
+        "importar:onda1": "node scripts/importar-onda1-kits.mjs",
+        "importar:onda1:gravar": "node scripts/importar-onda1-kits.mjs --gravar",
+        "fotos:onda1": "node scripts/baixar-imagens-onda1.mjs",
+        "fotos:otimizar": "node scripts/otimizar-imagens.mjs"
     },
     "keywords": [],
     "author": "",
@@ -17,6 +24,7 @@
     "devDependencies": {
         "@tailwindcss/cli": "^4.3.5",
         "sharp": "^0.35.6",
-        "tailwindcss": "^4.3.5"
+        "tailwindcss": "^4.3.5",
+        "xlsx": "^0.18.5"
     }
 }

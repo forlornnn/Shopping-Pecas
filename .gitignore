@@ -7,10 +7,26 @@ node_modules/
 *.pem
 *.key
 
-# Backups pesados gerados pelo conversor WebP
+# Backups locais e originais pesados antes da conversão WebP
+_backups/
 _backup_imagens_originais/
+/backups
+
+# Dados operacionais, caches e relatórios locais
+dados/
+planilhas/
+_cache_saldos_universal.json
+_relatorio_cruzamento_skus.csv
+_pendencias_fotos_onda1.csv
+
+# Planilhas e travas temporárias do Excel (com * para pegar qualquer nome)
+*.csv
+*.xlsx
+*.xls
+~$*
 
 # Arquivos temporários de sistema e logs
+*.tmp
 npm-debug.log*
 Thumbs.db
 .DS_Store
