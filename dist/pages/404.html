@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shopping Peças | Pagina não Encontrada</title>
     <!-- icone da pagina -->
-    <link rel="icon" type="image/png" href="./images/logo-pracolocarnohead-removebg-preview.png">
+    <link rel="icon" type="image/png" href="../images/logo-pracolocarnohead-removebg-preview.png">
     <!-- puxando css -->
     <link rel="stylesheet" href="../css/styles.css">
     <!-- puxando js -->
@@ -22,7 +22,8 @@
                     Linha
                     Leve, Utilitários e Pesada</span></p>
             <div class="flex items-center gap-3 shrink-0">
-                <a href="../pages/categoria.html?tipo=kit" class="hidden sm:inline hover:text-white transition">Kits para
+                <a href="../pages/categoria.html?tipo=kit" class="hidden sm:inline hover:text-white transition">Kits
+                    para
                     Oficinas</a>
                 <span class="hidden sm:inline">•</span>
                 <a href="https://wa.me/5511941209722" target="_blank"
@@ -102,6 +103,91 @@
 
         </div>
     </header>
+
+    <!-- Main -->
+    <main class="flex flex-col items-center justify-center text-center px-auto py-16 pt-0 w-full bg-slate-50">
+        <section
+            class="flex flex-col items-center justify-center gap-4 px-4 py-12 w-full from-0% to-100% bg-linear-to-b from-zinc-700 via-zinc-800 to-zinc-950">
+            <div class="w-auto min-h-auto px-7 py-7 bg-white rounded-lg shadow-md border border-slate-200">
+                <h1 class="text-6xl font-bold text-red-600 mb-4">404</h1>
+                <h2 class="text-2xl font-semibold mb-4">Página não encontrada</h2>
+                <p class="text-lg max-w-md py-5">Desculpe, a página que você está procurando não existe ou foi movida.
+                </p>
+                <a href="../index.html"
+                    class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 flex items-center justify-center rounded-lg transition">
+                    Voltar para a Página Inicial
+                </a>
+            </div>
+        </section>
+
+        <!-- CARROSSEL DE PRODUTOS -->
+
+        <section id="ofertas-kits"
+            class="w-full max-w-full min-w-0 text-left bg-white border-y border-slate-200 py-8 sm:py-12 overflow-x-hidden">
+            <div class="w-full max-w-7xl mx-auto px-4 min-w-0">
+
+                <!-- Cabeçalho da Vitrine -->
+                <div
+                    class="w-full flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-slate-100">
+                    <div class="w-full min-w-0">
+                        <span
+                            class="inline-flex items-center gap-1.5 text-red-600 font-extrabold text-[11px] sm:text-xs uppercase tracking-wider">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                class="w-4 h-4 shrink-0">
+                                <path
+                                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                            </svg>
+                            Você pode se interessar por:
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-1 leading-tight break-words">
+                            Kits Prontos & Mais Vendidos
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-500 mt-0.5 break-words">
+                            Pacotes na medida certa da revisão para economizar no frete e não faltar peça
+                        </p>
+                    </div>
+
+                    <!-- Link + Setas -->
+                    <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0">
+                        <a href="./categoria.html?tipo=kit"
+                            class="text-xs font-extrabold text-red-600 hover:underline sm:mr-2">
+                            Ver todos os kits →
+                        </a>
+
+                        <div class="hidden sm:flex items-center gap-2">
+                            <button type="button" onclick="rolarCarrosselProdutos('trilho-mais-vendidos', -1)"
+                                aria-label="Voltar produtos"
+                                class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="w-4 h-4">
+                                    <path d="m15 18-6-6 6-6" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="rolarCarrosselProdutos('trilho-mais-vendidos', 1)"
+                                aria-label="Avançar produtos"
+                                class="w-9 h-9 rounded-xl border border-slate-300 bg-slate-50 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 flex items-center justify-center transition cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="w-4 h-4">
+                                    <path d="m9 18 6-6-6-6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trilho Horizontal Dinâmico -->
+                <div id="trilho-mais-vendidos" data-carrossel-home="mais-vendidos" style="scrollbar-width: none;"
+                    class="w-full min-w-0 flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2">
+                    <!-- Cards injetados via app.js -->
+                </div>
+
+            </div>
+        </section>
+
+    </main>
 
     <!-- footer todas as pags -->
     <footer class="bg-zinc-950 text-zinc-400 pt-12 pb-8 border-t border-zinc-800 text-sm ">

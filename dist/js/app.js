@@ -1029,7 +1029,7 @@ function criarCardCarrosselHome(item, destacarDesconto = false) {
   const corTagDesconto = destacarDesconto ? 'bg-red-600' : 'bg-emerald-600';
 
   return `
-    <article class="snap-start shrink-0 w-[80%] sm:w-[46%] md:w-[31.5%] lg:w-[calc(25%-15px)] bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between hover:border-red-300 hover:shadow-lg transition group">
+    <article class="snap-start shrink-0 w-[78%] max-w-[280px] sm:max-w-none sm:w-[46%] md:w-[31.5%] lg:w-[calc(25%-15px)] bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between hover:border-red-300 hover:shadow-lg transition group">
       <div>
         <a href="${rotaProduto}" class="relative bg-white border border-slate-100 h-44 rounded-xl mb-3.5 flex items-center justify-center overflow-hidden">
           <span class="absolute top-2 left-2 z-10 bg-zinc-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">
@@ -1220,11 +1220,11 @@ const escaparTextoProduto = (texto) =>
   typeof escaparHtml === 'function'
     ? escaparHtml(texto)
     : String(texto ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
 function obterDadosFabricante(nomeMarcaBruto) {
   const texto = (nomeMarcaBruto || '').toLowerCase();
@@ -1546,10 +1546,10 @@ function carregarPaginaProduto() {
   const beneficios = Array.isArray(produto.beneficios) && produto.beneficios.length > 0
     ? produto.beneficios
     : [
-        `Fabricado pela ${infoFabricante.nomeExibicao} com padrão dimensional fiel à peça original`,
-        'Alta durabilidade mecânica para reposição preventiva ou corretiva',
-        'Pronta entrega com emissão de Nota Fiscal Eletrônica (CPF e CNPJ)'
-      ];
+      `Fabricado pela ${infoFabricante.nomeExibicao} com padrão dimensional fiel à peça original`,
+      'Alta durabilidade mecânica para reposição preventiva ou corretiva',
+      'Pronta entrega com emissão de Nota Fiscal Eletrônica (CPF e CNPJ)'
+    ];
 
   const elBeneficios = document.getElementById('produto-beneficios');
   if (elBeneficios) {
@@ -1564,9 +1564,9 @@ function carregarPaginaProduto() {
   const sintomas = Array.isArray(produto.sintomasTroca) && produto.sintomasTroca.length > 0
     ? produto.sintomasTroca
     : [
-        'Desgaste natural, ressecamento, folga ou quebra do componente original do veículo',
-        'Manutenção preventiva recomendada em revisões periódicas na oficina'
-      ];
+      'Desgaste natural, ressecamento, folga ou quebra do componente original do veículo',
+      'Manutenção preventiva recomendada em revisões periódicas na oficina'
+    ];
 
   const elSintomas = document.getElementById('produto-sintomas-troca');
   if (elSintomas) {
@@ -1590,9 +1590,9 @@ function carregarPaginaProduto() {
   const recomendacoes = Array.isArray(produto.recomendacoesInstalacao) && produto.recomendacoesInstalacao.length > 0
     ? produto.recomendacoesInstalacao
     : [
-        'Recomendamos que a instalação seja realizada por um profissional especializado.',
-        'Confira a peça, o código e a aplicação do seu veículo antes da montagem (peças com marcas de instalação perdem o direito de devolução por arrependimento).'
-      ];
+      'Recomendamos que a instalação seja realizada por um profissional especializado.',
+      'Confira a peça, o código e a aplicação do seu veículo antes da montagem (peças com marcas de instalação perdem o direito de devolução por arrependimento).'
+    ];
 
   const elRecomendacoes = document.getElementById('produto-recomendacoes-instalacao');
   if (elRecomendacoes) {
@@ -1621,12 +1621,12 @@ function carregarPaginaProduto() {
     const fichaBruta = produto.fichaTecnica && Object.keys(produto.fichaTecnica).length > 0
       ? produto.fichaTecnica
       : {
-          'Fabricante': infoFabricante.nomeExibicao,
-          'Código': codigoLimpo,
-          'Categoria': produto.categoria || 'Autopeças',
-          'Condição': 'Novo Lacrado c/ NF-e',
-          'Garantia': '90 dias (3 meses)'
-        };
+        'Fabricante': infoFabricante.nomeExibicao,
+        'Código': codigoLimpo,
+        'Categoria': produto.categoria || 'Autopeças',
+        'Condição': 'Novo Lacrado c/ NF-e',
+        'Garantia': '90 dias (3 meses)'
+      };
 
     corpoFicha.innerHTML = Object.entries(fichaBruta).map(([chave, valor]) => {
       const rotuloLimpo = chave
@@ -1896,11 +1896,10 @@ function renderizarPaginacaoCatalogo(totalFiltrados, totalPaginas, inicio, fim) 
     return `
       <button type="button" onclick="irParaPaginaCatalogo(${p})"
         aria-current="${ativa ? 'page' : 'false'}"
-        class="min-w-9 h-9 px-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-          ativa
-            ? 'bg-red-600 text-white shadow-2xs'
-            : 'bg-slate-50 hover:bg-zinc-900 text-zinc-700 hover:text-white border border-slate-200'
-        }">
+        class="min-w-9 h-9 px-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${ativa
+        ? 'bg-red-600 text-white shadow-2xs'
+        : 'bg-slate-50 hover:bg-zinc-900 text-zinc-700 hover:text-white border border-slate-200'
+      }">
         ${p.toLocaleString('pt-BR')}
       </button>
     `;
@@ -2027,9 +2026,8 @@ function renderizarMenuCategorias() {
     return `
       <li>
         <button type="button" onclick="selecionarCategoria('${slug}')"
-          class="w-full flex items-center justify-between text-left px-3 py-2 rounded-lg transition cursor-pointer ${
-            ativo ? 'bg-red-50 text-red-700 font-bold' : 'text-zinc-700 hover:bg-slate-100'
-          }">
+          class="w-full flex items-center justify-between text-left px-3 py-2 rounded-lg transition cursor-pointer ${ativo ? 'bg-red-50 text-red-700 font-bold' : 'text-zinc-700 hover:bg-slate-100'
+      }">
           <span>${dados.nome}</span>
           <span class="text-xs ${ativo ? 'text-red-600' : 'text-zinc-400'} font-semibold">(${qtd.toLocaleString('pt-BR')})</span>
         </button>
@@ -3369,8 +3367,8 @@ function exibirFeedbackAuth(mensagem, erro = false) {
   if (!box) return;
   box.textContent = mensagem;
   box.className = `mb-5 rounded-xl px-4 py-3 text-xs font-semibold border ${erro
-      ? 'bg-red-50 text-red-700 border-red-200'
-      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+    ? 'bg-red-50 text-red-700 border-red-200'
+    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
     }`;
 }
 
@@ -4449,7 +4447,7 @@ function renderizarMeusPedidosConta() {
   if (badgeMenu) badgeMenu.textContent = todosPedidos.length;
 
   // Abre automaticamente o pedido mais recente na primeira visita
-  if (todosPedidos.length > 0 && pedidosExpandidosConta.size === 0 && ! containerLista.dataset.jaIniciado) {
+  if (todosPedidos.length > 0 && pedidosExpandidosConta.size === 0 && !containerLista.dataset.jaIniciado) {
     pedidosExpandidosConta.add(todosPedidos[0].numeroPedido);
     containerLista.dataset.jaIniciado = 'true';
   }
