@@ -2,147 +2,191 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
+const MODO_TESTE = process.argv.includes('--teste');
 const CAMINHO_CATALOGO = path.resolve('./dist/data/catalogo.json');
 const PASTA_IMAGENS = path.resolve('./dist/images/produtos');
-const CONCORRENCIA = 4;
+const CONCORRENCIA = 3;
+const PAUSA_MS = 250;
 
-const HEADERS_HTTP = {
+const URL_PAGINA_TESTE =
+  'https://www.universalautomotive.com.br/macaneta-int-de-abertura-da-porta-diant-tras-preto-dir-vw-up-apos-14_22828/p';
+
+const HEADERS_JSON = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
-  Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
+  Accept: 'application/json, text/plain, */*',
+  'Accept-Language': 'pt-BR,pt;q=0.9'
 };
 
-function lerParametro(nome) {
-  const prefixo = `--${nome}=`;
-  for (let i = 2; i < process.argv.length; i++) {
-    const arg = process.argv[i];
-    if (arg.startsWith(prefixo)) return arg.slice(prefixo.length).trim();
-    if (arg === `--${nome}` && process.argv[i + 1]) return process.argv[i + 1].trim();
-  }
-  return '';
-}
+const HEADERS_HTML = {
+  ...HEADERS_JSON,
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+};
+
+const esperar = (ms) => new Promise(r => setTimeout(r, ms));
+const soDigitos = (v) => String(v || '').replace(/\D/g, '');
 
 async function arquivoExiste(caminho) {
   try { await fs.access(caminho); return true; } catch { return false; }
 }
 
-function montarTemplateDaUrl(urlExemplo, codigosConhecidos, codExplicito) {
-  const urlObj = new URL(urlExemplo);
-  const pathOriginal = urlObj.pathname;
+function normalizarUrlImagem(url) {
+  if (!url) return null;
+  let limpa = String(url).trim();
+  if (limpa.startsWith('//')) limpa = `https:${limpa}`;
+  if (!/^https?:\/\//i.test(limpa)) return null;
+  if (/sem-?imagem|no-?image|placeholder/i.test(limpa)) return null;
+  return limpa;
+}
 
-  // 1. Tenta localizar o código informado explicitamente ou algum código do catálogo dentro do caminho da URL
-  let codigoAlvo = codExplicito ? codExplicito.replace(/\D/g, '') : '';
-  let matchEncontrado = null;
+function produtoBateComCodigo(prod, cod) {
+  const codNorm = cod.replace(/^0+/, '');
+  const linkText = String(prod.linkText || '').toLowerCase();
 
-  if (codigoAlvo) {
-    const rx = new RegExp(`(?<!\\d)(0*${codigoAlvo})(?!\\d)`);
-    const m = pathOriginal.match(rx);
-    if (m) matchEncontrado = m[1];
+  // Confirma pelo padrão exato observado na URL da Universal (..._22828)
+  if (linkText.endsWith(`_${cod}`) || linkText.endsWith(`-${cod}`)) return true;
+
+  // Confirma pelos códigos de referência oficiais no objeto VTEX (ignora itemId interno)
+  const refs = [
+    prod.productReference,
+    prod.productReferenceCode,
+    ...(Array.isArray(prod.items)
+      ? prod.items.flatMap(it =>
+          Array.isArray(it.referenceId) ? it.referenceId.map(r => r?.Value) : []
+        )
+      : [])
+  ];
+
+  return refs.some(r => {
+    const dig = soDigitos(r).replace(/^0+/, '');
+    return dig && dig === codNorm;
+  });
+}
+
+function extrairFotoDoProdutoVtex(prod) {
+  if (!Array.isArray(prod?.items)) return null;
+  for (const item of prod.items) {
+    if (!Array.isArray(item?.images)) continue;
+    for (const img of item.images) {
+      const url = normalizarUrlImagem(img?.imageUrl);
+      if (url) return url;
+    }
+  }
+  return null;
+}
+
+async function fetchComRetry(url, headers) {
+  let resp = await fetch(url, { headers, redirect: 'follow' });
+  if (resp.status === 429) {
+    await esperar(2000);
+    resp = await fetch(url, { headers, redirect: 'follow' });
+  }
+  return resp;
+}
+
+async function consultarVtexCatalogo(cod) {
+  const url = `https://www.universalautomotive.com.br/api/catalog_system/pub/products/search?ft=${encodeURIComponent(cod)}`;
+  const resp = await fetchComRetry(url, HEADERS_JSON);
+  if (!resp.ok) return { ok: false, status: resp.status, origem: 'VTEX Catalog API' };
+
+  const lista = await resp.json().catch(() => null);
+  if (!Array.isArray(lista)) return { ok: false, status: resp.status, origem: 'VTEX Catalog API (não JSON)' };
+
+  const match = lista.find(p => produtoBateComCodigo(p, cod));
+  const imageUrl = match ? extrairFotoDoProdutoVtex(match) : null;
+  return { ok: Boolean(imageUrl), status: resp.status, imageUrl, origem: 'VTEX Catalog API', qtdResultados: lista.length };
+}
+
+async function consultarVtexIntelligentSearch(cod) {
+  const url = `https://www.universalautomotive.com.br/api/io/_v/api/intelligent-search/product_search/?query=${encodeURIComponent(cod)}`;
+  const resp = await fetchComRetry(url, HEADERS_JSON);
+  if (!resp.ok) return { ok: false, status: resp.status, origem: 'VTEX Intelligent Search' };
+
+  const dados = await resp.json().catch(() => null);
+  const lista = Array.isArray(dados?.products) ? dados.products : [];
+  const match = lista.find(p => produtoBateComCodigo(p, cod));
+  const imageUrl = match ? extrairFotoDoProdutoVtex(match) : null;
+  return { ok: Boolean(imageUrl), status: resp.status, imageUrl, origem: 'VTEX Intelligent Search', qtdResultados: lista.length };
+}
+
+async function testarHtmlDireto(urlPagina) {
+  const resp = await fetchComRetry(urlPagina, HEADERS_HTML);
+  if (!resp.ok) return { ok: false, status: resp.status };
+  const html = await resp.text();
+  const ogMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  const imgUrl = normalizarUrlImagem(ogMatch?.[1]);
+  return { ok: Boolean(imgUrl), status: resp.status, imageUrl: imgUrl, temCloudflare: /cf-browser-verification|just a moment/i.test(html) };
+}
+
+async function buscarUrlFotoUniversal(cod) {
+  const r1 = await consultarVtexCatalogo(cod).catch(() => ({ ok: false }));
+  if (r1.ok) return r1;
+
+  const r2 = await consultarVtexIntelligentSearch(cod).catch(() => ({ ok: false }));
+  if (r2.ok) return r2;
+
+  return { ok: false, status: r2.status || r1.status || 'ERR' };
+}
+
+async function baixarEConverterWebp(cod, imageUrl) {
+  const resp = await fetchComRetry(imageUrl, {
+    ...HEADERS_JSON,
+    Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
+  });
+  if (!resp.ok) return false;
+
+  const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) return false;
+
+  const buffer = Buffer.from(await resp.arrayBuffer());
+  if (buffer.length < 1000) return false;
+
+  const destino = path.join(PASTA_IMAGENS, `${cod}.webp`);
+  await sharp(buffer)
+    .rotate()
+    .resize({ width: 900, height: 900, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 82, effort: 6 })
+    .toFile(destino);
+
+  return true;
+}
+
+async function executarTesteDiagnostico() {
+  console.log('\n🔬 MODO TESTE — Conferindo acesso à Universal (SKU 22828)...\n');
+
+  const r1 = await consultarVtexCatalogo('22828').catch(e => ({ ok: false, status: e.message }));
+  console.log('1) VTEX Catalog API:        ', r1.ok ? `✅ OK (${r1.imageUrl})` : `❌ Falhou (HTTP ${r1.status}, itens: ${r1.qtdResultados ?? 0})`);
+
+  const r2 = await consultarVtexIntelligentSearch('22828').catch(e => ({ ok: false, status: e.message }));
+  console.log('2) VTEX Intelligent Search: ', r2.ok ? `✅ OK (${r2.imageUrl})` : `❌ Falhou (HTTP ${r2.status}, itens: ${r2.qtdResultados ?? 0})`);
+
+  const r3 = await testarHtmlDireto(URL_PAGINA_TESTE).catch(e => ({ ok: false, status: e.message }));
+  console.log('3) HTML Direto (og:image):  ', r3.ok ? `✅ OK (${r3.imageUrl})` : `❌ Falhou (HTTP ${r3.status}, Cloudflare: ${r3.temCloudflare ? 'SIM' : 'NÃO'})`);
+
+  if (r1.ok || r2.ok) {
+    console.log('\n🚀 API VTEX LIBERADA! Pode rodar sem --teste para baixar todas as pendentes automaticamente:');
+    console.log('   node scripts/baixar-fotos-universal.mjs\n');
   } else {
-    for (const cod of codigosConhecidos) {
-      const rx = new RegExp(`(?<!\\d)(0*${cod})(?!\\d)`);
-      const m = pathOriginal.match(rx);
-      if (m) {
-        codigoAlvo = cod;
-        matchEncontrado = m[1];
-        break;
-      }
-    }
+    console.log('\n⚠️ As APIs VTEX não retornaram a imagem do 22828. Me mande esse log no chat para avaliarmos ou partir para o manual.\n');
   }
-
-  // 2. Fallback: usa o último bloco de 4 a 7 dígitos no nome do arquivo
-  if (!matchEncontrado) {
-    const nomeArq = path.basename(pathOriginal);
-    const blocos = [...nomeArq.matchAll(/(\d{4,7})/g)].map(m => m[1]);
-    if (blocos.length > 0) {
-      matchEncontrado = blocos[blocos.length - 1];
-      codigoAlvo = matchEncontrado.replace(/^0+/, '');
-    }
-  }
-
-  if (!matchEncontrado) {
-    throw new Error(
-      'Não encontrei o código numérico da peça dentro dessa URL. ' +
-      'Isso indica que o site usa hash/ID aleatório na URL da foto (nesse caso, informe --cod=22828 ou me mande a URL aqui para adaptarmos o script).'
-    );
-  }
-
-  const temZeroEsquerda = matchEncontrado.startsWith('0');
-  const larguraPad = temZeroEsquerda ? matchEncontrado.length : 0;
-  const rxSubstituicao = new RegExp(`(?<!\\d)${matchEncontrado}(?!\\d)`, 'g');
-  const templateUrl = urlExemplo.replace(rxSubstituicao, '{COD}');
-
-  return { templateUrl, larguraPad, codigoDetectado: matchEncontrado };
-}
-
-function gerarVariacoesUrl(templateUrl, cod, larguraPad) {
-  const codFormatado = larguraPad > 0 ? cod.padStart(larguraPad, '0') : cod;
-  const baseUrl = templateUrl.replaceAll('{COD}', codFormatado);
-  const urls = [baseUrl];
-
-  // Se falhar com a extensão original, tenta variações comuns (.jpg/.png/.webp)
-  const matchExt = baseUrl.match(/\.(jpe?g|png|webp)(\?.*)?$/i);
-  if (matchExt) {
-    const extAtual = matchExt[1];
-    const query = matchExt[2] || '';
-    const semExt = baseUrl.slice(0, baseUrl.length - matchExt[0].length);
-    for (const ext of ['jpg', 'JPG', 'png', 'PNG', 'jpeg', 'webp']) {
-      if (ext !== extAtual) urls.push(`${semExt}.${ext}${query}`);
-    }
-  }
-  return urls;
-}
-
-async function baixarEConverter(cod, templateUrl, larguraPad) {
-  const tentativas = gerarVariacoesUrl(templateUrl, cod, larguraPad);
-
-  for (const url of tentativas) {
-    try {
-      const resp = await fetch(url, { headers: HEADERS_HTTP, redirect: 'follow' });
-      if (!resp.ok) continue;
-
-      const contentType = (resp.headers.get('content-type') || '').toLowerCase();
-      if (contentType.includes('text/html') || contentType.includes('application/json')) continue;
-
-      const buffer = Buffer.from(await resp.arrayBuffer());
-      if (buffer.length < 1000) continue;
-
-      const destinoWebp = path.join(PASTA_IMAGENS, `${cod}.webp`);
-      await sharp(buffer)
-        .rotate()
-        .resize({ width: 900, height: 900, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 82, effort: 6 })
-        .toFile(destinoWebp);
-
-      return { ok: true, urlUsada: url, bytes: buffer.length };
-    } catch {
-      // Tenta próxima variação de extensão
-    }
-  }
-  return { ok: false };
 }
 
 async function main() {
-  const urlExemplo = lerParametro('exemplo');
-  const codExplicito = lerParametro('cod');
+  if (MODO_TESTE) {
+    await executarTesteDiagnostico();
+    return;
+  }
 
   const catalogo = JSON.parse(await fs.readFile(CAMINHO_CATALOGO, 'utf8'));
-  const codigosConhecidos = new Set();
   const pendentesMap = new Map();
 
   for (const item of catalogo) {
-    const cod = String(item.codprodBase || item.sku || '')
-      .replace(/^K/i, '')
-      .split('-')[0]
-      .replace(/\D/g, '');
-    if (!cod) continue;
-    codigosConhecidos.add(cod);
-
     if (!item.ativo || Number(item.estoque) <= 0) continue;
-    if (pendentesMap.has(cod)) continue;
+    const cod = soDigitos(String(item.codprodBase || item.sku || '').replace(/^K/i, '').split('-')[0]);
+    if (!cod || pendentesMap.has(cod)) continue;
 
-    const temWebp = await arquivoExiste(path.join(PASTA_IMAGENS, `${cod}.webp`));
-    if (!temWebp) {
-      pendentesMap.set(cod, { cod, sku: item.sku, titulo: String(item.titulo || '').slice(0, 50) });
+    if (!(await arquivoExiste(path.join(PASTA_IMAGENS, `${cod}.webp`)))) {
+      pendentesMap.set(cod, { Cod_APK: cod, SKU_Loja: item.sku, Titulo: String(item.titulo || '').slice(0, 50) });
     }
   }
 
@@ -152,43 +196,34 @@ async function main() {
     return;
   }
 
-  if (!urlExemplo) {
-    console.log(`\n🔎 Existem ${pendentes.length} códigos ativos sem foto.`);
-    console.log('👉 Abra 1 peça no site da Universal (ex.: ' + pendentes[0].cod + '), clique com o botão direito na foto → "Copiar endereço da imagem" e rode:\n');
-    console.log('   node scripts/baixar-fotos-universal.mjs --exemplo="COLE_A_URL_AQUI"\n');
-    return;
-  }
-
-  const { templateUrl, larguraPad, codigoDetectado } = montarTemplateDaUrl(
-    urlExemplo,
-    codigosConhecidos,
-    codExplicito
-  );
-
-  console.log('\n========================================================================');
-  console.log(`🎯 Alvo: ${pendentes.length} códigos sem foto`);
-  console.log(`🧩 Código detectado no exemplo: ${codigoDetectado} (zeros à esquerda: ${larguraPad || 'não'})`);
-  console.log(`🔗 Template montado: ${templateUrl}`);
-  console.log('========================================================================\n');
-
+  console.log(`\n🎯 Buscando ${pendentes.length} fotos pendentes na API VTEX da Universal...\n`);
   await fs.mkdir(PASTA_IMAGENS, { recursive: true });
 
   let baixadas = 0;
-  const naoEncontradas = [];
+  const faltantes = [];
   let cursor = 0;
 
   async function worker() {
     while (cursor < pendentes.length) {
       const idx = cursor++;
       const item = pendentes[idx];
-      const res = await baixarEConverter(item.cod, templateUrl, larguraPad);
-      if (res.ok) {
-        baixadas++;
-        console.log(`✅ [${idx + 1}/${pendentes.length}] ${item.cod}.webp baixada`);
+      const busca = await buscarUrlFotoUniversal(item.Cod_APK);
+
+      if (busca.ok && busca.imageUrl) {
+        const salvo = await baixarEConverterWebp(item.Cod_APK, busca.imageUrl);
+        if (salvo) {
+          baixadas++;
+          console.log(`✅ [${idx + 1}/${pendentes.length}] ${item.Cod_APK}.webp (${busca.origem})`);
+        } else {
+          faltantes.push({ ...item, Motivo: 'Erro ao baixar/converter imagem' });
+          console.log(`⚠️ [${idx + 1}/${pendentes.length}] ${item.Cod_APK} falhou no download da imagem`);
+        }
       } else {
-        naoEncontradas.push(item);
-        console.log(`⚪ [${idx + 1}/${pendentes.length}] ${item.cod} não encontrada nesse padrão`);
+        faltantes.push({ ...item, Motivo: `Não localizada (HTTP ${busca.status})` });
+        console.log(`⚪ [${idx + 1}/${pendentes.length}] ${item.Cod_APK} não encontrada na API`);
       }
+
+      await esperar(PAUSA_MS);
     }
   }
 
@@ -197,13 +232,9 @@ async function main() {
   // Atualiza flag fotoLocalDisponivel no catalogo.json via escrita atômica
   let atualizadosJson = 0;
   for (const item of catalogo) {
-    const cod = String(item.codprodBase || item.sku || '')
-      .replace(/^K/i, '')
-      .split('-')[0]
-      .replace(/\D/g, '');
+    const cod = soDigitos(String(item.codprodBase || item.sku || '').replace(/^K/i, '').split('-')[0]);
     if (!cod) continue;
-    const existe = await arquivoExiste(path.join(PASTA_IMAGENS, `${cod}.webp`));
-    if (existe && !item.fotoLocalDisponivel) {
+    if ((await arquivoExiste(path.join(PASTA_IMAGENS, `${cod}.webp`))) && !item.fotoLocalDisponivel) {
       item.fotoLocalDisponivel = true;
       atualizadosJson++;
     }
@@ -217,13 +248,13 @@ async function main() {
 
   console.log('\n========================================================================');
   console.log(`✅ Fotos baixadas e convertidas para .webp: ${baixadas} / ${pendentes.length}`);
-  console.log(`⚪ Restantes sem foto:                      ${naoEncontradas.length}`);
+  console.log(`⚪ Restantes sem foto:                      ${faltantes.length}`);
   console.log(`💾 Registros atualizados no catalogo.json:  ${atualizadosJson}`);
   console.log('========================================================================');
 
-  if (naoEncontradas.length > 0) {
-    console.log('\n📋 Códigos que ainda ficaram pendentes:');
-    console.table(naoEncontradas);
+  if (faltantes.length > 0) {
+    console.log('\n📋 Pendentes para checagem manual:');
+    console.table(faltantes);
   }
 }
 
