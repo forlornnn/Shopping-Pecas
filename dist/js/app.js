@@ -1040,7 +1040,7 @@ function criarCardCarrosselHome(item, destacarDesconto = false) {
               ${item.desconto}
             </span>
           ` : ''}
-          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG""
+          <img src="${resolverCaminho(item.imagens?.[0])}" alt="${item.titulo}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=IMAGEM_PLACEHOLDER_SVG"
             class="w-full h-full object-contain p-4 group-hover:scale-105 transition duration-300" />
         </a>
 
