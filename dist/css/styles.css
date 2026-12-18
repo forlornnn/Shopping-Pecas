@@ -1618,9 +1618,6 @@
     --tw-tracking: var(--tracking-widest);
     letter-spacing: var(--tracking-widest);
   }
-  .break-words {
-    overflow-wrap: break-word;
-  }
   .text-amber-300 {
     color: var(--color-amber-300);
   }
