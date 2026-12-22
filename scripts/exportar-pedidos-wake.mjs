@@ -1,4 +1,4 @@
-// scripts/exportar-pedidos-wake.mjs (v3 — Rotina Matinal com ExcelJS)
+// scripts/exportar-pedidos-wake.mjs (v3.1 — Rotina Matinal com ExcelJS)
 // Padrão: SOMENTE LEITURA (GET na Wake + cruzamento com Controle_Estoque*.xlsx + relatório em dados/)
 // Com --atualizar-planilha: cria backup em _backups/ e lança novos pedidos em Registro_Saidas e Site_Magalu
 // preservando 100% das fórmulas, Tabela1, cores, formatação condicional e listas suspensas.
@@ -90,6 +90,18 @@ function formatarDataBR(dateObj) {
     const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
     const yyyy = dateObj.getFullYear();
     return `${dd}/${mm}/${yyyy}`;
+}
+
+function formatarDataLocalYYYYMMDD(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function somarDiasYYYYMMDD(isoDate, dias) {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    return formatarDataLocalYYYYMMDD(new Date(y, m - 1, d + dias));
 }
 
 async function carregarEnv() {
@@ -253,6 +265,7 @@ async function carregarPlanilhaOficial(caminho) {
             const reg = {
                 aba: 'Registro_Saidas',
                 linha: r,
+                wakeId: null,
                 nf,
                 canal,
                 sku,
@@ -264,8 +277,10 @@ async function carregarPlanilhaOficial(caminho) {
             saidasLinhas.push(reg);
 
             const textoBusca = `${nf} ${obs}`;
-            for (const match of textoBusca.matchAll(/(?:wake\s*)?#(\d{3,6})\b/gi)) {
-                saidasPorWakeId.set(Number(match[1]), reg);
+            for (const match of textoBusca.matchAll(/(?:wake\s*)?#(\d{3,9})\b/gi)) {
+                const widEncontrado = Number(match[1]);
+                if (!reg.wakeId) reg.wakeId = widEncontrado;
+                saidasPorWakeId.set(widEncontrado, reg);
             }
             for (const match of textoBusca.matchAll(/\b(\d{10,18})\b/g)) {
                 saidasPorRef.set(match[1], reg);
@@ -283,7 +298,7 @@ async function carregarPlanilhaOficial(caminho) {
         for (let r = LINHA_INICIO_DADOS; r <= LINHA_FIM_DADOS; r++) {
             const pedRaw = lerTextoCelula(wsSm.getCell(r, 2));
             if (!pedRaw) continue;
-            const mId = pedRaw.match(/(\d{3,6})/);
+            const mId = pedRaw.match(/(\d{3,9})/);
             if (!mId) continue;
             const statusWake = lerTextoCelula(wsSm.getCell(r, 4));
             const decisao = lerTextoCelula(wsSm.getCell(r, 11));
@@ -346,12 +361,10 @@ function classificarCanal(p) {
     return 'Site Oficial';
 }
 
-function extrairEnvioMl(email, idExterno) {
-    for (const txt of [String(idExterno || ''), String(email || '')]) {
-        const m = txt.match(/(\d{10,18})/);
-        if (m) return m[1];
-    }
-    return '';
+function extrairEnvioMl(_email, idExterno) {
+    // Não extrair do e-mail: a Wake/ML reaproveita o e-mail do comprador em recompras
+    const m = String(idExterno || '').match(/(\d{10,18})/);
+    return m ? m[1] : '';
 }
 
 function extrairItens(p) {
@@ -384,7 +397,8 @@ function resumirPedido(p) {
     const canal = classificarCanal(p);
     const cliente = String(p.usuario?.nome ?? p.cliente?.nome ?? p.nomeCliente ?? '').trim();
     const email = String(p.usuario?.email ?? p.cliente?.email ?? p.email ?? '').trim();
-    const envioMl = canal === 'Mercado Livre' ? extrairEnvioMl(email, p.pedidoIdExterno ?? p.identificadorExterno) : '';
+    const idExterno = p.pedidoIdExterno ?? p.identificadorExterno ?? p.codigoPedidoParceiro ?? '';
+    const envioMl = canal === 'Mercado Livre' ? extrairEnvioMl(email, idExterno) : '';
 
     const { skusTexto, qtdTotal, somaProdutos, itens } = extrairItens(p);
     const frete = Number(p.valorFrete ?? p.frete ?? 0);
@@ -423,10 +437,13 @@ function cruzarComPlanilha(pedido, plan) {
     const wid = pedido.Pedido_Wake;
     const ehCancelado = pedido.Status_Cod === 8 || pedido.Status_Wake.toLowerCase() === 'cancelado';
 
-    // 1. Procura na Registro_Saidas
+    // 1. Procura na Registro_Saidas (prioriza Wake #ID; Envio_ML só casa se não pertencer a outro Wake #ID)
     let regSaida = plan.saidasPorWakeId.get(wid) || null;
     if (!regSaida && pedido.Envio_ML) {
-        regSaida = plan.saidasPorRef.get(pedido.Envio_ML) || null;
+        const cand = plan.saidasPorRef.get(pedido.Envio_ML) || null;
+        if (cand && (!cand.wakeId || cand.wakeId === wid)) {
+            regSaida = cand;
+        }
     }
     if (!regSaida && MAPA_HISTORICO_WAKE_NF[wid]) {
         regSaida = plan.saidasPorRef.get(MAPA_HISTORICO_WAKE_NF[wid]) || null;
@@ -763,13 +780,14 @@ async function main() {
         console.warn('⚠️ Nenhuma Controle_Estoque*.xlsx encontrada em planilhas/, dados/ ou raiz.');
     }
 
-    const hoje = new Date();
+    const hojeStr = formatarDataLocalYYYYMMDD(new Date());
     const diasJanela = argDias > 0 ? argDias : 22;
-    const inicioPadrao = new Date(hoje.getTime() - diasJanela * 24 * 60 * 60 * 1000);
-    const dataInicial = argDe || inicioPadrao.toISOString().slice(0, 10);
-    const dataFinal = argAte || hoje.toISOString().slice(0, 10);
+    const dataInicial = argDe || somarDiasYYYYMMDD(hojeStr, -diasJanela);
+    const dataFimInclusiva = argAte || hojeStr;
+    // Soma +1 dia para incluir vendas feitas até 23:59:59 do dia final
+    const dataFinal = somarDiasYYYYMMDD(dataFimInclusiva, 1);
 
-    console.log(`\n🔎 Consultando pedidos na Wake de ${dataInicial} até ${dataFinal} (GET)...`);
+    console.log(`\n🔎 Consultando pedidos na Wake de ${dataInicial} até ${dataFimInclusiva} (API dataFinal=${dataFinal})...`);
     console.log(`🛡️ Modo planilha: ${ATUALIZAR_PLANILHA ? 'ATUALIZAR PLANILHA (com backup automático)' : 'SOMENTE LEITURA (simulação)'}`);
 
     const pedidosLista = [];
@@ -813,7 +831,7 @@ async function main() {
     }
 
     await fs.mkdir(path.dirname(SAIDA_JSON), { recursive: true });
-    await fs.writeFile(SAIDA_JSON, JSON.stringify({ geradoEm: new Date().toISOString(), dataInicial, dataFinal, pedidos: pedidosCompletos }, null, 2), 'utf8');
+    await fs.writeFile(SAIDA_JSON, JSON.stringify({ geradoEm: new Date().toISOString(), dataInicial, dataFimInclusiva, dataFinal, pedidos: pedidosCompletos }, null, 2), 'utf8');
 
     const consolidado = pedidosCompletos.map((raw) => {
         const p = resumirPedido(raw);
@@ -840,7 +858,7 @@ async function main() {
     });
 
     console.log('\n========================================================================');
-    console.log(`📊 RESUMO POR CANAL (${dataInicial} a ${dataFinal})`);
+    console.log(`📊 RESUMO POR CANAL (${dataInicial} a ${dataFimInclusiva})`);
     console.log('========================================================================');
     console.table(porCanal);
 
@@ -888,7 +906,7 @@ main().catch((err) => {
     process.exit(1);
 });
 
-// PARA FAZER FUNCIONAR: 
+// PARA FAZER FUNCIONAR:
 // # 1. Conferência rápida (somente leitura — pode rodar até com o Excel aberto)
 // node scripts/exportar-pedidos-wake.mjs --dias=15
 // # 2. Se aparecer pedido novo, feche o Excel e grave direto na planilha oficial (com backup automático em _backups/)
